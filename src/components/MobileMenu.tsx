@@ -13,17 +13,16 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
       {open && (
         <div className="absolute inset-x-0 top-16 z-50 border-b border-slate-200 bg-white p-4 shadow-lg" data-testid="mobile-menu">
           <div className="mb-3"><SearchBox onNavigate={close} /></div>
-          <div
-            className="grid gap-1 text-base font-medium"
-            onClick={(e) => {
-              // Çıkış formu gönderilmeden menüyü kapatıp formu sökme.
-              if ((e.target as HTMLElement).closest("form[action='/api/cikis'], [data-testid='logout-form']")) return;
-              close();
-            }}
-          >
+          <div className="grid gap-1 text-base font-medium" onClick={(e) => {
+            if ((e.target as HTMLElement).closest("form[action='/api/cikis'], [data-testid='logout-form']")) return;
+            close();
+          }}>
             <Link href="/sikayet-yaz" className="btn-primary mb-2">Şikayet Yaz</Link>
+            <Link href="/canli" className="py-2 font-bold text-rose-600">● Canlı gündem</Link>
+            <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>
             <Link href="/sikayetler" className="py-2">Şikayetler</Link>
             <Link href="/firmalar" className="py-2">Firmalar</Link>
+            <Link href="/karsilastir" className="py-2">⚖️ Firma karşılaştır</Link>
             <Link href="/siralamalar" className="py-2">Sıralamalar</Link>
             <Link href="/kategoriler" className="py-2">Kategoriler</Link>
             <Link href="/dikkat" className="py-2 font-semibold text-rose-600">⚠️ Dikkat listesi</Link>
@@ -38,10 +37,7 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                 <LogoutForm buttonClassName="py-2 text-left text-slate-500" />
               </>
             ) : (
-              <>
-                <Link href="/giris" className="py-2">Giriş Yap</Link>
-                <Link href="/kayit" className="py-2">Üye Ol</Link>
-              </>
+              <><Link href="/giris" className="py-2">Giriş Yap</Link><Link href="/kayit" className="py-2">Üye Ol</Link></>
             )}
           </div>
         </div>
