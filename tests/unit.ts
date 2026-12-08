@@ -172,7 +172,7 @@ async function main() {
   ok("Sipariş no: kısa / geçersiz reddedilir", normalizeOrderNo("12") === null && normalizeOrderNo("<script>") === null && normalizeOrderNo("") === null);
   ok("Shopier URL: https + shopier.com kabul", validShopierUrl("https://www.shopier.com/ShowProductNew/products.php?id=1") !== null && validShopierUrl("https://shopier.com/abc") !== null);
   ok("Shopier URL: http / başka alan adı / benzeri reddedilir", ["http://www.shopier.com/x", "https://evilshopier.com/x", "https://shopier.com.evil.com/x", "javascript:alert(1)", "abc"].every((x) => validShopierUrl(x) === null));
-  const vu = { id: "u1", name: "Ali Veli", verifiedUntil: new Date(NOW + D) };
+  const vu = { id: "u1", name: "Ali Veli", verifiedUntil: new Date(Date.now() + D) };
   ok("Mavi tik: herkese açık yazarda tik var", publicAuthor(vu, false).verified === true);
   ok("Mavi tik: ANONİMDE ne ad ne tik", (() => { const a = publicAuthor(vu, true); return a.verified === false && a.name === ANON_NAME && a.id === null; })());
   ok("Mavi tik: süresi dolmuş üyede tik yok", publicAuthor({ ...vu, verifiedUntil: new Date(Date.now() - 1000) }, false).verified === false);
