@@ -15,6 +15,7 @@ import { meTooViewer } from "@/lib/metoo-query";
 import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
+import ConsumerAgenda from "@/components/ConsumerAgenda";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -78,6 +79,7 @@ export default async function Home() {
       </section>
 
       <PulseBoard />
+      <ConsumerAgenda />
 
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
