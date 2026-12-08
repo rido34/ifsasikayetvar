@@ -19,9 +19,7 @@ export default async function Header() {
         <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo-128.webp"
-            srcSet="/logo-64.webp 64w, /logo-128.webp 128w"
-            sizes="(min-width: 640px) 36px, 32px"
+            src="/logo.svg"
             width={36}
             height={36}
             alt=""
