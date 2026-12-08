@@ -16,6 +16,7 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import AdSlot from "@/components/AdSlot";
+import TvShowcase from "@/components/TvShowcase";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -77,6 +78,7 @@ export default async function Home() {
       </section>
 
       <PulseBoard />
+      <TvShowcase />
       <AdSlot slot="home-top" />
 
       {featured.length > 0 && (
