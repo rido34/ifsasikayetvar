@@ -67,7 +67,8 @@ export default function GundemPage() {
           <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-5 text-slate-600">
             <span className="font-extrabold text-slate-800">İFŞA ŞİKAYET VAR</span> · Tüketici hakları ve güncel bilgilendirmeler için{" "}
             <a href="https://ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR ana sayfa" className="font-bold text-indigo-700 hover:underline">ifsasikayetvar.com</a>
-            {" "}· <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR blog" className="font-bold text-indigo-700 hover:underline">Blog sayfamızı ziyaret edin</a>
+            {" "}· <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR blog" className="font-bold text-indigo-700 hover:underline">Blog</a>
+            {" "}· <a href="https://www.instagram.com/ifsasikayetvar/" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR Instagram" className="font-bold text-indigo-700 hover:underline">Instagram</a>
           </div>
         </article>)}
         {!loading && data?.items.length === 0 && <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-slate-500">Kaynaklardan şu anda içerik alınamadı. Daha sonra tekrar kontrol et.</div>}
