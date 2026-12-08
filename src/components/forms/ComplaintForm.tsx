@@ -18,6 +18,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [similar, setSimilar] = useState<{ id: string; title: string; company: string; createdAt: string }[]>([]);
 
   useEffect(() => {
     if (company || q.trim().length < 1) { setResults([]); return; }
@@ -27,6 +28,24 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
     }, 200);
     return () => clearTimeout(t);
   }, [q, company]);
+
+  useEffect(() => {
+    const query = title.trim();
+    if (query.length < 8) { setSimilar([]); return; }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/complaints/similar?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        if (response.ok) {
+          const data = await response.json() as { items?: { id: string; title: string; company: string; createdAt: string }[] };
+          setSimilar(Array.isArray(data.items) ? data.items : []);
+        }
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) setSimilar([]);
+      }
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [title]);
 
   const pii = useMemo(() => detectPII(title + "\n" + body), [title, body]);
   const exact = results.some((r) => r.name.toLocaleLowerCase("tr") === q.trim().toLocaleLowerCase("tr"));
@@ -69,6 +88,20 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
         <label className="label">Başlık</label>
         <input name="title" required minLength={10} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Örn. Siparişim 3 haftadır teslim edilmedi" className="input" />
         <div className="mt-1 text-right text-xs text-slate-400">{title.length}/120</div>
+        {similar.length > 0 && (
+          <aside className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3" aria-live="polite" data-testid="similar-complaints">
+            <p className="text-sm font-bold text-sky-950">Benzer şikayetler bulundu</p>
+            <p className="mt-1 text-xs text-sky-800">Göndermeden önce mevcut kayıtları kontrol ederek aynı konunun tekrar açılmasını önleyebilirsiniz.</p>
+            <ul className="mt-2 space-y-2">
+              {similar.map((item) => (
+                <li key={item.id}>
+                  <a href={`/sikayet/${item.id}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-sky-900 underline">{item.title}</a>
+                  <span className="ml-2 text-xs text-sky-700">{item.company}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
       </div>
 
       <div>

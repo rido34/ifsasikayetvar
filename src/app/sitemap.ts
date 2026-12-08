@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...fixed.map(([p, f, pr]) => ({ url: `${base}${p}`, lastModified: p === "" || p === "/sikayetler" || p === "/firmalar" ? home : undefined, changeFrequency: f, priority: pr })),
     ...Object.keys(LEGAL).map((s) => ({ url: `${base}/yasal/${s}`, changeFrequency: "yearly" as const, priority: 0.2 })),
-    ...d.categories.map((c) => ({ url: `${base}/sikayetler?kategori=${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.6 })),
+    ...d.categories.map((c) => ({ url: `${base}/kategori/${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.7 })),
     // Yalnızca verisi olan haftalar (boş haftalar noindex)
     ...weeks.map((w) => { const end = weekRange(w).end; return { url: `${base}/haftalik/${w.slug}`, lastModified: end.getTime() > Date.now() ? home : end, changeFrequency: "weekly" as const, priority: 0.6 }; }),
     ...d.companies.map((c) => ({ url: `${base}/firma/${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.7 })),

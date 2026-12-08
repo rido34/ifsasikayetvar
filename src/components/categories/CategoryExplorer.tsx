@@ -25,7 +25,7 @@ export default function CategoryExplorer({ categories }: { categories: ExplorerC
           <h2 className="mb-3 text-lg font-black text-slate-800">{group}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {list.map((c) => (
-              <Link key={c.id} href={`/sikayetler?kategori=${c.slug}`} className="card flex items-center gap-3 p-3.5 hover:border-indigo-400">
+              <Link key={c.id} href={`/kategori/${c.slug}`} className="card flex items-center gap-3 p-3.5 hover:border-indigo-400">
                 <span className="text-2xl">{c.icon}</span>
                 <span>
                   <span className="block text-sm font-semibold leading-snug">{c.name}</span>

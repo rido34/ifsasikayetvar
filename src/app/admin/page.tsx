@@ -67,6 +67,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-2xl font-extrabold">Yönetim Paneli</h1>
+      <div className="mt-3"><Link href="/admin/ozet" className="inline-flex items-center gap-2 rounded-xl bg-indigo-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-800">📊 Yönetim kokpiti <span aria-hidden>→</span></Link></div>
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([k, label], i) => (
           <Link key={k} href={`/admin?sekme=${k}`} className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${sekme === k ? "bg-slate-900 text-white" : "bg-white ring-1 ring-slate-200"}`}>
