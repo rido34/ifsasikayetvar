@@ -6,7 +6,7 @@ import { appUrl, SITE_NAME } from "@/config/site";
 
 // Bildirimler: her zaman siteye (Notification tablosu) yazılır; e-posta yalnızca EMAIL_ENABLED açıksa ve kullanıcı kapatmadıysa gider.
 // Hata asla çağıran işlemi bozmaz.
-export type NotifyType = "COMPLAINT_APPROVED" | "COMPLAINT_REJECTED" | "COMPANY_REPLY" | "NEW_COMPLAINT" | "COMMENT_APPROVED" | "BLUETICK_APPROVED" | "BLUETICK_REJECTED" | "BLUETICK_EXPIRING" | "SUPPORT_REPLY" | "FIRM_REMINDER" | "SCAM_APPROVED" | "FIRM_PREMIUM_APPROVED" | "FIRM_PREMIUM_REJECTED" | "FIRM_PREMIUM_EXPIRING" | "FIRM_MONTHLY_SUMMARY";
+export type NotifyType = "COMPLAINT_APPROVED" | "COMPLAINT_REJECTED" | "COMPANY_REPLY" | "NEW_COMPLAINT" | "COMMENT_APPROVED" | "BLUETICK_APPROVED" | "BLUETICK_REJECTED" | "BLUETICK_EXPIRING" | "SUPPORT_REPLY" | "FIRM_REMINDER" | "SCAM_APPROVED" | "FIRM_PREMIUM_APPROVED" | "FIRM_PREMIUM_REJECTED" | "FIRM_PREMIUM_EXPIRING" | "FIRM_MONTHLY_SUMMARY" | "COMPLAINT_RESOLVED";
 
 export async function unsubToken(userId: string): Promise<string> {
   return hmacHex(env("SESSION_SECRET") || "", `unsub:${userId}`);
