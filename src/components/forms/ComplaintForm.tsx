@@ -10,7 +10,7 @@ import CategoryPicker from "@/components/categories/CategoryPicker";
 
 type Co = { id: string; name: string };
 
-export default function ComplaintForm({ categories, initialCompany, uploadsEnabled = true, siteKey, defaultAnonymous = false, maxPhotos = 5 }: { maxPhotos?: number; siteKey?: string; defaultAnonymous?: boolean; categories: { id: string; name: string; icon: string; slug?: string; groupName?: string | null }[]; initialCompany?: Co | null; uploadsEnabled?: boolean }) {
+export default function ComplaintForm({ categories, initialCompany, uploadsEnabled = true, siteKey, defaultAnonymous = false, maxPhotos = 5, guestMode = false }: { guestMode?: boolean; maxPhotos?: number; siteKey?: string; defaultAnonymous?: boolean; categories: { id: string; name: string; icon: string; slug?: string; groupName?: string | null }[]; initialCompany?: Co | null; uploadsEnabled?: boolean }) {
   const [state, action] = useActionState(createComplaint, undefined);
   const [company, setCompany] = useState<Co | null>(initialCompany ?? null);
   const [q, setQ] = useState("");
@@ -52,6 +52,8 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
 
   return (
     <form action={action} className="card space-y-5 p-6 md:p-8">
+      {guestMode && <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950"><b>Üyeliksiz gönderim</b><p className="mt-1">Hesap açmadan şikayet gönderebilirsin. İsim ve e-posta isteğe bağlıdır; iletişim bilgilerin herkese açık yayınlanmaz. Şikayet yalnızca yönetici onayından sonra görünür.</p></div>}
+      {guestMode && <div className="grid gap-3 sm:grid-cols-2"><div><label className="label">Adın (isteğe bağlı)</label><input name="guestName" maxLength={60} className="input" autoComplete="name" placeholder="Adın veya takma adın" /></div><div><label className="label">E-posta (isteğe bağlı)</label><input name="guestEmail" type="email" maxLength={120} className="input" autoComplete="email" placeholder="Yalnızca yönetici görür" /></div></div>}
       <div>
         <label className="label">Hangi firmayı şikayet ediyorsunuz?</label>
         {company ? (
@@ -70,7 +72,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
                 ))}
                 {!exact && q.trim().length >= 2 && (
                   <div className="border-t border-slate-100 px-4 py-2.5 text-sm text-slate-500">
-                    ➕ Listede yok mu? <b>“{q.trim()}”</b> yeni firma olarak eklenecek.
+                    {guestMode ? <>Listede olmayan firmalar için şimdilik yönetici incelemesi gerekiyor.</> : <>➕ Listede yok mu? <b>“{q.trim()}”</b> yeni firma olarak eklenecek.</>}
                   </div>
                 )}
               </div>
@@ -115,22 +117,23 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
         )}
       </div>
 
-      {uploadsEnabled && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
+      {uploadsEnabled && !guestMode && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
 
       <label className="flex items-start gap-2 text-sm text-slate-600">
         <input type="checkbox" name="terms" required className="mt-1" />
         <span>Yazdıklarımın doğru olduğunu, hakaret ve kişisel veri içermediğini; <a href="/yasal/kullanim-kosullari" target="_blank" className="text-brand-700 underline">Kullanım Koşulları</a>'nı kabul ettiğimi onaylıyorum. IP adresimin ve gönderim zamanımın 5651 sayılı Kanun gereği saklanacağını biliyorum.</span>
       </label>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" data-testid="anonymous-option">
+      {!guestMode && <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" data-testid="anonymous-option">
         <input type="checkbox" name="anonymous" defaultChecked={defaultAnonymous} className="mt-0.5 h-4 w-4" />
         <span><b>Anonim paylaş</b><span className="block text-xs text-slate-500">İşaretlersen şikayetinde adın ve fotoğrafın herkese açık yerlerde görünmez; “Anonim Üye” yazar. Moderatörler hesabını görmeye devam eder.</span></span>
-      </label>
+      </label>}
+      {guestMode && <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Gizlilik: Üyeliksiz gönderilerin herkese açık sayfalarda daima “Anonim Üye” olarak görünür. Adın ve e-posta adresin yalnızca yönetici panelinde tutulur.</div>}
       <Turnstile siteKey={siteKey} resetKey={state} />
       <FormMessage state={state} />
       {uploading && <p className="text-center text-sm text-amber-600">Dosyalar yükleniyor, bitince gönderebilirsiniz…</p>}
       <SubmitButton disabled={uploading} className="btn-primary w-full py-3 text-base">Şikayeti gönder</SubmitButton>
-      <p className="text-center text-xs text-slate-400">Şikayetiniz moderatör onayından sonra yayınlanır.</p>
+      <p className="text-center text-xs text-slate-400">{guestMode ? "Gönderin yönetici paneline düşer; onaylanmadan yayınlanmaz. Üyeliksiz gönderimde dosya ekleme şu an kapalıdır." : "Şikayetiniz moderatör onayından sonra yayınlanır."}</p>
     </form>
   );
 }

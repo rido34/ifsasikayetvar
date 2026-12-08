@@ -30,7 +30,7 @@ export default async function EditComplaint({ params, searchParams }: { params: 
       {sp.hata && <div className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Başlık en az 5, metin en az 20 karakter olmalı.</div>}
       <div className="card mt-4 grid gap-1 p-4 text-sm text-slate-600 sm:grid-cols-2">
         <span>Durum: <b>{STATUS_LABEL[c.status]}</b></span><span>Firma: <b>{c.company.name}</b></span>
-        <span>Yazan: {c.user.name} ({c.user.email}{c.user.phone ? ` · ☎ ${formatTrMobile(c.user.phone)}` : ""}) {c.anonymous && <b className="rounded bg-slate-200 px-1.5 py-0.5 text-xs text-slate-700">anonim paylaşım: herkese “Anonim Üye” görünür</b>}</span><span>Bildirim sayısı: {c.reports.length}</span><span>Bana da oldu: <b>🙋 {c.meTooCount}</b> (oy verenlerin kimliği gizli)</span>
+        <span>Yazan: {c.guestSubmission ? <><b>Üyeliksiz gönderim</b> · {c.guestName || "İsim belirtilmedi"} · {c.guestEmail || "E-posta paylaşılmadı"}</> : <>{c.user.name} ({c.user.email}{c.user.phone ? " · ☎ " + formatTrMobile(c.user.phone) : ""})</>} {c.anonymous && <b className="rounded bg-slate-200 px-1.5 py-0.5 text-xs text-slate-700">anonim paylaşım: herkese “Anonim Üye” görünür</b>}</span><span>Bildirim sayısı: {c.reports.length}</span>
         <span>Gönderim: {formatDate(c.createdAt)}</span><span>IP: <code>{c.ip}</code></span>
         <span className="sm:col-span-2 break-all text-xs">Tarayıcı: {c.userAgent || "-"}</span>
       </div>

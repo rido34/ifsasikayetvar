@@ -149,6 +149,10 @@ model Complaint {
   @@index([status, createdAt])
   @@index([companyId, status])  // Anonim paylaşım: true ise herkese açık yerlerde "Anonim Üye" görünür (yönetici gerçek kullanıcıyı görür). Boş = anonim değil.
   anonymous Boolean?
+  // Üyeliksiz gönderimler: iletişim bilgileri yalnızca yönetici panelinde görünür.
+  guestSubmission Boolean @default(false)
+  guestName String?
+  guestEmail String?
 }
 
 model Reply {
