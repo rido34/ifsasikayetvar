@@ -122,7 +122,7 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
   });
   if (atts.length && user) await db.attachment.updateMany({ where: { id: { in: atts.map((x) => x.id) }, userId: user.id, complaintId: null }, data: { complaintId: c.id } });
   await sendMail(adminNotifyEmail(), SITE_NAME + " - Onay bekleyen yeni şikayet", 'Yeni şikayet: "' + c.title + '" (' + c.id + ')' + (c.guestSubmission ? " · Üyeliksiz gönderim" : ""));
-  if (!user) return { ok: "Şikayetiniz yönetici incelemesine gönderildi. Onaylanmadan sitede yayınlanmayacak." };
+  if (!user) return { ok: "Şikayetiniz yönetici incelemesine gönderildi. Referans no: " + c.id.slice(-8).toUpperCase() + ". Onaylanmadan sitede yayınlanmayacak." };
   redirect("/profil?yeni=" + c.id);
 }
 
