@@ -81,6 +81,32 @@ export default async function Home() {
       <PulseBoard />
       <ConsumerAgenda />
 
+      <section className="mx-auto mt-8 max-w-6xl px-4" aria-labelledby="home-shortcuts" data-testid="home-shortcuts">
+        <div className="mb-4">
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Hızlı erişim</p>
+          <h2 id="home-shortcuts" className="mt-1 text-xl font-black">İhtiyacın olan yere tek dokunuşla ulaş</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Link href="/sikayet-yaz" className="card group flex items-start gap-3 border-amber-200 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-100 text-2xl">✍️</span>
+            <span><span className="block font-extrabold group-hover:text-indigo-700">Şikayetini paylaş</span><span className="mt-1 block text-xs text-slate-500">Yaşadığın sorunu firmaya ilet.</span></span>
+          </Link>
+          <Link href="/profil#sikayetlerim" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-100 text-2xl">📋</span>
+            <span><span className="block font-extrabold group-hover:text-indigo-700">Şikayetlerimi takip et</span><span className="mt-1 block text-xs text-slate-500">Durumu ve firma yanıtlarını görüntüle.</span></span>
+          </Link>
+          <Link href="/sikayetler?durum=cozuldu" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-2xl">✓</span>
+            <span><span className="block font-extrabold group-hover:text-indigo-700">Çözülen şikayetler</span><span className="mt-1 block text-xs text-slate-500">Sonuçlanan kullanıcı deneyimlerini incele.</span></span>
+          </Link>
+          <Link href="/dikkat" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-100 text-2xl">🛡️</span>
+            <span><span className="block font-extrabold group-hover:text-indigo-700">Topluluk uyarıları</span><span className="mt-1 block text-xs text-slate-500">Paylaşılan dikkat bildirimlerini gör.</span></span>
+          </Link>
+        </div>
+      </section>
+
+
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
           <h2 id="one-cikan-sikayet" className="mb-3 text-xl font-black">⭐ Öne çıkan şikayetler</h2>
