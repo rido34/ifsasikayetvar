@@ -10,7 +10,12 @@ export default function Footer() {
         <div>
           <div className="text-lg font-extrabold"><SiteWordmark /></div>
           <p className="mt-2 text-sm text-slate-500">{SITE_TAGLINE}</p>
-          <SocialLinks className="mt-4" />
+          <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-slate-500">Sosyal medyalarımız</p>
+          <SocialLinks className="mt-2 flex-wrap" />
+          <div className="mt-3 flex flex-col gap-1 text-xs font-semibold text-brand-700">
+            <a href="https://www.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Ana web sitemiz ↗</a>
+            <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Blog ↗</a>
+          </div>
         </div>
         <div className="text-sm">
           <div className="mb-2 font-semibold">Platform</div>
