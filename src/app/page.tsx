@@ -30,7 +30,6 @@ const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400",
 export default async function Home() {
   const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(8), showcaseCompanies(8).catch(() => [])]);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
-  // Hero kategori çipleri: gerçek kategoriler, şikayeti çok olandan başlayarak (eşitlikte yönetimdeki sıra).
   return (
     <NabizProvider initial={nabiz} interval={25000} limit={8}>
       <JsonLd
@@ -118,7 +117,7 @@ export default async function Home() {
               </div>
             ))}
           </Carousel>
-        )}}
+        )}
       </section>
       )}
       <FeedsSection />
