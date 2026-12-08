@@ -15,7 +15,7 @@ import { uploadsEnabled } from "@/lib/storage";
 import { sendMail } from "@/lib/mail";
 import { canInteract } from "@/lib/access";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { notifyUser } from "@/lib/notify";
+import { notifyCompanyMembers, notifyUser } from "@/lib/notify";
 import { attachClaimDocs } from "@/lib/rawdb";
 import { checkClaimDomain } from "@/lib/domain";
 import { adminNotifyEmail, REMOVAL_REASONS, REPORT_REASONS, SITE_NAME } from "@/config/site";
@@ -139,10 +139,13 @@ export async function markResolved(_: FormState, fd: FormData): Promise<FormStat
   const user = await currentUser();
   const complaintId = String(fd.get("complaintId") || "");
   const rating = Number(fd.get("rating"));
-  const c = await db.complaint.findUnique({ where: { id: complaintId } });
+  const c = await db.complaint.findUnique({ where: { id: complaintId }, select: { id: true, userId: true, companyId: true, title: true, resolved: true } });
   if (!user || !c || c.userId !== user.id) return { error: "Bu işlemi yalnızca şikayet sahibi yapabilir." };
   if (!(rating >= 1 && rating <= 5)) return { error: "Firmanın cevabını 1-5 arası puanlayın." };
   await db.complaint.update({ where: { id: complaintId }, data: { resolved: true, resolvedAt: new Date(), rating } });
+  if (!c.resolved) {
+    await notifyCompanyMembers(c.companyId, { type: "COMPLAINT_RESOLVED", title: "Şikayet çözüldü olarak işaretlendi", body: `"${c.title}" başlıklı şikayeti kullanıcı çözüldü olarak işaretledi.`, link: `/sikayet/${c.id}` });
+  }
   revalidatePath(`/sikayet/${complaintId}`);
   return { ok: "Şikayetiniz çözüldü olarak işaretlendi. Teşekkürler!" };
 }
