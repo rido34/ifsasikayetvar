@@ -30,6 +30,36 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
 
   const pii = useMemo(() => detectPII(title + "\n" + body), [title, body]);
   const exact = results.some((r) => r.name.toLocaleLowerCase("tr") === q.trim().toLocaleLowerCase("tr"));
+  const [similar, setSimilar] = useState<{ id: string; title: string; company: string }[]>([]);
+  const [checkingSimilar, setCheckingSimilar] = useState(false);
+  const searchText = (title + " " + body).trim();
+
+  // Şikayet yazılırken benzer, yayındaki kayıtları göster; yeni kayıt oluşturmayı engelleme.
+  useEffect(() => {
+    if (searchText.replace(/\\s/g, "").length < 18) {
+      setSimilar([]);
+      setCheckingSimilar(false);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setCheckingSimilar(true);
+      try {
+        const response = await fetch(`/api/arama?q=${encodeURIComponent(searchText.slice(0, 60))}`, { signal: controller.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        setSimilar(Array.isArray(data.complaints) ? data.complaints.slice(0, 4) : []);
+      } catch {
+        // Arama servisi geçici olarak kullanılamazsa şikayet formu normal çalışmaya devam eder.
+      } finally {
+        if (!controller.signal.aborted) setCheckingSimilar(false);
+      }
+    }, 650);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchText]);
 
   return (
     <form action={action} className="card space-y-5 p-6 md:p-8">
@@ -81,6 +111,30 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
           </div>
         )}
       </div>
+
+      {searchText.replace(/\\s/g, "").length >= 18 && (
+        <section className="rounded-xl border border-sky-200 bg-sky-50/70 p-4" aria-live="polite" data-testid="similar-complaints">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-slate-800">Benzer şikâyetler</h2>
+            {checkingSimilar && <span className="text-xs text-slate-500">Kontrol ediliyor…</span>}
+          </div>
+          {similar.length > 0 ? (
+            <ul className="mt-2 space-y-2">
+              {similar.map((item) => (
+                <li key={item.id}>
+                  <a href={`/sikayet/${item.id}`} target="_blank" rel="noreferrer" className="block rounded-lg bg-white px-3 py-2 text-sm hover:ring-1 hover:ring-sky-300">
+                    <span className="block font-semibold text-brand-700">{item.title}</span>
+                    <span className="mt-0.5 block text-xs text-slate-500">{item.company}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : !checkingSimilar ? (
+            <p className="mt-2 text-xs text-slate-600">Şu an eşleşen bir şikâyet bulunamadı. Yeni şikâyetinizi yazmaya devam edebilirsiniz.</p>
+          ) : null}
+          <p className="mt-3 text-xs text-slate-500">Bu öneriler yalnızca bilgilendirme amaçlıdır; yeni şikâyet oluşturmanızı engellemez.</p>
+        </section>
+      )}
 
       {uploadsEnabled && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
 
