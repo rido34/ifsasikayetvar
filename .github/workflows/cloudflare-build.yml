@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/live-consumer-platform
   workflow_dispatch:
 
 permissions:
