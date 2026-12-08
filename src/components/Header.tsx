@@ -10,6 +10,7 @@ import { remindIfExpiring } from "@/lib/verified-server";
 
 export default async function Header() {
   const user = await currentUser();
+  // Mavi tik süresi bitmek üzereyse (≤3 gün) üyeye bir kez sitede bildirim (cron gerekmez).
   if (user?.verifiedUntil) await remindIfExpiring({ id: user.id, verifiedUntil: user.verifiedUntil, verifiedNoticeFor: user.verifiedNoticeFor });
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   return (
