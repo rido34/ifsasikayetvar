@@ -30,6 +30,7 @@ const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400",
 export default async function Home() {
   const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(8), showcaseCompanies(8).catch(() => [])]);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
+  const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
     <NabizProvider initial={nabiz} interval={25000} limit={8}>
       <JsonLd
@@ -71,7 +72,7 @@ export default async function Home() {
               <Link href="/canli" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/10">▶ Canlı izle</Link>
             </div>
           </div>
-          <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none"><HeroLive /></div>
+          <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none"><HeroLive categories={heroCats} /></div>
         </div>
       </section>
 
