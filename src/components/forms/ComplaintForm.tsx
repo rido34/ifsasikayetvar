@@ -10,7 +10,7 @@ import CategoryPicker from "@/components/categories/CategoryPicker";
 
 type Co = { id: string; name: string };
 
-export default function ComplaintForm({ categories, initialCompany, uploadsEnabled = true, siteKey, defaultAnonymous = false, maxPhotos = 5 }: { maxPhotos?: number; siteKey?: string; defaultAnonymous?: boolean; categories: { id: string; name: string; icon: string; slug?: string; groupName?: string | null }[]; initialCompany?: Co | null; uploadsEnabled?: boolean }) {
+export default function ComplaintForm({ categories, initialCompany, uploadsEnabled = true, siteKey, defaultAnonymous = false, maxPhotos = 5, guestMode = false }: { guestMode?: boolean; maxPhotos?: number; siteKey?: string; defaultAnonymous?: boolean; categories: { id: string; name: string; icon: string; slug?: string; groupName?: string | null }[]; initialCompany?: Co | null; uploadsEnabled?: boolean }) {
   const [state, action] = useActionState(createComplaint, undefined);
   const [company, setCompany] = useState<Co | null>(initialCompany ?? null);
   const [q, setQ] = useState("");
@@ -52,6 +52,8 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
 
   return (
     <form action={action} className="card space-y-5 p-6 md:p-8">
+      {guestMode && <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950"><b>Üyeliksiz gönderim</b><p className="mt-1">Hesap açmadan şikayet gönderebilirsin. İsim ve e-posta isteğe bağlıdır; iletişim bilgilerin herkese açık yayınlanmaz. Şikayet yalnızca yönetici onayından sonra görünür.</p></div>}
+      {guestMode && <div className="grid gap-3 sm:grid-cols-2"><div><label className="label">Adın (isteğe bağlı)</label><input name="guestName" maxLength={60} className="input" autoComplete="name" placeholder="Adın veya takma adın" /></div><div><label className="label">E-posta (isteğe bağlı)</label><input name="guestEmail" type="email" maxLength={120} className="input" autoComplete="email" placeholder="Onay/ret bilgisi için" /></div></div>}
       <div>
         <label className="label">Hangi firmayı şikayet ediyorsunuz?</label>
         {company ? (
@@ -115,7 +117,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
         )}
       </div>
 
-      {uploadsEnabled && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
+      {uploadsEnabled && !guestMode && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
 
       <label className="flex items-start gap-2 text-sm text-slate-600">
         <input type="checkbox" name="terms" required className="mt-1" />
@@ -130,7 +132,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
       <FormMessage state={state} />
       {uploading && <p className="text-center text-sm text-amber-600">Dosyalar yükleniyor, bitince gönderebilirsiniz…</p>}
       <SubmitButton disabled={uploading} className="btn-primary w-full py-3 text-base">Şikayeti gönder</SubmitButton>
-      <p className="text-center text-xs text-slate-400">Şikayetiniz moderatör onayından sonra yayınlanır.</p>
+      <p className="text-center text-xs text-slate-400">{guestMode ? "Gönderin yönetici paneline düşer; onaylanmadan yayınlanmaz. Üyeliksiz gönderimde dosya ekleme şu an kapalıdır." : "Şikayetiniz moderatör onayından sonra yayınlanır."}</p>
     </form>
   );
 }
