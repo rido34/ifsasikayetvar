@@ -78,7 +78,6 @@ export default async function Home() {
 
       <PulseBoard />
       <AdSlot slot="home-top" />
-      <AdSlot slot="home-middle" />
 
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
@@ -121,6 +120,7 @@ export default async function Home() {
       )}
       <FeedsSection />
       <RankingsSection />
+      <AdSlot slot="home-middle" />
 
       <div className="mx-auto max-w-6xl px-4">
         <section className="mt-10">
