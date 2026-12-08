@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { sendMail } from "@/lib/mail";
 import { normalizeTr } from "@/lib/search";
+import { maskPII } from "@/lib/pii";
 import { SITE_NAME } from "@/config/site";
 import { deleteUpload } from "@/lib/storage";
 import { sendAnnouncement } from "@/lib/announce";
@@ -66,8 +67,23 @@ export async function editComplaint(fd: FormData) {
   const title = String(fd.get("title") || "").trim();
   const body = String(fd.get("body") || "").trim();
   const categoryId = String(fd.get("categoryId") || "");
-  if (title.length < 5 || body.length < 20) redirect(`/admin/sikayet/${id}?hata=1`);
-  await db.complaint.update({ where: { id }, data: { title, body, categoryId, searchText: normalizeTr(`${title} ${body}`) } });
+  if (title.length < 5 || title.length > 120 || body.length < 20 || body.length > 5000) redirect(`/admin/sikayet/${id}?hata=1`);
+  if (!(await db.category.findUnique({ where: { id: categoryId } }))) redirect(`/admin/sikayet/${id}?hata=1`);
+  const existing = await db.complaint.findUnique({ where: { id }, select: { piiMasked: true } });
+  if (!existing) redirect("/admin");
+  // Yönetici düzenlemesinde de telefon, e-posta, IBAN ve benzeri kişisel veriler maskelenir.
+  const safeTitle = maskPII(title);
+  const safeBody = maskPII(body);
+  await db.complaint.update({
+    where: { id },
+    data: {
+      title: safeTitle.text,
+      body: safeBody.text,
+      piiMasked: !!existing.piiMasked || safeTitle.masked || safeBody.masked,
+      categoryId,
+      searchText: normalizeTr(`${safeTitle.text} ${safeBody.text}`),
+    },
+  });
   await log(a.id, "EDIT", "Complaint", id);
   revalidatePath("/", "layout");
   redirect(`/admin/sikayet/${id}?kaydedildi=1`);
