@@ -112,6 +112,36 @@ export default async function Home() {
       </section>
 
 
+      <section className="mx-auto mt-12 max-w-6xl px-4" aria-labelledby="kesfet-baslik" data-testid="home-discovery">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-xs font-extrabold uppercase tracking-widest text-rose-600">Tüketici için keşif merkezi</p><h2 id="kesfet-baslik" className="mt-1 text-2xl font-black tracking-tight">Sorununu bul, doğru yere ulaş</h2><p className="mt-1 max-w-2xl text-sm text-slate-600">Şikâyetleri konusuna göre incele, firma geçmişini araştır ve benzer deneyimleri keşfet.</p></div>
+          <Link href="/kategoriler" className="text-sm font-bold text-indigo-700 hover:underline">Tüm kategoriler →</Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {heroCats.slice(0, 8).map((c) => (
+            <Link key={c.slug} href={`/sikayetler?kategori=${c.slug}`} className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-indigo-50 text-2xl">{c.icon}</span>
+              <span className="min-w-0 flex-1"><span className="block font-extrabold text-slate-900 group-hover:text-indigo-700">{c.name}</span><span className="text-xs text-slate-500">{c.count} şikâyet</span></span>
+              <span className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-indigo-600">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto mt-12 max-w-6xl px-4" aria-labelledby="platform-rehberi">
+        <div className="grid gap-4 md:grid-cols-3">
+          <Link href="/sikayet-yaz" className="group rounded-3xl bg-gradient-to-br from-[#21194e] to-[#49318b] p-6 text-white shadow-lg transition hover:-translate-y-1">
+            <span className="text-3xl">✍️</span><h2 className="mt-4 text-lg font-black">Deneyimini paylaş</h2><p className="mt-2 text-sm leading-6 text-indigo-100">Yaşadığın tüketici sorununu açık ve belgeli biçimde anlat. İlgili firma yanıt verebilsin.</p><span className="mt-4 inline-block text-sm font-extrabold text-amber-300">Şikâyet yaz →</span>
+          </Link>
+          <Link href="/firmalar" className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-300">
+            <span className="text-3xl">🏢</span><h2 className="mt-4 text-lg font-black text-slate-900">Firma geçmişini incele</h2><p className="mt-2 text-sm leading-6 text-slate-600">Firma profillerini, kullanıcı bildirimlerini ve varsa firma yanıtlarını karşılaştır.</p><span className="mt-4 inline-block text-sm font-extrabold text-indigo-700">Firma rehberine git →</span>
+          </Link>
+          <Link href="/sikayetler?durum=cozuldu" className="group rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 shadow-sm transition hover:-translate-y-1">
+            <span className="text-3xl">🌱</span><h2 className="mt-4 text-lg font-black text-slate-900">Çözümleri keşfet</h2><p className="mt-2 text-sm leading-6 text-slate-600">Çözüldü olarak işaretlenen deneyimleri incele ve benzer durumlarda neler yaşandığını gör.</p><span className="mt-4 inline-block text-sm font-extrabold text-emerald-800">Çözülenleri gör →</span>
+          </Link>
+        </div>
+      </section>
+
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
           <h2 id="one-cikan-sikayet" className="mb-3 text-xl font-black">⭐ Öne çıkan şikayetler</h2>
@@ -224,6 +254,23 @@ export default async function Home() {
           )}
         </section>
       </div>
+      <section className="mx-auto mt-12 max-w-6xl px-4 pb-10" aria-labelledby="sss-baslik" data-testid="home-faq">
+        <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Yardım ve bilgilendirme</p>
+          <h2 id="sss-baslik" className="mt-1 text-2xl font-black text-slate-900">İFŞA Şikayetvar nasıl çalışır?</h2>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <div><h3 className="font-extrabold text-slate-900">Şikâyetimi nasıl paylaşabilirim?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Şikâyet yazma sayfasından yaşadığın deneyimi, ilgili firma ve konu bilgileriyle paylaşabilirsin. Kişisel ve hassas bilgilerini yayımlamadan önce mutlaka kontrol et.</p></div>
+            <div><h3 className="font-extrabold text-slate-900">Firmalar yanıt verebilir mi?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Platformdaki firma hesapları, kendileriyle ilgili bildirimlere yanıt verebilir. Yanıtları ilgili şikâyet sayfasından takip edebilirsin.</p></div>
+            <div><h3 className="font-extrabold text-slate-900">Bir şikâyetin çözülmesi ne anlama gelir?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Çözüm durumu, kullanıcı tarafından bildirilen deneyim durumunu ifade eder; tek başına resmî karar veya bağımsız doğrulama anlamına gelmez.</p></div>
+            <div><h3 className="font-extrabold text-slate-900">Firma bilgilerini nereden bulabilirim?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Firma rehberinden şirket profillerine ulaşabilir, yayımlanmış bildirimleri ve firma yanıtlarını inceleyebilirsin.</p></div>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-200 pt-5 text-sm font-bold">
+            <Link href="/yardim" className="text-indigo-700 hover:underline">Sıkça sorulan sorular →</Link>
+            <Link href="/iletisim" className="text-indigo-700 hover:underline">İletişim →</Link>
+            <Link href="/kategoriler" className="text-indigo-700 hover:underline">Şikâyet kategorileri →</Link>
+          </div>
+        </div>
+      </section>
     </NabizProvider>
   );
 }
