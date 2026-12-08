@@ -62,7 +62,7 @@ export async function POST(req: Request) {
 
   // Fotoğraf
   if (len > MAX_PHOTO_BYTES) return json({ error: "Fotoğraf en fazla 5 MB olabilir. (Video için MP4, WEBM veya MOV kullanın.)" }, 413);
-  const maxPhotos = photoLimit(isVerified(user.verifiedUntil)); // Doğrulanmış üye: 10, diğerleri: 5
+  const maxPhotos = user ? photoLimit(isVerified(user.verifiedUntil)) : 5; // Misafir: 5, doğrulanmış üye: 10
   if (pending.PHOTO >= maxPhotos) return json({ error: `Şikayet başına en fazla ${maxPhotos} fotoğraf eklenebilir.${maxPhotos === 5 ? " Doğrulanmış üyeler (mavi tik) 10 fotoğraf ekleyebilir." : ""}` }, 400);
   const parts: Uint8Array[] = [head];
   let total = head.length;
@@ -79,6 +79,6 @@ export async function POST(req: Request) {
   if (!clean) return json({ error: "Dosya JPG, PNG, WEBP (fotoğraf) veya MP4, WEBM, MOV (video) olmalı." }, 415);
   const name = randomName(clean.ext);
   await putUpload(name, clean.bytes, clean.type);
-  const id = await insertAttachment({ name, kind: "PHOTO", contentType: clean.type, size: clean.bytes.length, userId: user.id });
+  const id = await insertAttachment({ name, kind: "PHOTO", contentType: clean.type, size: clean.bytes.length, userId: ownerId });
   return json({ id, name, kind: "PHOTO", url: `/api/uploads/${name}` });
 }
