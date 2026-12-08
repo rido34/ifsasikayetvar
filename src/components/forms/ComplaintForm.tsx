@@ -124,10 +124,11 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
         <span>Yazdıklarımın doğru olduğunu, hakaret ve kişisel veri içermediğini; <a href="/yasal/kullanim-kosullari" target="_blank" className="text-brand-700 underline">Kullanım Koşulları</a>'nı kabul ettiğimi onaylıyorum. IP adresimin ve gönderim zamanımın 5651 sayılı Kanun gereği saklanacağını biliyorum.</span>
       </label>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" data-testid="anonymous-option">
+      {!guestMode && <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" data-testid="anonymous-option">
         <input type="checkbox" name="anonymous" defaultChecked={defaultAnonymous} className="mt-0.5 h-4 w-4" />
         <span><b>Anonim paylaş</b><span className="block text-xs text-slate-500">İşaretlersen şikayetinde adın ve fotoğrafın herkese açık yerlerde görünmez; “Anonim Üye” yazar. Moderatörler hesabını görmeye devam eder.</span></span>
-      </label>
+      </label>}
+      {guestMode && <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Gizlilik: Üyeliksiz gönderilerin herkese açık sayfalarda daima “Anonim Üye” olarak görünür. Adın ve e-posta adresin yalnızca yönetici panelinde tutulur.</div>}
       <Turnstile siteKey={siteKey} resetKey={state} />
       <FormMessage state={state} />
       {uploading && <p className="text-center text-sm text-amber-600">Dosyalar yükleniyor, bitince gönderebilirsiniz…</p>}
