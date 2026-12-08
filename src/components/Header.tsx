@@ -10,21 +10,12 @@ import { remindIfExpiring } from "@/lib/verified-server";
 
 export default async function Header() {
   const user = await currentUser();
-  // Mavi tik süresi bitmek üzereyse (≤3 gün) üyeye bir kez sitede bildirim (cron gerekmez).
   if (user?.verifiedUntil) await remindIfExpiring({ id: user.id, verifiedUntil: user.verifiedUntil, verifiedNoticeFor: user.verifiedNoticeFor });
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.svg"
-            width={36}
-            height={36}
-            alt=""
-            className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9"
-          />
+        <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center">
           <SiteWordmark className="text-[1.05rem] font-extrabold sm:text-xl" />
         </Link>
         <nav className="ml-4 hidden items-center gap-4 text-sm font-medium text-slate-600 xl:flex">
