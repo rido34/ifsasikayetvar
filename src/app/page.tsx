@@ -95,8 +95,7 @@ export default async function Home() {
           <h2 id="one-cikanlar" className="text-xl font-black">⚡ En çok okunanlar</h2>
           <Link href="/sikayetler" className="text-sm font-bold text-indigo-700 hover:underline">Tümünü gör →</Link>
         </div>
-        {popular.length ? (
-          <Carousel>
+        <Carousel>
             {popular.map((c, i) => (
               <div key={c.id} className="card group w-[78%] shrink-0 snap-start overflow-hidden transition hover:-translate-y-1 hover:shadow-lg sm:w-80" data-testid="carousel-card">
                 <Link href={`/sikayet/${c.id}`}>
@@ -117,7 +116,6 @@ export default async function Home() {
               </div>
             ))}
           </Carousel>
-        )}
       </section>
       )}
       <FeedsSection />
