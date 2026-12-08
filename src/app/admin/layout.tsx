@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/session";
+import AdminMobileNav from "@/components/admin/AdminMobileNav";
 
 export const dynamic = "force-dynamic";
 
@@ -119,20 +120,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               <span className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 sm:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Sistem erişimi aktif
               </span>
-              <Link href="/admin/ozet" className="rounded-xl bg-slate-950 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">Kokpit <span aria-hidden>↗</span></Link>
+
             </div>
           </div>
-          <div className="border-t border-slate-100 lg:hidden">
-            <Navigation mobile />
-          </div>
+
         </header>
         <main className="min-h-[calc(100vh-68px)] px-0 py-5 sm:py-7">
           {children}
         </main>
-        <footer className="border-t border-slate-200 bg-white px-5 py-4 text-center text-[11px] text-slate-400">
+        <footer className="border-t border-slate-200 bg-white px-5 py-4 pb-24 text-center text-[11px] text-slate-400 lg:pb-4">
           İFŞA ŞİKAYET VAR · Yönetim paneli
         </footer>
       </div>
+      <AdminMobileNav />
     </div>
   );
 }
