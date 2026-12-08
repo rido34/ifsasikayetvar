@@ -81,6 +81,7 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
     const name = d.newCompany || "";
     if (name.length < 2) return { error: "Bir firma seçin veya yeni firma adını yazın." };
     const existing = await db.company.findFirst({ where: { nameNorm: normalizeTr(name) } });
+    if (!existing && !user) return { error: "Üyeliksiz gönderimde lütfen listede kayıtlı bir firmayı seçin. Yeni firma ekleme yönetici kontrolünden yapılır." };
     companyId = existing ? existing.id : (await db.company.create({ data: { name, nameNorm: normalizeTr(name), slug: await uniqueCompanySlug(name) } })).id;
   }
 
