@@ -38,7 +38,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const [plans, blueTickPrice] = await Promise.all([loadPlans(), getPriceTl()]);
   const [notifications, complaints, claims] = await Promise.all([
     db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 15 }),
-    db.complaint.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { company: true, _count: { select: { replies: true } } } }),
+    db.complaint.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { company: true, replies: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, isCompany: true } }, _count: { select: { replies: true } } } }),
     db.claimRequest.findMany({ where: { userId: user.id }, include: { company: true }, orderBy: { createdAt: "desc" } }),
   ]);
   // Mavi tik ayrıcalıklarının durumu (yalnızca aktif doğrulanmış üyede hesaplanır)
@@ -245,6 +245,32 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
               {c.resolved && <span className="rounded-full bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white">Çözüldü</span>}
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${badge[c.status]}`}>{STATUS_LABEL[c.status]}</span>
             </Link>
+            <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5" data-testid="complaint-tracking">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-700">Şikâyet takip özeti</span>
+                <span className="text-[11px] text-slate-500">
+                  {c.replies[0] ? `Son hareket: ${timeAgo(c.replies[0].createdAt)}` : `Gönderim: ${timeAgo(c.createdAt)}`}
+                </span>
+              </div>
+              <ol className="mt-2 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                <li className="flex items-center gap-1.5">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 font-bold text-emerald-700">✓</span>
+                  <span className="text-slate-600">Gönderildi</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full font-bold ${c.status === "APPROVED" || c.resolved ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{c.status === "APPROVED" || c.resolved ? "✓" : "2"}</span>
+                  <span className="text-slate-600">{c.status === "PENDING" ? "İncelemede" : c.status === "REJECTED" ? "Yayınlanmadı" : c.status === "REMOVED" ? "Kaldırıldı" : "Yayınlandı"}</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full font-bold ${c.replies.some((r) => r.isCompany) ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-500"}`}>{c.replies.some((r) => r.isCompany) ? "✓" : "3"}</span>
+                  <span className="text-slate-600">{c.replies.some((r) => r.isCompany) ? "Firma yanıtladı" : "Firma yanıtı bekleniyor"}</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full font-bold ${c.resolved ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-500"}`}>{c.resolved ? "✓" : "4"}</span>
+                  <span className="text-slate-600">{c.resolved ? "Çözüldü" : "Çözüm bekleniyor"}</span>
+                </li>
+              </ol>
+            </div>
             {verified && c.status === "APPROVED" && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 {!featuredNow && (canFeature ? (
