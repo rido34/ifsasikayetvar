@@ -265,7 +265,7 @@ export default async function Home() {
             <div><h3 className="font-extrabold text-slate-900">Firma bilgilerini nereden bulabilirim?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Firma rehberinden şirket profillerine ulaşabilir, yayımlanmış bildirimleri ve firma yanıtlarını inceleyebilirsin.</p></div>
           </div>
           <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-200 pt-5 text-sm font-bold">
-            <Link href="/sss" className="text-indigo-700 hover:underline">Sıkça sorulan sorular →</Link>
+            <Link href="/yardim" className="text-indigo-700 hover:underline">Sıkça sorulan sorular →</Link>
             <Link href="/iletisim" className="text-indigo-700 hover:underline">İletişim →</Link>
             <Link href="/kategoriler" className="text-indigo-700 hover:underline">Şikâyet kategorileri →</Link>
           </div>
