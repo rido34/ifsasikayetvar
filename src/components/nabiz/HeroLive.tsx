@@ -4,6 +4,8 @@ import { useNabiz } from "./NabizProvider";
 import { rel } from "./Feeds";
 import type { NabizItem } from "@/lib/rawdb";
 
+export type HeroCategory = { name: string; slug: string; icon: string; count: number };
+
 type Entry = { item: NabizItem; resolved: boolean };
 
 /** Yeni şikayetler ile "mutlu sonları" sırayla harmanlar (aynı kayıt iki kez girmez). Yalnızca gerçek, onaylı kayıtlar; başlık/firma/kategori dışında kişi bilgisi yoktur. */
@@ -88,13 +90,14 @@ function Steps() {
  * Ana sayfa hero'sundaki "Şu an sahada" vitrini (sabit çizimin yerine).
  * - Gerçek şikayet varsa: dikey, kendiliğinden akan kart şeridi (dokununca/üzerine gelince durur; yeni gelen kart vurgulanır).
  * - Hiç yoksa: sahte içerik YOK; dürüst bir "sahne hazır" kartı.
- * - Altta: bu hafta en çok konuşulan firmalar (varsa). Kategoriler ana sayfada tek bir bölümde sunulur.
+ * - Altta: bu hafta en çok konuşulan firmalar (varsa) ve yatay akan gerçek kategori çipleri (her durumda canlı).
  * Hareket `prefers-reduced-motion` altında kapanır.
  */
-export default function HeroLive() {
+export default function HeroLive({ categories }: { categories: HeroCategory[] }) {
   const { data, fresh, now } = useNabiz();
   const list = mix(data.newest, data.resolved);
   const scroll = list.length >= 4;
+  const chips = categories.slice(0, 16);
   return (
     <div className="relative" data-testid="hero-live">
       <div className="hero-glow pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-rose-500/30 via-indigo-400/20 to-teal-300/30 blur-2xl" aria-hidden />
@@ -139,6 +142,22 @@ export default function HeroLive() {
                 <Link key={c.slug} href={`/firma/${c.slug}`} className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20 hover:bg-white/25">
                   {c.name} <span className="ml-1 rounded-full bg-amber-300 px-1.5 py-0.5 text-[10px] text-slate-900">{c.n}</span>{!!c.meToo && <span className="ml-1 text-[10px] text-amber-200">🙋 {c.meToo}</span>}
                 </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {chips.length > 0 && (
+          <div className="hero-chips relative mt-3 overflow-hidden" data-testid="hero-chips" aria-label="Kategoriler">
+            <div className="hero-chips-track flex w-max gap-2">
+              {[0, 1].map((dup) => (
+                <div key={dup} className={`flex shrink-0 gap-2 pr-2 ${dup ? "hero-dup" : ""}`} aria-hidden={dup ? true : undefined}>
+                  {chips.map((c) => (
+                    <Link key={c.slug} href={`/sikayetler?kategori=${c.slug}`} tabIndex={dup ? -1 : undefined} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-indigo-50 ring-1 ring-white/15 hover:bg-white/20">
+                      <span aria-hidden>{c.icon}</span>{c.name}
+                    </Link>
+                  ))}
+                </div>
               ))}
             </div>
           </div>
