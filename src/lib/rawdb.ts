@@ -57,6 +57,13 @@ export async function rateLimitRaw(label: string, key: string, limit: number, wi
   return null;
 }
 
+/** Üyeliksiz dosyalarını IP'ye bağlı sabit, tahmin edilmesi zor bir sahip kimliğiyle sınırlar. */
+export async function guestUploadOwnerId(ip: string): Promise<string> {
+  const bytes = new TextEncoder().encode("guest-upload:" + ip);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return "guest_" + Array.from(new Uint8Array(digest).slice(0, 16), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 export async function pendingAttachmentCounts(userId: string): Promise<{ PHOTO: number; VIDEO: number }> {
   const rs = await d1().prepare('SELECT "kind" AS kind, COUNT(*) AS n FROM "Attachment" WHERE "userId" = ?1 AND "complaintId" IS NULL GROUP BY "kind"').bind(userId).all<Row>();
   const out = { PHOTO: 0, VIDEO: 0 };
