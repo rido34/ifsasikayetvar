@@ -38,7 +38,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const [plans, blueTickPrice] = await Promise.all([loadPlans(), getPriceTl()]);
   const [notifications, complaints, claims] = await Promise.all([
     db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 15 }),
-    db.complaint.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { company: true, replies: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, isCompany: true } }, _count: { select: { replies: true } } } }),
+    db.complaint.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { company: true, replies: { orderBy: { createdAt: "desc" }, select: { createdAt: true, isCompany: true } }, _count: { select: { replies: true } } } }),
     db.claimRequest.findMany({ where: { userId: user.id }, include: { company: true }, orderBy: { createdAt: "desc" } }),
   ]);
   // Mavi tik ayrıcalıklarının durumu (yalnızca aktif doğrulanmış üyede hesaplanır)
