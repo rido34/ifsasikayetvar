@@ -79,36 +79,6 @@ export default async function Home() {
 
       <PulseBoard />
 
-      <section className="mx-auto mt-8 max-w-6xl px-4" aria-labelledby="platform-nasil-calisir">
-        <div className="overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-sm">
-          <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:items-center">
-            <div>
-              <span className="inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">Şeffaf ve takip edilebilir süreç</span>
-              <h2 id="platform-nasil-calisir" className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Sorununu paylaş, süreci birlikte takip edelim.</h2>
-              <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">Yaşadığın deneyimi ilgili firmaya ulaştır. Gelen yanıtları ve çözüm sürecini tek bir yerden takip et.</p>
-              <Link href="/sikayet-yaz" className="mt-4 inline-flex items-center justify-center rounded-full bg-indigo-600 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">Şikayetini paylaş <span aria-hidden className="ml-2">→</span></Link>
-            </div>
-            <ol className="grid gap-3 sm:grid-cols-3">
-              <li className="rounded-2xl bg-slate-50 p-4">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-100 text-lg" aria-hidden="true">✍️</span>
-                <h3 className="mt-3 text-sm font-extrabold text-slate-900">1. Deneyimini anlat</h3>
-                <p className="mt-1 text-xs leading-5 text-slate-600">Firma ve kategori seçerek yaşadığın sorunu açıkça paylaş.</p>
-              </li>
-              <li className="rounded-2xl bg-slate-50 p-4">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-lg" aria-hidden="true">📨</span>
-                <h3 className="mt-3 text-sm font-extrabold text-slate-900">2. Yanıtları takip et</h3>
-                <p className="mt-1 text-xs leading-5 text-slate-600">Şikayetinin durumunu ve firma yanıtlarını hesabından izle.</p>
-              </li>
-              <li className="rounded-2xl bg-slate-50 p-4">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-100 text-lg" aria-hidden="true">✓</span>
-                <h3 className="mt-3 text-sm font-extrabold text-slate-900">3. Sonucu paylaş</h3>
-                <p className="mt-1 text-xs leading-5 text-slate-600">Sorunun çözüldüğünde kaydını güncelle ve başkalarına yol göster.</p>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </section>
-
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
           <h2 id="one-cikan-sikayet" className="mb-3 text-xl font-black">⭐ Öne çıkan şikayetler</h2>
