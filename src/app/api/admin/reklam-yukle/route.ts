@@ -3,7 +3,6 @@ import { sanitizeImage } from "@/lib/image";
 import { randomName } from "@/lib/media";
 import { putUpload, uploadsEnabled } from "@/lib/storage";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req:Request) {
