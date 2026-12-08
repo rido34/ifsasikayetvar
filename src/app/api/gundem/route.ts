@@ -56,12 +56,12 @@ function imageFromRss(block: string, base: string) {
   return raw ? officialUrl(raw, base) : null;
 }
 function meta(html: string, key: string) {
-  const escaped = key.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
-  const patterns = [
-    new RegExp('<meta[^>]+(?:property|name)=["\\']' + escaped + '["\\'][^>]+content=["\\']([^"\\']+)', "i"),
-    new RegExp('<meta[^>]+content=["\\']([^"\\']+)["\\'][^>]+(?:property|name)=["\\']' + escaped + '["\\']', "i"),
-  ];
-  for (const re of patterns) { const value = re.exec(html)?.[1]; if (value) return value.trim(); }
+  const tags = html.match(/<meta\\b[^>]*>/gi) ?? [];
+  for (const tag of tags) {
+    const name = /\\b(?:property|name)=["']([^"']+)["']/i.exec(tag)?.[1]?.toLowerCase();
+    const content = /\\bcontent=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (name === key.toLowerCase() && content) return content.trim();
+  }
   return "";
 }
 async function fetchSource(source: Source): Promise<Item[]> {
@@ -143,9 +143,10 @@ export async function GET() {
 
   // Her kontrolde en güncel 12 içeriğin resmî sayfasındaki kapak görseli ve kısa açıklama alınır.
   // Görsel adresleri yalnızca izin verilen resmî kurum alan adlarından kabul edilir; kaynak içeriği kopyalanmaz.
+  const imageCandidates = SOURCES.flatMap((source) => unique.filter((item) => item.source === source.name).slice(0, 2));
   const enriched: Item[] = [];
-  for (let i = 0; i < Math.min(unique.length, 12); i += 4) {
-    enriched.push(...await Promise.all(unique.slice(i, i + 4).map(enrichFromArticle)));
+  for (let i = 0; i < imageCandidates.length; i += 4) {
+    enriched.push(...await Promise.all(imageCandidates.slice(i, i + 4).map(enrichFromArticle)));
   }
   const byUrl = new Map(enriched.map((item) => [item.url, item]));
   const finalItems = unique.map((item) => byUrl.get(item.url) ?? item);
