@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/session";
 import { sendMail } from "@/lib/mail";
 import { normalizeTr } from "@/lib/search";
 import { maskPII } from "@/lib/pii";
-import { SITE_NAME } from "@/config/site";
+import { appUrl, SITE_NAME } from "@/config/site";
 import { deleteUpload } from "@/lib/storage";
 import { sendAnnouncement } from "@/lib/announce";
 import { ANNOUNCE_BODY_MAX, ANNOUNCE_TITLE_MAX, isAudience, sanitizePlain, type Audience } from "@/lib/text";
@@ -33,7 +33,11 @@ export async function approveComplaint(fd: FormData) {
   await log(a.id, "APPROVE", "Complaint", id);
   // Yalnızca ilk kez yayına alınırken bildir (tekrar onayda çift bildirim gitmesin).
   if (prev && prev.status !== "APPROVED") {
-    await notifyUser(c.userId, { type: "COMPLAINT_APPROVED", title: "Şikayetiniz yayında", body: `"${c.title}" başlıklı şikayetiniz onaylandı ve yayınlandı.`, link: `/sikayet/${c.id}` });
+    if (c.guestSubmission) {
+      if (c.guestEmail) await sendMail(c.guestEmail, SITE_NAME + " - Şikayetiniz yayınlandı", "Merhaba" + (c.guestName ? " " + c.guestName : "") + ",\n\n\"" + c.title + "\" başlıklı şikayetiniz onaylandı ve yayınlandı: " + appUrl() + "/sikayet/" + c.id + "\n");
+    } else {
+      await notifyUser(c.userId, { type: "COMPLAINT_APPROVED", title: "Şikayetiniz yayında", body: `"${c.title}" başlıklı şikayetiniz onaylandı ve yayınlandı.`, link: `/sikayet/${c.id}` });
+    }
     // Yeni şikayet bildirimi anında (sitede; e-posta açıksa e-postayla): ücretli firma paketlerinin (Standart ve üstü) özelliğidir.
     const co = await db.company.findUnique({ where: { id: c.companyId }, select: { premiumUntil: true, planTier: true } });
     if (co && activeTier(co)) await notifyCompanyMembers(c.companyId, { type: "NEW_COMPLAINT", title: "Firmanız hakkında yeni şikayet", body: `Firmanız hakkında yeni bir şikayet yayınlandı: "${c.title}". Cevap verebilirsiniz.`, link: `/sikayet/${c.id}` });
@@ -49,7 +53,11 @@ export async function rejectComplaint(fd: FormData) {
   const reason = String(fd.get("reason") || "Yayın kurallarına uygun değil").slice(0, 500);
   const c = await db.complaint.update({ where: { id }, data: { status: "REJECTED", rejectReason: reason }, include: { user: true } });
   await log(a.id, "REJECT", "Complaint", id, reason);
-  await notifyUser(c.userId, { type: "COMPLAINT_REJECTED", title: "Şikayetiniz yayınlanmadı", body: `"${c.title}" başlıklı şikayetiniz yayınlanmadı. Sebep: ${reason}`, link: `/sikayet/${c.id}` });
+  if (c.guestSubmission) {
+    if (c.guestEmail) await sendMail(c.guestEmail, SITE_NAME + " - Şikayetiniz yayınlanmadı", "Merhaba" + (c.guestName ? " " + c.guestName : "") + ",\n\n\"" + c.title + "\" başlıklı şikayetiniz yayınlanmadı. Sebep: " + reason + "\n");
+  } else {
+    await notifyUser(c.userId, { type: "COMPLAINT_REJECTED", title: "Şikayetiniz yayınlanmadı", body: `"${c.title}" başlıklı şikayetiniz yayınlanmadı. Sebep: ${reason}`, link: `/sikayet/${c.id}` });
+  }
   back(fd);
 }
 
