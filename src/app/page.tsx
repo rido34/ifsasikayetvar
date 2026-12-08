@@ -16,6 +16,7 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import ConsumerAgenda from "@/components/ConsumerAgenda";
+import TvShowcase from "@/components/TvShowcase";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -80,6 +81,7 @@ export default async function Home() {
 
       <PulseBoard />
       <ConsumerAgenda />
+      <TvShowcase />
 
       <section className="mx-auto mt-8 max-w-6xl px-4" aria-labelledby="home-shortcuts" data-testid="home-shortcuts">
         <div className="mb-4">
