@@ -1,4 +1,3 @@
-// @ts-nocheck
 // OpenNext işleyicisini sarar: (1) sayfa isteklerinde ziyaret sayacı, (2) günlük rapor için `scheduled` (cron).
 // wrangler.jsonc `main` bu dosyayı gösterir; OpenNext çıktısı .open-next/worker.js yine üretilir.
 import openNext from "../.open-next/worker.js";
@@ -8,8 +7,12 @@ import { hmacHex } from "../src/lib/util";
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "../.open-next/worker.js";
 
-export default {
-  async fetch(request, env, ctx) {
+type WorkerEnv = CloudflareEnv & {
+  REPORT_EMAIL?: { send(message: unknown): Promise<unknown> };
+};
+
+const worker = {
+  async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const res = await openNext.fetch(request, env, ctx);
     try {
       if (request.method === "GET") {
@@ -21,8 +24,10 @@ export default {
     }
     return res;
   },
+
   // Cron: "0 6 * * *" = her gün 06:00 UTC = 09:00 İstanbul.
-  async scheduled(controller, env, ctx) {
+  async scheduled(controller: ScheduledController, env: WorkerEnv, ctx: ExecutionContext): Promise<void> {
+    void controller;
     ctx.waitUntil(sendDailyReport(env, "cron"));
     // Firma paketleri: geçen ayın özeti (ay başına firma başına bir kez; uygulama içinde yinelenmez). Hata günlük raporu etkilemez.
     ctx.waitUntil(
@@ -39,3 +44,5 @@ export default {
     );
   },
 };
+
+export default worker;

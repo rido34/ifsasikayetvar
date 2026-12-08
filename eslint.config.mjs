@@ -19,9 +19,11 @@ const eslintConfig = [
     ignores: [
       "node_modules/**",
       ".next/**",
+      ".open-next/**",
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "sikayet-platform-header-duzeltilmis/**",
     ],
   },
 ];
