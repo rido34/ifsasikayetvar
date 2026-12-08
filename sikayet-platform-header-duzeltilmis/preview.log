@@ -1,0 +1,870 @@
+
+> sikayet-platform@0.1.0 preview
+> opennextjs-cloudflare build && opennextjs-cloudflare preview --port 3211
+
+
+┌─────────────────────────────┐
+│ OpenNext — Cloudflare build │
+└─────────────────────────────┘
+
+App directory: /workspace/sikayet-platform
+Next.js version : 15.5.29
+@opennextjs/cloudflare version: 1.20.19
+@opennextjs/aws version: 4.2.1
+WARN workerd compatibility_date: 2025-10-01, consider updating your wrangler config to a more recent date to benefit from the latest features and fixes.
+
+┌─────────────────────────────────┐
+│ OpenNext — Building Next.js app │
+└─────────────────────────────────┘
+
+
+> sikayet-platform@0.1.0 build
+> next build
+
+Using secrets defined in .dev.vars
+   ▲ Next.js 15.5.29
+   - Experiments (use with caution):
+     · serverActions
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 2.2s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/8) ...
+   Generating static pages (2/8) 
+   Generating static pages (4/8) 
+   Generating static pages (6/8) 
+ ✓ Generating static pages (8/8)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                      168 B         106 kB
+├ ƒ /_not-found                            134 B         103 kB
+├ ƒ /admin                                 181 B         106 kB
+├ ƒ /admin/sikayet/[id]                    181 B         106 kB
+├ ƒ /api/companies                         134 B         103 kB
+├ ƒ /api/uploads/[name]                    134 B         103 kB
+├ ƒ /dogrula                               181 B         106 kB
+├ ƒ /dogrula-bekleniyor                    181 B         106 kB
+├ ƒ /firma-paneli                          181 B         106 kB
+├ ƒ /firma/[slug]                          168 B         106 kB
+├ ƒ /firma/[slug]/sahiplen               1.13 kB         107 kB
+├ ƒ /firmalar                              181 B         106 kB
+├ ƒ /giris                               1.39 kB         108 kB
+├ ƒ /icerik-kaldirma                     1.32 kB         104 kB
+├ ƒ /kayit                                1.4 kB         108 kB
+├ ƒ /profil                                181 B         106 kB
+├ ƒ /sikayet-yaz                         2.93 kB         109 kB
+├ ƒ /sikayet/[id]                         1.8 kB         108 kB
+├ ƒ /sikayetler                            168 B         106 kB
+└ ƒ /yasal/[sayfa]                         134 B         103 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-73938ce8a8eac1ad.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+ƒ  (Dynamic)  server-rendered on demand
+
+
+┌──────────────────────────────┐
+│ OpenNext — Generating bundle │
+└──────────────────────────────┘
+
+Bundling middleware function...
+Bundling static assets...
+Bundling cache assets...
+Building server function: default...
+Applying code patches: 4.111s
+# copyPackageTemplateFiles
+[35m⚙️ Bundling the OpenNext server...
+[0m
+[35mWorker saved in `.open-next/worker.js` 🚀
+[0m
+OpenNext build complete.
+
+┌───────────────────────────────┐
+│ OpenNext — Cloudflare preview │
+└───────────────────────────────┘
+
+Using secrets defined in .dev.vars
+Incremental cache does not need populating
+Tag cache does not need populating
+
+ ⛅️ wrangler 4.171.0
+────────────────────
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.UPLOADS (uploads)                                                     R2 Bucket                 local
+env.WORKER_SELF_REFERENCE (sikayet-platform)                              Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+
+Service bindings, Durable Object bindings, and Tail consumers connect to other Wrangler or Vite dev processes running locally, with their connection status indicated by [connected] or [not connected]. For more details, refer to https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#local-development
+
+⎔ Starting local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+[wrangler:info] Ready on http://localhost:3211
+[wrangler:info] GET /kayit 200 OK (244ms)
+[wrangler:info] GET /_next/static/css/b7f17837cecf261e.css 200 OK (4ms)
+[wrangler:info] GET /_next/static/chunks/main-app-a56fc4b304d64427.js 200 OK (9ms)
+[wrangler:info] GET /_next/static/chunks/619-ba102abea3e3d0e4.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/webpack-2eb758dea75faf50.js 200 OK (10ms)
+[wrangler:info] Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.UPLOADS (uploads)                                                     R2 Bucket                 local
+env.WORKER_SELF_REFERENCE (sikayet-platform)                              Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.WORKER_SELF_REFERENCE (sikayethatti)                                  Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.UPLOADS_ENABLED ("false")                                             Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+dc822f1332dafddac20a.png 200 OK (7ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 404 Not Found (17ms)
+[wrangler:info] GET /_next/static/css/b7f17837cecf261e.css 200 OK (4ms)
+[wrangler:info] GET /_next/static/chunks/webpack-2eb758dea75faf50.js 200 OK (3ms)
+[wrangler:info] GET /_next/static/chunks/255-73938ce8a8eac1ad.js 200 OK (7ms)
+[wrangler:info] GET /_next/static/chunks/main-app-a56fc4b304d64427.js 200 OK (7ms)
+[wrangler:info] GET /_next/static/chunks/4bd1b696-c023c6e3521b1417.js 200 OK (7ms)
+[wrangler:info] GET /_next/static/chunks/619-ba102abea3e3d0e4.js 200 OK (2ms)
+[wrangler:info] GET /_next/static/chunks/app/sikayet/%5Bid%5D/page-65556f7accf0f371.js 200 OK (5ms)
+[wrangler:info] GET /_next/static/chunks/app/layout-66fd9c32214f089c.js 200 OK (5ms)
+[wrangler:info] GET /favicon.ico 200 OK (2ms)
+[wrangler:info] GET /giris 200 OK (10ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:info] GET /_next/static/css/b7f17837cecf261e.css 200 OK (3ms)
+[wrangler:info] GET /_next/static/chunks/main-app-a56fc4b304d64427.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/619-ba102abea3e3d0e4.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/webpack-2eb758dea75faf50.js 200 OK (9ms)
+[wrangler:info] GET /_next/static/chunks/4bd1b696-c023c6e3521b1417.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/255-73938ce8a8eac1ad.js 200 OK (9ms)
+[wrangler:info] GET /_next/static/chunks/app/page-75a25e40a695beec.js 200 OK (9ms)
+[wrangler:info] GET /_next/static/chunks/app/layout-66fd9c32214f089c.js 200 OK (3ms)
+[wrangler:info] GET /_next/static/chunks/app/giris/page-6380f4b836d7d3d2.js 200 OK (5ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /kayit 200 OK (15ms)
+[wrangler:info] GET /sikayetler 200 OK (16ms)
+[wrangler:info] GET /firmalar 200 OK (15ms)
+[wrangler:info] GET /giris 200 OK (15ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (14ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (7ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (13ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (17ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (16ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (16ms)
+[wrangler:info] GET /favicon.ico 200 OK (5ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (16ms)
+[wrangler:info] GET /sikayetler 200 OK (17ms)
+[wrangler:info] GET /firmalar 200 OK (16ms)
+[wrangler:info] GET /kayit 200 OK (17ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (15ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (5ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (12ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (12ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (12ms)
+[wrangler:info] GET /admin 200 OK (7ms)
+[wrangler:info] POST /giris 303 See Other (50ms)
+[wrangler:info] GET /_next/static/chunks/app/admin/page-7cd72838072d3910.js 200 OK (2ms)
+[wrangler:info] GET /api/uploads/d133ce147c33dc822f1332dafddac20a.png 200 OK (5ms)
+[wrangler:info] GET /admin 200 OK (17ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (14ms)
+[wrangler:info] GET /sikayetler 200 OK (15ms)
+[wrangler:info] GET /firmalar 200 OK (16ms)
+[wrangler:info] GET /profil 200 OK (15ms)
+[wrangler:info] GET /admin/sikayet/democomplaintpending 200 OK (14ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (16ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (17ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (17ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (17ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (13ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (5ms)
+prisma:warn Cloudflare D1 does not support transactions yet. When using Prisma's D1 adapter, implicit & explicit transactions will be ignored and run as individual queries, which breaks the guarantees of the ACID properties of transactions. For more details see https://pris.ly/d/d1-transactions
+[mail-stub] to=e2e.kullanici.665042@example.com subject=ŞikayetHattı - Şikayetiniz yayında
+[wrangler:info] GET /admin 200 OK (5ms)
+[wrangler:info] POST /admin 303 See Other (32ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (17ms)
+[wrangler:info] GET /api/uploads/d133ce147c33dc822f1332dafddac20a.png 200 OK (6ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:info] GET / 200 OK (8ms)
+[wrangler:info] GET /sikayetler 200 OK (36ms)
+[wrangler:info] GET /firmalar 200 OK (36ms)
+[wrangler:info] GET /giris 200 OK (36ms)
+[wrangler:info] GET /kayit 200 OK (34ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (33ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042/sahiplen 200 OK (19ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (21ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (20ms)
+[wrangler:info] GET / 200 OK (55ms)
+[wrangler:info] GET /_next/static/chunks/app/page-75a25e40a695beec.js 200 OK (2ms)
+[wrangler:info] GET /sikayetler 200 OK (7ms)
+[wrangler:info] GET /firmalar 200 OK (16ms)
+[wrangler:info] GET /giris 200 OK (16ms)
+[wrangler:info] GET /kayit 200 OK (15ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (14ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (14ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (7ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (21ms)
+[wrangler:info] GET /sikayet/democomplaint09 200 OK (21ms)
+[wrangler:info] GET /sikayetler 200 OK (25ms)
+[wrangler:info] GET /_next/static/chunks/app/sikayetler/page-75a25e40a695beec.js 200 OK (2ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (4ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (11ms)
+[wrangler:info] GET /firmalar 200 OK (13ms)
+[wrangler:info] GET /giris 200 OK (13ms)
+[wrangler:info] GET /kayit 200 OK (12ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (6ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (21ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (20ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (20ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (20ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (22ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (9ms)
+[wrangler:info] GET /sikayetler 200 OK (30ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /giris 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (20ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (19ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (22ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (21ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (20ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (16ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (8ms)
+[wrangler:info] GET /sikayetler 200 OK (39ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /firmalar 200 OK (23ms)
+[wrangler:info] GET /giris 200 OK (23ms)
+[wrangler:info] GET /kayit 200 OK (23ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (23ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (22ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (13ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (15ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (14ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (13ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (15ms)
+[wrangler:info] GET /sikayetler 200 OK (48ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (7ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (15ms)
+[wrangler:info] GET /giris 200 OK (15ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (11ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (21ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (23ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (22ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (21ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (22ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (9ms)
+[wrangler:info] GET /sikayetler 200 OK (35ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /giris 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (16ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (18ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (19ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (19ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (18ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (14ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (8ms)
+[wrangler:info] GET /sikayetler 200 OK (40ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET /firmalar 200 OK (7ms)
+[wrangler:info] GET / 200 OK (7ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (14ms)
+[wrangler:info] GET /giris 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (15ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (10ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (10ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (22ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (23ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (24ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (23ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (24ms)
+[wrangler:info] GET /sikayetler 200 OK (33ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /giris 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (13ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (18ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (17ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (18ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (17ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (17ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (14ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (8ms)
+[wrangler:info] GET /firmalar 200 OK (43ms)
+[wrangler:info] GET /_next/static/chunks/app/firmalar/page-7cd72838072d3910.js 200 OK (2ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayetler 200 OK (17ms)
+[wrangler:info] GET /giris 200 OK (17ms)
+[wrangler:info] GET /kayit 200 OK (17ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (17ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (17ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (14ms)
+[wrangler:info] GET /api/companies 200 OK (10ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (15ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (16ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (17ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (16ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (16ms)
+[wrangler:info] GET /kayit 200 OK (16ms)
+[wrangler:info] GET /_next/static/css/b7f17837cecf261e.css 200 OK (3ms)
+[wrangler:info] GET /_next/static/chunks/webpack-2eb758dea75faf50.js 200 OK (2ms)
+[wrangler:info] GET /_next/static/chunks/main-app-a56fc4b304d64427.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/619-ba102abea3e3d0e4.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/4bd1b696-c023c6e3521b1417.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/255-73938ce8a8eac1ad.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/app/page-75a25e40a695beec.js 200 OK (8ms)
+[wrangler:info] GET /_next/static/chunks/app/layout-66fd9c32214f089c.js 200 OK (5ms)
+[wrangler:info] GET /_next/static/chunks/app/kayit/page-b9aab6fef8d3d863.js 200 OK (3ms)
+[wrangler:info] GET /favicon.ico 200 OK (2ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (15ms)
+[wrangler:info] GET /sikayetler 200 OK (15ms)
+[wrangler:info] GET /firmalar 200 OK (16ms)
+[wrangler:info] GET /giris 200 OK (16ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (13ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (8ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (11ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (9ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (12ms)
+[mail-stub] to=e2e.yetkili.665042@example.com subject=ŞikayetHattı - E-posta adresinizi doğrulayın
+[wrangler:info] GET /dogrula-bekleniyor 200 OK (5ms)
+[wrangler:info] POST /kayit 303 See Other (37ms)
+[wrangler:info] GET /_next/static/chunks/app/dogrula-bekleniyor/page-7cd72838072d3910.js 200 OK (2ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET /profil 200 OK (6ms)
+[wrangler:info] GET /dogrula 200 OK (14ms)
+[wrangler:info] GET /_next/static/chunks/app/dogrula/page-7cd72838072d3910.js 200 OK (2ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (10ms)
+[wrangler:info] GET /sikayetler 200 OK (21ms)
+[wrangler:info] GET /firmalar 200 OK (21ms)
+[wrangler:info] GET /profil 200 OK (19ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (18ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (14ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (18ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (19ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (19ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (18ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042/sahiplen 200 OK (40ms)
+[wrangler:info] GET /_next/static/chunks/app/firma/%5Bslug%5D/sahiplen/page-a2c18812091eef8e.js 200 OK (2ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /sikayetler 200 OK (14ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /profil 200 OK (14ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (13ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (11ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (13ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (12ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (13ms)
+[mail-stub] to=ifsadolandiricisayfalar@gmail.com subject=ŞikayetHattı - Yeni firma sahiplenme başvurusu
+[wrangler:info] POST /firma/e2e-test-firmasi-665042/sahiplen 200 OK (21ms)
+[wrangler:info] GET /admin 200 OK (14ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (15ms)
+[wrangler:info] GET /sikayetler 200 OK (16ms)
+[wrangler:info] GET /firmalar 200 OK (17ms)
+[wrangler:info] GET /profil 200 OK (16ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (10ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (6ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (7ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (11ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (11ms)
+[mail-stub] to=e2e.yetkili.665042@example.com subject=ŞikayetHattı - Firma hesabınız onaylandı
+[wrangler:info] GET /admin 200 OK (4ms)
+[wrangler:info] POST /admin 303 See Other (34ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (19ms)
+[wrangler:info] GET /api/uploads/d133ce147c33dc822f1332dafddac20a.png 200 OK (5ms)
+[wrangler:info] GET /_next/static/chunks/app/sikayet/%5Bid%5D/page-65556f7accf0f371.js 200 OK (6ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET /sikayetler 200 OK (8ms)
+[wrangler:info] GET / 200 OK (8ms)
+[wrangler:info] GET /profil 200 OK (21ms)
+[wrangler:info] GET /firmalar 200 OK (23ms)
+[wrangler:info] GET /firma-paneli 200 OK (23ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (17ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (18ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (13ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (15ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (14ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (13ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (14ms)
+[wrangler:info] POST /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (11ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (11ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET /sikayetler 200 OK (6ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /firmalar 200 OK (17ms)
+[wrangler:info] GET /giris 200 OK (16ms)
+[wrangler:info] GET /kayit 200 OK (16ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (15ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (15ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042/sahiplen 200 OK (11ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (12ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (37ms)
+[wrangler:info] GET /api/uploads/d133ce147c33dc822f1332dafddac20a.png 200 OK (6ms)
+[wrangler:info] GET /_next/static/chunks/app/sikayet/%5Bid%5D/page-65556f7accf0f371.js 200 OK (6ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /sikayetler 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (13ms)
+[wrangler:info] GET /profil 200 OK (14ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (13ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (8ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (4ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (9ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (12ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (10ms)
+[wrangler:info] POST /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (11ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (12ms)
+[wrangler:info] GET /_next/static/chunks/app/firma/%5Bslug%5D/page-75a25e40a695beec.js 200 OK (2ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayetler 200 OK (16ms)
+[wrangler:info] GET /firmalar 200 OK (17ms)
+[wrangler:info] GET /giris 200 OK (17ms)
+[wrangler:info] GET /kayit 200 OK (17ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (17ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (10ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (5ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (32ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (34ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (33ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (33ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (34ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (51ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (7ms)
+[wrangler:info] GET /kayit 200 OK (13ms)
+[wrangler:info] GET /sikayetler 200 OK (14ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /giris 200 OK (14ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (11ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (7ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (7ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042/sahiplen 200 OK (9ms)
+[wrangler:info] POST /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (12ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (9ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (10ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (11ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (10ms)
+[wrangler:info] GET /admin 200 OK (16ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (1ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayetler 200 OK (22ms)
+[wrangler:info] GET /firmalar 200 OK (22ms)
+[wrangler:info] GET /profil 200 OK (22ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (22ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (20ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (8ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (10ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (14ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (16ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (16ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (47ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (16ms)
+[wrangler:info] GET /_next/static/chunks/app/icerik-kaldirma/page-d5d009bba1406ef1.js 200 OK (2ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /kayit 200 OK (13ms)
+[wrangler:info] GET /sikayetler 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (13ms)
+[wrangler:info] GET /giris 200 OK (13ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (9ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (5ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (15ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (17ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (16ms)
+[mail-stub] to=ifsadolandiricisayfalar@gmail.com subject=ŞikayetHattı - İçerik kaldırma talebi
+[wrangler:info] POST /icerik-kaldirma 200 OK (11ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (12ms)
+[wrangler:info] GET /_next/static/chunks/app/admin/sikayet/%5Bid%5D/page-7cd72838072d3910.js 200 OK (3ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayetler 200 OK (22ms)
+[wrangler:info] GET /firmalar 200 OK (20ms)
+[wrangler:info] GET /admin 200 OK (20ms)
+[wrangler:info] GET /profil 200 OK (20ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (20ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (12ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (4ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (6ms)
+[wrangler:info] POST /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 303 See Other (26ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (6ms)
+[wrangler:info] GET /firmalar 200 OK (7ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (16ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (15ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (15ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (17ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (18ms)
+[wrangler:info] GET /admin 200 OK (6ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (4ms)
+[wrangler:info] POST /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 303 See Other (20ms)
+[wrangler:info] GET /admin 307 Temporary Redirect (20ms)
+[wrangler:info] GET /giris 200 OK (7ms)
+[wrangler:info] GET /admin/sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (4ms)
+[wrangler:info] GET /sikayetler 200 OK (15ms)
+[wrangler:info] GET /firmalar 200 OK (15ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (15ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (15ms)
+[wrangler:info] GET /_next/static/chunks/app/giris/page-6380f4b836d7d3d2.js 200 OK (14ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (19ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (17ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (19ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (18ms)
+[wrangler:info] GET / 200 OK (8ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (15ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (23ms)
+[wrangler:info] GET /sikayetler 200 OK (23ms)
+[wrangler:info] GET /firmalar 200 OK (23ms)
+[wrangler:info] GET /profil 200 OK (23ms)
+[wrangler:info] GET /kayit 200 OK (10ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (12ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (14ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (13ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (11ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (9ms)
+[wrangler:info] GET /admin 200 OK (11ms)
+[wrangler:info] GET /giris 200 OK (7ms)
+[wrangler:info] GET /_next/static/css/b7f17837cecf261e.css 200 OK (4ms)
+[wrangler:info] GET /_next/static/chunks/4bd1b696-c023c6e3521b1417.js 200 OK (6ms)
+[wrangler:info] GET /_next/static/chunks/255-73938ce8a8eac1ad.js 200 OK (6ms)
+[wrangler:info] GET /_next/static/chunks/webpack-2eb758dea75faf50.js 200 OK (7ms)
+[wrangler:info] GET /_next/static/chunks/619-ba102abea3e3d0e4.js 200 OK (10ms)
+[wrangler:info] GET /_next/static/chunks/app/page-75a25e40a695beec.js 200 OK (9ms)
+[wrangler:info] GET /_next/static/chunks/main-app-a56fc4b304d64427.js 200 OK (11ms)
+[wrangler:info] GET /_next/static/chunks/app/layout-66fd9c32214f089c.js 200 OK (2ms)
+[wrangler:info] GET /_next/static/chunks/app/giris/page-6380f4b836d7d3d2.js 200 OK (2ms)
+[wrangler:info] GET /favicon.ico 200 OK (3ms)
+[wrangler:info] GET / 200 OK (4ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (14ms)
+[wrangler:info] GET /sikayetler 200 OK (15ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (11ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (3ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (4ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (9ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (9ms)
+[wrangler:info] POST /giris 200 OK (12ms)
+[wrangler:info] GET /giris 200 OK (8ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /sikayetler 200 OK (14ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (8ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (7ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (8ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (11ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (11ms)
+[wrangler:info] POST /giris 200 OK (8ms)
+[wrangler:info] GET /giris 200 OK (7ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (5ms)
+[wrangler:info] GET /sikayetler 200 OK (9ms)
+[wrangler:info] GET / 200 OK (9ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (16ms)
+[wrangler:info] GET /firmalar 200 OK (16ms)
+[wrangler:info] GET /kayit 200 OK (16ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (11ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (12ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (9ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (10ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (10ms)
+[wrangler:info] POST /giris 200 OK (9ms)
+[wrangler:info] GET /giris 200 OK (8ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (4ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (11ms)
+[wrangler:info] GET /sikayetler 200 OK (12ms)
+[wrangler:info] GET /firmalar 200 OK (12ms)
+[wrangler:info] GET /kayit 200 OK (12ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (26ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (24ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (25ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (24ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (24ms)
+[wrangler:info] POST /giris 200 OK (10ms)
+[wrangler:info] GET /giris 200 OK (5ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (12ms)
+[wrangler:info] GET /sikayetler 200 OK (13ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (11ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (8ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (8ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (13ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (13ms)
+[wrangler:info] POST /giris 200 OK (8ms)
+[wrangler:info] GET /giris 200 OK (7ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (14ms)
+[wrangler:info] GET /sikayetler 200 OK (15ms)
+[wrangler:info] GET /firmalar 200 OK (14ms)
+[wrangler:info] GET /kayit 200 OK (15ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (10ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (9ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (9ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (9ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (12ms)
+[wrangler:info] POST /giris 200 OK (10ms)
+[wrangler:info] GET /giris 200 OK (7ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (7ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (15ms)
+[wrangler:info] GET /sikayetler 200 OK (16ms)
+[wrangler:info] GET /firmalar 200 OK (16ms)
+[wrangler:info] GET /kayit 200 OK (16ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (13ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (10ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (12ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (11ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (11ms)
+[wrangler:info] POST /giris 200 OK (8ms)
+[wrangler:info] GET /giris 200 OK (6ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (8ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (15ms)
+[wrangler:info] GET /sikayetler 200 OK (16ms)
+[wrangler:info] GET /firmalar 200 OK (15ms)
+[wrangler:info] GET /kayit 200 OK (16ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (8ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (8ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (9ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (18ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (19ms)
+[wrangler:info] POST /giris 200 OK (14ms)
+[wrangler:info] GET /giris 200 OK (5ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayetler 200 OK (8ms)
+[wrangler:info] GET /firmalar 200 OK (18ms)
+[wrangler:info] GET /kayit 200 OK (18ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (17ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (17ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (10ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (14ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (10ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (13ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (11ms)
+[wrangler:info] POST /giris 200 OK (9ms)
+[wrangler:info] GET /giris 200 OK (6ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:info] GET / 200 OK (6ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (13ms)
+[wrangler:info] GET /sikayetler 200 OK (14ms)
+[wrangler:info] GET /firmalar 200 OK (15ms)
+[wrangler:info] GET /kayit 200 OK (14ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (5ms)
+[wrangler:info] GET /icerik-kaldirma 200 OK (13ms)
+[wrangler:info] GET /yasal/gizlilik 200 OK (16ms)
+[wrangler:info] GET /yasal/kullanim-kosullari 200 OK (15ms)
+[wrangler:info] GET /yasal/cerez-politikasi 200 OK (14ms)
+[wrangler:info] POST /giris 200 OK (6ms)
+[wrangler:info] GET / 200 OK (19ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (4ms)
+[wrangler:info] GET /sikayetler 200 OK (5ms)
+[wrangler:info] GET /sikayet-yaz 200 OK (11ms)
+[wrangler:info] GET /firmalar 200 OK (13ms)
+[wrangler:info] GET /giris 200 OK (13ms)
+[wrangler:info] GET /kayit 200 OK (13ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (6ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (4ms)
+[wrangler:info] GET /sikayet/democomplaint09 200 OK (5ms)
+[wrangler:info] GET /sikayet/cmx88n17x0002psp7vn7h2kmi 200 OK (16ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (3ms)
+[wrangler:infoUsing secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.UPLOADS (uploads)                                                     R2 Bucket                 local
+env.WORKER_SELF_REFERENCE (sikayet-platform)                              Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.WORKER_SELF_REFERENCE (sikayethatti)                                  Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.UPLOADS_ENABLED ("false")                                             Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+0 OK (18ms)
+[wrangler:info] GET /firma/e2e-test-firmasi-665042 200 OK (18ms)
+[wrangler:info] GET /yasal/kvkk 200 OK (6ms)
+[wrangler:info] GET /favicon.ico 304 Not Modified (2ms)
+[wrangler:info] GET / 200 OK (4ms)
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.UPLOADS (uploads)                                                     R2 Bucket                 local
+env.WORKER_SELF_REFERENCE (sikayet-platform)                              Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.WORKER_SELF_REFERENCE (sikayethatti)                                  Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.UPLOADS_ENABLED ("false")                                             Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.UPLOADS (uploads)                                                     R2 Bucket                 local
+env.WORKER_SELF_REFERENCE (sikayet-platform)                              Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.DB (sikayet-db)                                                       D1 Database               local
+env.WORKER_SELF_REFERENCE (sikayethatti)                                  Worker                    local [connected]
+env.ASSETS                                                                Assets                    local
+env.APP_URL ("(hidden)")                                                  Environment Variable      local
+env.CONTACT_EMAIL ("ifsadolandiricisayfalar@gmail.com")                   Environment Variable      local
+env.ADMIN_NOTIFY_EMAIL ("ifsadolandiricisayfalar@gmail.com")              Environment Variable      local
+env.REQUIRE_EMAIL_VERIFICATION ("(hidden)")                               Environment Variable      local
+env.UPLOADS_ENABLED ("false")                                             Environment Variable      local
+env.SESSION_SECRET ("(hidden)")                                           Environment Variable      local
+env.SHOW_VERIFY_LINK ("(hidden)")                                         Environment Variable      local
+env.NEXTJS_ENV ("(hidden)")                                               Environment Variable      local
+
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+[wrangler:info] ✨ Parsed 1 valid header rule.
+⎔ Local server updated and ready

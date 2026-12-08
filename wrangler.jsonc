@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker adı: workers.dev adresiniz https://<name>.<hesap-alt-alanadı>.workers.dev olur.
+  "name": "sikayethatti",
+  "main": "worker/custom-worker.ts",
+  "compatibility_date": "2025-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Worker'ın kendi adıyla aynı olmalı (OpenNext iç çağrıları için)
+    { "binding": "WORKER_SELF_REFERENCE", "service": "sikayethatti" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sikayet-db",
+      // DEPLOY.md adım: `wrangler d1 create sikayet-db` çıktısındaki id'yi buraya yazın.
+      // Yerel geliştirmede bu değer önemsizdir.
+      "database_id": "2c90117c-395c-4a49-8fab-f6e3923f6020",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Şikayet ekleri (fotoğraf + video) R2 kovasında saklanır; kova herkese açık DEĞİLDİR, dosyalar /api/uploads üzerinden sunulur.
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "sikayet-uploads" }],
+  "vars": {
+    // Değiştirin: sitenin gerçek adresi (doğrulama linkleri için)
+    "APP_URL": "https://ifsasikayetvar.com",
+    "CONTACT_EMAIL": "iletisim@ifsasikayetvar.com",
+    "ADMIN_NOTIFY_EMAIL": "ifsadolandiricisayfalar@gmail.com",
+    // E-posta ana şalteri. "false" iken HİÇBİR e-posta gönderilmez: şifre sıfırlama kapalı, kayıtta e-posta doğrulaması istenmez,
+    // bildirimler yalnızca sitede görünür. Alan adı + gönderim servisi bağlanınca "true" yapın (DEPLOY.md bölüm 10).
+    "EMAIL_ENABLED": "false",
+    "UPLOADS_ENABLED": "true",
+    "PBKDF2_ITERATIONS": "100000"
+  },
+  // Günlük rapor e-postası: Email Routing "send_email" bağlaması (Free planda çalışır; yalnızca doğrulanmış hedef adrese gönderir).
+  // EMAIL_ENABLED bayrağından bağımsızdır.
+  "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "ifsadolandiricisayfalar@gmail.com" }],
+  // Her gün 06:00 UTC = 09:00 İstanbul.
+  "triggers": { "crons": ["0 6 * * *"] },
+  "observability": { "enabled": true }
+}

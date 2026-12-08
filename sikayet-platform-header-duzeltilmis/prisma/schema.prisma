@@ -1,0 +1,557 @@
+// Veritabanı: Cloudflare D1 (SQLite). Çalışma anında @prisma/adapter-d1 kullanılır.
+// Şema değişince migration SQL'i üretmek için DEPLOY.md / README'deki "Migration" bölümüne bakın.
+// Not: OpenNext, üretilen istemciyi Workers için yamalayabilsin diye `output` verilmez
+// (bkz. https://opennext.js.org/cloudflare/howtos/db).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// role: USER | ADMIN
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  role          String    @default("USER")
+  emailVerified DateTime?
+  // E-posta doğrulama: verifyToken = token'ın SHA-256 özeti (düz token saklanmaz), verifyExpires = son geçerlilik.
+  verifyToken   String?   @unique
+  verifyExpires DateTime?
+  createdAt     DateTime  @default(now())
+  // Onaylı firma (işletme) hesabı ise bağlı olduğu firma
+  companyId     String?
+  company       Company?  @relation("CompanyMembers", fields: [companyId], references: [id])
+  // E-posta bildirimleri (şikayet onay/ret, firma cevabı, yeni şikayet). Sitedeki bildirimler her zaman tutulur.
+  notifyEmail   Boolean   @default(true)
+  // Profil: "Hakkımda" (en çok 500 karakter, temizlenmiş düz metin), fotoğraf (R2 "avatars/<avatarKey>"), varsayılan avatar stili
+  // (bay | bayan | notr; boş = nötr) ve "tüm paylaşımlarım varsayılan olarak anonim" tercihi (boş = hayır).
+  bio           String?
+  avatarKey     String?
+  avatarStyle   String?
+  anonymousDefault Boolean?
+  // İsteğe bağlı telefon (+905XXXXXXXXX). GİZLİ: herkese açık sayfa, JSON-LD veya API'de asla gösterilmez; yalnızca sahibi ve admin.
+  phone         String?   @unique
+  // Toplu duyuruları e-posta ile alma (boş = evet, false = hayır). Sitedeki duyuru bildirimi her zaman gelir.
+  announceEmail Boolean?
+  // Ücretli "Doğrulanmış üye" (mavi tik): bitiş anı. Okunurken şimdiden büyükse aktif. verifiedNoticeFor: "3 gün kaldı" bildiriminin gönderildiği bitiş değeri.
+  verifiedUntil DateTime?
+  verifiedNoticeFor DateTime?
+  // Mavi tik avantajları: son öne çıkarma anı (ayda 1), kapak fotoğrafı (R2 "covers/<coverKey>"), avatar halka rengi, vitrin rozetleri (virgülle, en çok 3).
+  lastFeaturedAt DateTime?
+  coverKey      String?
+  ringColor     String?
+  showcase      String?
+  blueTickRequests BlueTickRequest[]
+  supportTickets SupportTicket[]
+  scamReports   ScamReport[]
+  firmPremiumRequests FirmPremiumRequest[]
+  firmReminders FirmReminder[]
+
+  complaints    Complaint[]
+  resets        PasswordReset[]
+  notifications Notification[]
+  comments      Comment[]
+  votes         Vote[]
+  commentReports CommentReport[]
+  replies       Reply[]
+  reports       Report[]
+  meToos        MeToo[]
+  claims        ClaimRequest[]
+  claimDocuments ClaimDocument[]
+  modLogs       ModerationLog[]
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  // Türkçe karakterden bağımsız arama için normalize edilmiş ad (bkz. src/lib/search.ts)
+  nameNorm    String   @default("")
+  slug        String   @unique
+  description String?
+  website     String?
+  claimed     Boolean  @default(false)
+  // Firmanın iletişim e-postası (isteğe bağlı): yeni onaylı şikayette bilgilendirme gönderilir. Admin veya doğrulanmış firma yetkilisi düzenler.
+  contactEmail String?
+  // Firma logosu: R2 anahtarının dosya adı kısmı (logos/<logoKey>); herkese açık, /api/logo/<logoKey> ile sunulur
+  logoKey     String?
+  createdAt   DateTime @default(now())
+
+  members     User[]         @relation("CompanyMembers")
+  complaints  Complaint[]
+  replies     Reply[]
+  claims      ClaimRequest[]
+  mailLogs    CompanyMailLog[]
+  // Ücretli premium firma paketi (bitiş anı; okunurken kontrol edilir). Ücretsiz onaylı firma (claimed) rozetinden ayrıdır.
+  premiumUntil     DateTime?
+  planTier         String?
+  premiumNoticeFor DateTime?
+  coverKey         String?
+  premiumRequests  FirmPremiumRequest[]
+  replyTemplates   ReplyTemplate[]
+}
+
+model Category {
+  id         String      @id @default(cuid())
+  name       String
+  slug       String      @unique
+  icon       String      @default("📁")
+  sortOrder  Int         @default(100)
+  groupName  String      @default("Diğer")
+  complaints Complaint[]
+}
+
+// status: PENDING | APPROVED | REJECTED | REMOVED
+model Complaint {
+  id           String    @id @default(cuid())
+  title        String
+  body         String
+  // Türkçe karakterden bağımsız arama için normalize edilmiş başlık + metin
+  searchText   String    @default("")
+  status       String    @default("PENDING")
+  rejectReason String?
+  imagePath    String?
+  piiMasked    Boolean   @default(false)
+  views        Int       @default(0)
+  resolved     Boolean   @default(false)
+  resolvedAt   DateTime?
+  rating       Int?      // 1-5, şikayetçinin firma cevabına verdiği puan
+  // 5651 sayılı kanun kapsamında saklanan trafik bilgisi
+  ip           String
+  userAgent    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  approvedAt   DateTime?
+
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id])
+  categoryId   String
+  category     Category  @relation(fields: [categoryId], references: [id])
+
+  replies      Reply[]
+  reports      Report[]
+  removals     RemovalRequest[]
+  attachments  Attachment[]
+  comments     Comment[]
+  meToos       MeToo[]
+  meTooCount   Int       @default(0)
+  meTooNotifiedAt DateTime?
+  meTooNotifiedCount Int?
+  // Öne çıkan (mavi tikli üye, ayda 1, 3 gün): bu andan önce ana sayfada/listelerde "Öne çıkan".
+  featuredUntil DateTime?
+  firmReminders FirmReminder[]
+
+  @@index([status, createdAt])
+  @@index([companyId, status])  // Anonim paylaşım: true ise herkese açık yerlerde "Anonim Üye" görünür (yönetici gerçek kullanıcıyı görür). Boş = anonim değil.
+  anonymous Boolean?
+}
+
+model Reply {
+  id          String    @id @default(cuid())
+  body        String
+  isCompany   Boolean   @default(false)
+  ip          String
+  createdAt   DateTime  @default(now())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  companyId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+}
+
+// status: OPEN | DONE
+model Report {
+  id          String    @id @default(cuid())
+  reason      String
+  details     String?
+  ip          String
+  status      String    @default("OPEN")
+  createdAt   DateTime  @default(now())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  reporterId  String?
+  reporter    User?     @relation(fields: [reporterId], references: [id])
+}
+
+// status: PENDING | APPROVED | REJECTED
+model ClaimRequest {
+  id          String   @id @default(cuid())
+  contactName String
+  position    String
+  phone       String
+  workEmail   String
+  note        String?
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  documents   ClaimDocument[]
+}
+
+// Firma sahiplenme başvurusuna eklenen belge (imza sirküleri, vergi levhası vb.). R2 "claims/<name>"; yalnızca yönetici görür.
+// claimRequestId boşken belge henüz bir başvuruya bağlı değildir (24 saat sonra silinir).
+model ClaimDocument {
+  id             String        @id @default(cuid())
+  name           String        @unique
+  originalName   String
+  contentType    String
+  size           Int
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  claimRequestId String?
+  claimRequest   ClaimRequest? @relation(fields: [claimRequestId], references: [id], onDelete: Cascade)
+  createdAt      DateTime      @default(now())
+
+  @@index([claimRequestId])
+  @@index([userId])
+}
+
+// İçerik kaldırma talebi. status: PENDING | ACCEPTED | REJECTED
+model RemovalRequest {
+  id           String     @id @default(cuid())
+  name         String
+  email        String
+  phone        String?
+  complaintUrl String
+  reason       String
+  details      String
+  ip           String
+  status       String     @default("PENDING")
+  adminNote    String?
+  createdAt    DateTime   @default(now())
+  complaintId  String?
+  complaint    Complaint? @relation(fields: [complaintId], references: [id])
+}
+
+model ModerationLog {
+  id         String   @id @default(cuid())
+  action     String
+  targetType String
+  targetId   String
+  note       String?
+  createdAt  DateTime @default(now())
+  adminId    String
+  admin      User     @relation(fields: [adminId], references: [id])
+}
+
+// Basit sabit pencereli hız sınırlama (anahtar = işlem + IP). Bkz. src/lib/ratelimit.ts
+model RateLimit {
+  key         String @id
+  count       Int
+  windowStart Int    // unix saniye
+}
+
+// Şikayet ekleri (fotoğraf / video). complaintId boşsa ek yüklenmiş ama henüz bir şikayete bağlanmamıştır.
+// kind: PHOTO | VIDEO. name = R2 nesne adı (32 hex + uzantı).
+model Attachment {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  kind        String
+  contentType String
+  size        Int
+  userId      String
+  complaintId String?
+  complaint   Complaint? @relation(fields: [complaintId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+
+  @@index([complaintId])
+  @@index([userId, complaintId])
+}
+
+// Şifre sıfırlama: token'ın kendisi saklanmaz, yalnızca SHA-256 özeti. Tek kullanımlık (usedAt) ve süreli (expiresAt).
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Sitedeki bildirimler (e-posta gönderimi kapalı olsa da çalışır). type: COMPLAINT_APPROVED | COMPLAINT_REJECTED | COMPANY_REPLY | NEW_COMPLAINT
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// İletişim formu mesajları. status: NEW | DONE
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  ip        String
+  userId    String?
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+// Herkese açık yorumlar (cevaplardan ayrı). status: PENDING | APPROVED | REJECTED.
+// Şikayet sahibi / firma yetkilisi yorumları doğrudan APPROVED, diğerleri admin onayına düşer.
+model Comment {
+  id          String    @id @default(cuid())
+  body        String
+  status      String    @default("PENDING")
+  ip          String
+  createdAt   DateTime  @default(now())
+  approvedAt  DateTime?
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  reports     CommentReport[]
+
+  @@index([complaintId, status, createdAt])
+  @@index([status, createdAt])  // Anonim paylaşım: true ise herkese açık yerlerde "Anonim Üye" görünür (yönetici gerçek kullanıcıyı görür). Boş = anonim değil.
+  anonymous Boolean?
+}
+
+// status: OPEN | DONE
+model CommentReport {
+  id         String   @id @default(cuid())
+  reason     String
+  details    String?
+  ip         String
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+  commentId  String
+  comment    Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reporterId String?
+  reporter   User?    @relation(fields: [reporterId], references: [id])
+}
+
+// Beğen / beğenme. targetType: COMPLAINT | COMMENT. value: 1 | -1. Kullanıcı başına öğe başına tek oy (benzersiz kısıt).
+model Vote {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType String
+  targetId   String
+  value      Int
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
+}
+
+// Firma e-postası bildirimlerinden çıkanlar (adres bazlı). Bu adreslere ASLA e-posta gönderilmez.
+model CompanyEmailOptOut {
+  email     String   @id
+  createdAt DateTime @default(now())
+}
+
+// Firmaya giden "hakkınızda şikayet var" e-postalarının kaydı. Şikayet başına en fazla bir kayıt (complaintId benzersiz).
+// status: SENT | FAILED | SKIPPED_OPTOUT | SKIPPED_CAP | SKIPPED_OFF
+model CompanyMailLog {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  complaintId String   @unique
+  toEmail     String
+  status      String
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+// Admin toplu duyuruları (geçmiş). audience: ALL | MEMBERS | COMPANIES. emailStatus: SKIPPED_OFF | SENT | PARTIAL
+model Announcement {
+  id          String   @id @default(cuid())
+  adminId     String
+  title       String
+  body        String
+  audience    String
+  recipients  Int      @default(0)
+  emailed     Int      @default(0)
+  emailStatus String   @default("SKIPPED_OFF")
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// "Bana da oldu": bir üye bir şikayete en fazla bir kez (aç/kapa). Oy verenlerin kimliği herkese açık yerlerde ASLA gösterilmez.
+model MeToo {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([userId, complaintId])
+  @@index([complaintId])
+}
+
+// Yönetimden ayarlanan anahtar/değer ayarları (ör. shopierUrl).
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now())
+}
+
+// Mavi tik "ödemeyi yaptım" başvuruları. status: PENDING | APPROVED | REJECTED. (orderNo için kısmi benzersiz indeks yalnızca SQL migration'dadır.)
+model BlueTickRequest {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderNo      String
+  payerName    String
+  note         String?
+  status       String    @default("PENDING")
+  rejectReason String?
+  decidedById  String?
+  decidedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+// Öncelikli destek (doğrulanmış üye → yönetici). status: NEW | DONE.
+model SupportTicket {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     String
+  message     String
+  status      String    @default("NEW")
+  reply       String?
+  repliedAt   DateTime?
+  repliedById String?
+  createdAt   DateTime  @default(now())
+  companyId   String?
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+// Firmaya "cevap bekleniyor" hatırlatması kaydı (üye başına ayda en çok 3).
+model FirmReminder {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([complaintId, createdAt])
+}
+
+// "Dikkat" listesi kaydı. status: PENDING | REVIEW | APPROVED | HIDDEN | REJECTED (yalnızca REVIEW/APPROVED herkese açık).
+model ScamEntry {
+  id           String          @id @default(cuid())
+  kind         String
+  value        String
+  status       String          @default("PENDING")
+  reportCount  Int             @default(0)
+  hiddenReason String?
+  createdAt    DateTime        @default(now())
+  approvedAt   DateTime?
+  updatedAt    DateTime        @default(now())
+  reports      ScamReport[]
+  objections   ScamObjection[]
+
+  @@unique([kind, value])
+  @@index([status, updatedAt])
+  @@index([value])
+}
+
+model ScamReport {
+  id           String    @id @default(cuid())
+  entryId      String
+  entry        ScamEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  complaintIds String
+  note         String?
+  status       String    @default("PENDING")
+  createdAt    DateTime  @default(now())
+
+  @@unique([entryId, userId])
+  @@index([status, createdAt])
+}
+
+model ScamObjection {
+  id        String    @id @default(cuid())
+  entryId   String
+  entry     ScamEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  message   String
+  ip        String
+  status    String    @default("NEW")
+  decision  String?
+  createdAt DateTime  @default(now())
+
+  @@index([status, createdAt])
+}
+
+model FirmPremiumRequest {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderNo      String
+  payerName    String
+  note         String?
+  planTier     String?
+  period       String?
+  status       String    @default("PENDING")
+  rejectReason String?
+  decidedById  String?
+  decidedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([companyId])
+}
+
+model ReplyTemplate {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([companyId])
+}
+
+// Günlük ziyaret sayacı (migration 0012). Çalışma zamanında ham D1 ile yazılır; burada yalnızca şema eşliği içindir.
+model DailyStats {
+  date      String @id
+  pageViews Int    @default(0)
+  visitors  Int    @default(0)
+}
+
+model DailyVisitor {
+  day  String
+  hash String
+
+  @@id([day, hash])
+}

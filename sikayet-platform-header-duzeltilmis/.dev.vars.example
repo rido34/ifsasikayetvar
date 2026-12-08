@@ -1,0 +1,6 @@
+SESSION_SECRET="en-az-32-karakterlik-rastgele-anahtar"
+APP_URL="http://localhost:3210"
+# E-posta akışlarını yerelde denemek için (metinler konsola yazılır): EMAIL_ENABLED="true" ve MAIL_PROVIDER="log"
+# Turnstile test anahtarları: TURNSTILE_SITEKEY="1x00000000000000000000AA" TURNSTILE_SECRET="1x0000000000000000000000000000000AA"
+NEXTJS_ENV="development"
+# İsteğe bağlı: Resend ile gerçek e-posta (RESEND_API_KEY, MAIL_FROM)

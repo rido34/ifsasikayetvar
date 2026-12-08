@@ -1,0 +1,66 @@
+{
+  "name": "sikayethatti",
+  "compatibility_date": "2025-10-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "bindings": [
+    {
+      "type": "plain_text",
+      "name": "ADMIN_NOTIFY_EMAIL",
+      "text": "ifsadolandiricisayfalar@gmail.com"
+    },
+    {
+      "type": "plain_text",
+      "name": "APP_URL",
+      "text": "https://ifsasikayetvar.com"
+    },
+    {
+      "type": "assets",
+      "name": "ASSETS"
+    },
+    {
+      "type": "plain_text",
+      "name": "CONTACT_EMAIL",
+      "text": "iletisim@ifsasikayetvar.com"
+    },
+    {
+      "type": "d1",
+      "name": "DB",
+      "id": "2c90117c-395c-4a49-8fab-f6e3923f6020"
+    },
+    {
+      "type": "plain_text",
+      "name": "EMAIL_ENABLED",
+      "text": "false"
+    },
+    {
+      "type": "plain_text",
+      "name": "PBKDF2_ITERATIONS",
+      "text": "100000"
+    },
+    {
+      "type": "send_email",
+      "name": "REPORT_EMAIL",
+      "destination_address": "ifsadolandiricisayfalar@gmail.com"
+    },
+    {
+      "type": "r2_bucket",
+      "name": "UPLOADS",
+      "bucket_name": "sikayet-uploads"
+    },
+    {
+      "type": "plain_text",
+      "name": "UPLOADS_ENABLED",
+      "text": "true"
+    },
+    {
+      "type": "service",
+      "name": "WORKER_SELF_REFERENCE",
+      "service": "sikayethatti",
+      "environment": "production"
+    }
+  ],
+  "main_module": "custom-worker.js"
+}

@@ -1,0 +1,68 @@
+import { formatTrMobile } from "@/lib/phone";
+import LogoUpload from "@/components/forms/LogoUpload";
+import { setCompanyContactEmailAdmin } from "@/app/actions/admin";
+import Link from "next/link";
+import Attachments from "@/components/Attachments";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/session";
+import { formatDate, STATUS_LABEL } from "@/lib/util";
+import { approveComplaint, editComplaint, rejectComplaint, removeComplaint } from "@/app/actions/admin";
+import { groupCategories } from "@/lib/categories";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditComplaint({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string; hata?: string; epostakaydedildi?: string; epostahata?: string }> }) {
+  await requireAdmin();
+  const { id } = await params;
+  const sp = await searchParams;
+  const [c, categories] = await Promise.all([
+    db.complaint.findUnique({ where: { id }, include: { company: true, user: true, reports: true, attachments: { orderBy: { createdAt: "asc" } } } }),
+    db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+  ]);
+  if (!c) notFound();
+  const back = `/admin/sikayet/${id}`;
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <Link href="/admin" className="text-sm text-slate-500">← Yönetim paneli</Link>
+      <h1 className="mt-2 text-2xl font-extrabold">Şikayeti düzenle</h1>
+      {sp.kaydedildi && <div className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-700">Kaydedildi.</div>}
+      {sp.hata && <div className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Başlık en az 5, metin en az 20 karakter olmalı.</div>}
+      <div className="card mt-4 grid gap-1 p-4 text-sm text-slate-600 sm:grid-cols-2">
+        <span>Durum: <b>{STATUS_LABEL[c.status]}</b></span><span>Firma: <b>{c.company.name}</b></span>
+        <span>Yazan: {c.user.name} ({c.user.email}{c.user.phone ? ` · ☎ ${formatTrMobile(c.user.phone)}` : ""}) {c.anonymous && <b className="rounded bg-slate-200 px-1.5 py-0.5 text-xs text-slate-700">anonim paylaşım: herkese “Anonim Üye” görünür</b>}</span><span>Bildirim sayısı: {c.reports.length}</span><span>Bana da oldu: <b>🙋 {c.meTooCount}</b> (oy verenlerin kimliği gizli)</span>
+        <span>Gönderim: {formatDate(c.createdAt)}</span><span>IP: <code>{c.ip}</code></span>
+        <span className="sm:col-span-2 break-all text-xs">Tarayıcı: {c.userAgent || "-"}</span>
+      </div>
+      {c.attachments.length > 0 && (
+        <div className="card mt-4 p-4">
+          <div className="text-sm font-semibold text-slate-700">Ekler ({c.attachments.length})</div>
+          <Attachments items={c.attachments} adminBack={back} compact />
+        </div>
+      )}
+      <LogoUpload name={c.company.name} logoKey={c.company.logoKey} companyId={c.companyId} />
+      <form action={setCompanyContactEmailAdmin} className="card mt-4 space-y-2 p-4 text-sm" data-testid="admin-company-email">
+        <input type="hidden" name="companyId" value={c.companyId} /><input type="hidden" name="back" value={back} />
+        <label className="label">Firma iletişim e-postası ({c.company.name})</label>
+        <p className="text-xs text-slate-500">Bu firma hakkında bir şikayet ilk kez onaylandığında bu adrese bir bilgilendirme e-postası gider (şikayet başına en fazla bir; firma başına günde 3). Boş bırakırsanız gitmez.</p>
+        {sp.epostakaydedildi && <div className="rounded-xl bg-brand-50 p-2 text-brand-700">E-posta kaydedildi.</div>}
+        {sp.epostahata && <div className="rounded-xl bg-rose-50 p-2 text-rose-700">Geçerli bir e-posta yazın.</div>}
+        <div className="flex gap-2"><input name="contactEmail" type="email" defaultValue={c.company.contactEmail ?? ""} className="input flex-1" /><button className="btn-outline">Kaydet</button></div>
+      </form>
+      <form action={editComplaint} className="card mt-4 space-y-4 p-5">
+        <input type="hidden" name="id" value={c.id} />
+        <div><label className="label">Başlık</label><input name="title" defaultValue={c.title} className="input" /></div>
+        <div><label className="label">Kategori</label>
+          <select name="categoryId" defaultValue={c.categoryId} className="input">{groupCategories(categories).map(([g, list]) => <optgroup key={g} label={g}>{list.map((k) => <option key={k.id} value={k.id}>{k.icon} {k.name}</option>)}</optgroup>)}</select>
+        </div>
+        <div><label className="label">Metin</label><textarea name="body" defaultValue={c.body} rows={10} className="input" /></div>
+        <button className="btn-primary">Kaydet</button>
+      </form>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {c.status !== "APPROVED" && <form action={approveComplaint}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="back" value={back} /><button className="btn-primary">✓ Onayla ve yayınla</button></form>}
+        {c.status !== "REJECTED" && <form action={rejectComplaint} className="flex gap-2"><input type="hidden" name="id" value={c.id} /><input type="hidden" name="back" value={back} /><input name="reason" placeholder="Ret sebebi" className="input" /><button className="btn-danger">Reddet</button></form>}
+        {c.status !== "REMOVED" && <form action={removeComplaint}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="back" value={back} /><button className="btn-outline">Yayından kaldır</button></form>}
+      </div>
+    </div>
+  );
+}

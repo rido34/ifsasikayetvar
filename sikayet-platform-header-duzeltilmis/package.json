@@ -1,0 +1,63 @@
+{
+  "name": "sikayet-platform",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3210",
+    "build": "next build",
+    "start": "echo \"Cloudflare Workers kullanılıyor: npm run preview\"",
+    "lint": "eslint",
+    "postinstall": "prisma generate",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --port 3211",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:diff": "prisma migrate diff --from-local-d1 --to-schema prisma/schema.prisma --script",
+    "db:reset:local": "rm -rf .wrangler/state/v3/d1 && npm run db:migrate:local",
+    "seed:prod": "tsx scripts/seed.ts prod",
+    "seed:prod:local": "npm run seed:prod && wrangler d1 execute DB --local --file=seed-out/seed-prod.sql",
+    "seed:prod:remote": "npm run seed:prod && wrangler d1 execute DB --remote --file=seed-out/seed-prod.sql",
+    "seed:demo": "tsx scripts/seed.ts demo",
+    "seed:demo:apply": "npm run seed:demo && wrangler d1 execute DB --local --file=seed-out/seed-demo.sql",
+    "test:e2e": "tsx tests/e2e.ts",
+    "test:e2e:logout": "tsx tests/e2e-logout.ts",
+    "test:unit": "tsx tests/unit.ts"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
+    "@prisma/adapter-d1": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "iron-session": "^9.1.1",
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "playwright": "^1.65.2",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@prisma/client@6.19.3": true,
+    "sharp@0.35.6": true,
+    "unrs-resolver@1.13.0": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
+    "workerd@1.20261201.1": true
+  }
+}

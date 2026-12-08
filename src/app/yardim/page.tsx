@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { SITE_NAME, appUrl } from "@/config/site";
+import JsonLd from "@/components/JsonLd";
+
+export const metadata = {
+  title: "Sıkça Sorulan Sorular: Şikayet Nasıl Yazılır?",
+  description: "Firma şikayeti nasıl yazılır, şikayet ne zaman yayınlanır, firma nasıl cevap verir, içerik kaldırma nasıl istenir? Sık sorulan soruların cevapları.",
+};
+
+const FAQ: { id: string; q: string; a: React.ReactNode; text?: string }[] = [
+  {
+    id: "nasil-sikayet-yazarim",
+    q: "Nasıl şikayet yazarım?",
+    text: "1) Ücretsiz üye olun (e-posta doğrulaması açıksa adresinizi doğrulayın). 2) Şikayet Yaz sayfasında firmayı seçin; listede yoksa adını yazın, yeni firma olarak eklenir. 3) Kategori seçin, başlık ve açıklamayı yazın; isterseniz fotoğraf veya video ekleyin. 4) Gönderin; şikayetiniz moderatör onayından sonra yayınlanır.",
+    a: (
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Ücretsiz <Link href="/kayit" className="text-brand-700 underline">üye olun</Link> (ve e-posta doğrulaması açıksa adresinizi doğrulayın).</li>
+        <li><Link href="/sikayet-yaz" className="text-brand-700 underline">Şikayet Yaz</Link> sayfasında firmayı seçin (listede yoksa adını yazın, yeni firma olarak eklenir).</li>
+        <li>Kategori seçin, başlık ve açıklamayı yazın; isterseniz fotoğraf/video ekleyin.</li>
+        <li>Gönderin. Şikayetiniz moderatör onayından sonra yayınlanır.</li>
+      </ol>
+    ),
+  },
+  { id: "onay-sureci", q: "Şikayetim neden hemen yayınlanmadı? Onay süreci nasıl işliyor?", a: "Her şikayet yayınlanmadan önce bir moderatör tarafından kontrol edilir. Kişisel veri, hakaret, iftira, reklam gibi kurallara aykırı içerikler yayınlanmaz ya da düzenlenir. Durumunu profilinizden (Onay bekliyor / Yayında / Reddedildi) takip edebilirsiniz; reddedilirse sebebi yazılır." },
+  { id: "firma-cevabi", q: "Firma şikayetime nasıl cevap verir?", a: `Firma yetkilisi, firma sayfasından hesabını sahiplenme başvurusu yapar; yönetici onaylarsa firma adına herkese açık cevap yazabilir. Cevap geldiğinde (e-posta bildirimi açıksa) size bildirim gider. Sorununuz çözülünce şikayetinizi "Çözüldü" olarak işaretleyip firmanın cevabını puanlayabilirsiniz.` },
+  { id: "yorumlar", q: "Başkalarının şikayetlerine yorum yapabilir miyim?", a: "Evet. Giriş yapan herkes yayındaki şikayetlere yorum yazabilir ve şikayetlere/yorumlara 👍 beğen ya da 👎 beğenme oyu verebilir. Şikayet sahibi ve firma dışındaki kişilerin yorumları önce moderatör onayından geçer; onaylanana kadar yalnızca yorumu yazan görür." },
+  { id: "dosya-limitleri", q: "Fotoğraf ve video yükleme limitleri nedir?", a: "Bir şikayete en fazla 5 fotoğraf (Doğrulanmış üyeler / mavi tik için 10 fotoğraf; JPG, PNG veya WEBP; her biri en fazla 5 MB) ve 1 video (MP4, MOV veya WEBM; en fazla 50 MB) ekleyebilirsiniz. Fotoğraflardaki konum (GPS) ve cihaz bilgileri otomatik silinir. Ekler de moderatör onayından sonra herkese açılır." },
+  { id: "kisisel-veri", q: "Şikayetime telefon, TC kimlik no, IBAN gibi bilgi yazabilir miyim?", a: "Yazmayın. Bu tür kişisel veriler yazarken uyarı verilir ve kaydedilirken otomatik gizlenir." },
+  {
+    id: "icerik-kaldirma",
+    q: "Hakkımdaki / firmamla ilgili bir içeriğin kaldırılmasını nasıl isterim?",
+    text: "Kişilik haklarınızın ihlal edildiğini veya kişisel verilerinizin paylaşıldığını düşünüyorsanız İçerik Kaldırma Talebi formunu doldurun. Talepler en geç 24 saat içinde incelenir.",
+    a: <>Kişilik haklarınızın ihlal edildiğini veya kişisel verilerinizin paylaşıldığını düşünüyorsanız <Link href="/icerik-kaldirma" className="text-brand-700 underline">İçerik Kaldırma Talebi</Link> formunu doldurun. Talepler en geç 24 saat içinde incelenir.</>,
+  },
+  { id: "sifre", q: "Şifremi unuttum, ne yapmalıyım?", text: "Giriş sayfasındaki Şifremi unuttum bağlantısından e-posta adresinizi yazın; şifre sıfırlama linki (1 saat geçerli, tek kullanımlık) e-postanıza gelir. E-posta gönderimi geçici olarak kapalıysa İletişim sayfasından bize yazın.", a: <>Giriş sayfasındaki <Link href="/sifremi-unuttum" className="text-brand-700 underline">Şifremi unuttum</Link> bağlantısından e-posta adresinizi yazın; şifre sıfırlama linki (1 saat geçerli, tek kullanımlık) e-postanıza gelir. E-posta gönderimi geçici olarak kapalıysa <Link href="/iletisim" className="text-brand-700 underline">İletişim</Link> sayfasından bize yazın.</> },
+  { id: "bildirimler", q: "E-posta bildirimlerini nasıl kapatırım?", text: "Profilinizdeki bildirim tercihi kutusundan kapatabilir veya e-postalardaki \"almak istemiyorsanız\" bağlantısını kullanabilirsiniz. Bildirimler sitede (profilinizde) görünmeye devam eder.", a: <>Profilinizdeki <Link href="/profil" className="text-brand-700 underline">bildirim tercihi</Link> kutusundan kapatabilir veya e-postalardaki "almak istemiyorsanız" bağlantısını kullanabilirsiniz. Bildirimler sitede (profilinizde) görünmeye devam eder.</> },
+  { id: "firma-sahiplenme", q: "Firma yetkilisiyim, ne yapmalıyım?", a: "Firmanızın sayfasındaki \"Bu firma sizin mi? Sahiplenin\" bağlantısından başvuru yapın; imza sirküleri veya vergi levhası gibi bir belge eklemeniz doğrulamayı hızlandırır (belgeler herkese kapalıdır, yalnızca yöneticiler görür). Onaylandıktan sonra Firma Paneli'nden şikayetleri görür, cevap yazar ve bildirimler için iletişim e-postanızı ekleyebilirsiniz." },
+];
+
+export default function Help() {
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: typeof f.a === "string" ? f.a : f.text ?? f.q } })),
+  };
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Ana sayfa", item: appUrl() }, { "@type": "ListItem", position: 2, name: "Yardım", item: `${appUrl()}/yardim` }] };
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <JsonLd data={faqLd} />
+      <JsonLd data={crumbs} />
+      <h1 className="text-3xl font-extrabold">Yardım / Sıkça Sorulan Sorular</h1>
+      <p className="mt-2 text-sm text-slate-600">{SITE_NAME} nasıl çalışır? Aradığınızı bulamazsanız <Link href="/iletisim" className="font-semibold text-brand-700">bize yazın</Link>.</p>
+      <nav className="mt-6 card p-4 text-sm"><ul className="grid gap-1 sm:grid-cols-2">{FAQ.map((f) => <li key={f.id}><a href={`#${f.id}`} className="text-brand-700 hover:underline">{f.q}</a></li>)}</ul></nav>
+      <div className="mt-6 space-y-4">
+        {FAQ.map((f) => (
+          <section key={f.id} id={f.id} className="card p-5" data-testid="faq-item">
+            <h2 className="font-bold">{f.q}</h2>
+            <div className="mt-2 text-sm leading-relaxed text-slate-700">{f.a}</div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

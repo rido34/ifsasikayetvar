@@ -1,0 +1,34 @@
+import { chromium } from "playwright";
+const BASE = process.env.APP_URL || "http://localhost:3211";
+const OUT = process.env.OUT || "screenshots-preview/hero";
+const tag = process.env.TAG || "yerel";
+(async () => {
+  const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome-stable", args: ["--no-sandbox"] });
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "tr-TR", deviceScaleFactor: 2 });
+  await c.addCookies([{ name: "cerez_onay", value: "1", url: BASE }]);
+  const p = await c.newPage();
+  const errs: string[] = [];
+  p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
+  await p.goto(BASE + "/"); await p.waitForLoadState("networkidle");
+  await p.screenshot({ path: `${OUT}/01-${tag}-ana-sayfa-ust-mobil.png` });
+  const live = p.locator('[data-testid="hero-live"]');
+  console.log("hero-live:", await live.count(), "cards:", await p.locator('[data-testid="hero-card"]').count(), "ticker:", await p.locator('[data-testid="hero-ticker"]').count(), "empty:", await p.locator('[data-testid="hero-empty"]').count(), "chips:", await p.locator('[data-testid="hero-chips"]').count());
+  await live.scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -80)); await p.waitForTimeout(600);
+  await live.screenshot({ path: `${OUT}/02-${tag}-canli-vitrin-kare1-mobil.png` });
+  const y1 = await p.evaluate(() => (document.querySelector(".hero-ticker-track") as HTMLElement | null)?.getBoundingClientRect().top ?? null);
+  const x1 = await p.evaluate(() => (document.querySelector(".hero-chips-track") as HTMLElement | null)?.getBoundingClientRect().left ?? null);
+  await p.waitForTimeout(3500);
+  await live.screenshot({ path: `${OUT}/03-${tag}-canli-vitrin-kare2-mobil.png` });
+  const y2 = await p.evaluate(() => (document.querySelector(".hero-ticker-track") as HTMLElement | null)?.getBoundingClientRect().top ?? null);
+  const x2 = await p.evaluate(() => (document.querySelector(".hero-chips-track") as HTMLElement | null)?.getBoundingClientRect().left ?? null);
+  console.log("ticker top", y1, "→", y2, "| chips left", x1, "→", x2);
+  console.log("scrollWidth<=390:", await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+  // reduced motion
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "tr-TR", reducedMotion: "reduce" });
+  await c2.addCookies([{ name: "cerez_onay", value: "1", url: BASE }]);
+  const p2 = await c2.newPage(); await p2.goto(BASE + "/"); await p2.waitForLoadState("networkidle");
+  const st = await p2.evaluate(() => ({ anim: getComputedStyle(document.querySelector(".hero-chips-track")!).animationName, dup: getComputedStyle(document.querySelector(".hero-dup")!).display }));
+  console.log("reduced-motion:", JSON.stringify(st));
+  console.log("errors:", errs.length ? errs.slice(0, 3) : "yok");
+  await b.close();
+})();

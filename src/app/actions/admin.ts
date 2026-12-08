@@ -1,0 +1,208 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { redirect } from "next/navigation";
+import { pingIndexNow } from "@/lib/indexnow";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/session";
+import { sendMail } from "@/lib/mail";
+import { normalizeTr } from "@/lib/search";
+import { SITE_NAME } from "@/config/site";
+import { deleteUpload } from "@/lib/storage";
+import { sendAnnouncement } from "@/lib/announce";
+import { ANNOUNCE_BODY_MAX, ANNOUNCE_TITLE_MAX, isAudience, sanitizePlain, type Audience } from "@/lib/text";
+import { activeTier } from "@/lib/plans";
+import { emailCompanyAboutComplaint, notifyCompanyMembers, notifyUser } from "@/lib/notify";
+
+async function log(adminId: string, action: string, targetType: string, targetId: string, note?: string) {
+  await db.moderationLog.create({ data: { adminId, action, targetType, targetId, note } });
+}
+
+function back(fd: FormData) {
+  revalidatePath("/", "layout");
+  const to = String(fd.get("back") || "/admin");
+  redirect(to.startsWith("/admin") ? to : "/admin");
+}
+
+export async function approveComplaint(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const prev = await db.complaint.findUnique({ where: { id }, select: { status: true } });
+  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), rejectReason: null }, include: { user: true } });
+  await log(a.id, "APPROVE", "Complaint", id);
+  // Yalnızca ilk kez yayına alınırken bildir (tekrar onayda çift bildirim gitmesin).
+  if (prev && prev.status !== "APPROVED") {
+    await notifyUser(c.userId, { type: "COMPLAINT_APPROVED", title: "Şikayetiniz yayında", body: `"${c.title}" başlıklı şikayetiniz onaylandı ve yayınlandı.`, link: `/sikayet/${c.id}` });
+    // Yeni şikayet bildirimi anında (sitede; e-posta açıksa e-postayla): ücretli firma paketlerinin (Standart ve üstü) özelliğidir.
+    const co = await db.company.findUnique({ where: { id: c.companyId }, select: { premiumUntil: true, planTier: true } });
+    if (co && activeTier(co)) await notifyCompanyMembers(c.companyId, { type: "NEW_COMPLAINT", title: "Firmanız hakkında yeni şikayet", body: `Firmanız hakkında yeni bir şikayet yayınlandı: "${c.title}". Cevap verebilirsiniz.`, link: `/sikayet/${c.id}` });
+    await emailCompanyAboutComplaint(c);
+    await pingIndexNow([`/sikayet/${c.id}`, "/sikayetler", "/sitemap.xml"]);
+  }
+  back(fd);
+}
+
+export async function rejectComplaint(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const reason = String(fd.get("reason") || "Yayın kurallarına uygun değil").slice(0, 500);
+  const c = await db.complaint.update({ where: { id }, data: { status: "REJECTED", rejectReason: reason }, include: { user: true } });
+  await log(a.id, "REJECT", "Complaint", id, reason);
+  await notifyUser(c.userId, { type: "COMPLAINT_REJECTED", title: "Şikayetiniz yayınlanmadı", body: `"${c.title}" başlıklı şikayetiniz yayınlanmadı. Sebep: ${reason}`, link: `/sikayet/${c.id}` });
+  back(fd);
+}
+
+export async function removeComplaint(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  await db.complaint.update({ where: { id }, data: { status: "REMOVED" } });
+  await log(a.id, "REMOVE", "Complaint", id, String(fd.get("note") || ""));
+  back(fd);
+}
+
+export async function editComplaint(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const title = String(fd.get("title") || "").trim();
+  const body = String(fd.get("body") || "").trim();
+  const categoryId = String(fd.get("categoryId") || "");
+  if (title.length < 5 || body.length < 20) redirect(`/admin/sikayet/${id}?hata=1`);
+  await db.complaint.update({ where: { id }, data: { title, body, categoryId, searchText: normalizeTr(`${title} ${body}`) } });
+  await log(a.id, "EDIT", "Complaint", id);
+  revalidatePath("/", "layout");
+  redirect(`/admin/sikayet/${id}?kaydedildi=1`);
+}
+
+export async function closeReport(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  await db.report.update({ where: { id }, data: { status: "DONE" } });
+  await log(a.id, "CLOSE_REPORT", "Report", id);
+  back(fd);
+}
+
+export async function approveClaim(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const claim = await db.claimRequest.findUniqueOrThrow({ where: { id }, include: { company: true, user: true } });
+  // D1 etkileşimli transaction desteklemez; adımlar sırayla çalışır (her biri tek başına idempotent).
+  await db.company.update({ where: { id: claim.companyId }, data: { claimed: true } });
+  await db.user.update({ where: { id: claim.userId }, data: { companyId: claim.companyId } });
+  await db.claimRequest.update({ where: { id }, data: { status: "APPROVED" } });
+  await db.claimRequest.updateMany({ where: { companyId: claim.companyId, status: "PENDING", NOT: { id } }, data: { status: "REJECTED" } });
+  await log(a.id, "APPROVE_CLAIM", "ClaimRequest", id, claim.company.name);
+  await sendMail(claim.user.email, `${SITE_NAME} - Firma hesabınız onaylandı`, `${claim.company.name} sayfası artık hesabınıza bağlı. Şikayetlere firma olarak cevap verebilirsiniz.`);
+  back(fd);
+}
+
+export async function rejectClaim(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  await db.claimRequest.update({ where: { id }, data: { status: "REJECTED" } });
+  await log(a.id, "REJECT_CLAIM", "ClaimRequest", id);
+  back(fd);
+}
+
+export async function decideRemoval(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const decision = String(fd.get("decision"));
+  const note = String(fd.get("note") || "").slice(0, 1000) || null;
+  const r = await db.removalRequest.update({
+    where: { id },
+    data: { status: decision === "accept" ? "ACCEPTED" : "REJECTED", adminNote: note },
+  });
+  if (decision === "accept" && r.complaintId) {
+    await db.complaint.update({ where: { id: r.complaintId }, data: { status: "REMOVED" } });
+  }
+  await log(a.id, decision === "accept" ? "ACCEPT_REMOVAL" : "REJECT_REMOVAL", "RemovalRequest", id, note ?? undefined);
+  await sendMail(r.email, `${SITE_NAME} - İçerik kaldırma talebiniz`, decision === "accept" ? "Talebiniz kabul edildi, içerik yayından kaldırıldı." : `Talebiniz reddedildi.${note ? " Açıklama: " + note : ""}`);
+  back(fd);
+}
+
+// Yönetici: bir eki (fotoğraf/video) kalıcı olarak siler (R2 nesnesi + veritabanı kaydı).
+export async function deleteAttachment(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const att = await db.attachment.findUnique({ where: { id } });
+  if (att) {
+    await deleteUpload(att.name);
+    await db.attachment.delete({ where: { id } });
+    await log(a.id, "DELETE_ATTACHMENT", "Attachment", id, `${att.kind} ${att.name}`);
+  }
+  back(fd);
+}
+
+// ---------- İletişim mesajları, yorumlar, firma e-postası ----------
+export async function closeContact(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  await db.contactMessage.update({ where: { id }, data: { status: "DONE" } });
+  await log(a.id, "CLOSE_CONTACT", "ContactMessage", id);
+  back(fd);
+}
+
+export async function approveComment(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const prev = await db.comment.findUnique({ where: { id }, select: { status: true } });
+  const cm = await db.comment.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date() }, include: { complaint: { select: { id: true, title: true, userId: true } } } });
+  await log(a.id, "APPROVE_COMMENT", "Comment", id);
+  // Şikayet sahibine bildirim (kendi yorumu ise gerek yok)
+  if (prev && prev.status !== "APPROVED" && cm.complaint.userId !== cm.userId) {
+    await notifyUser(cm.complaint.userId, { type: "COMMENT_APPROVED", title: "Şikayetinize yorum yapıldı", body: `"${cm.complaint.title}" başlıklı şikayetinize yeni bir yorum yapıldı.`, link: `/sikayet/${cm.complaint.id}#yorumlar` });
+  }
+  back(fd);
+}
+
+export async function rejectComment(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  await db.comment.update({ where: { id }, data: { status: "REJECTED" } });
+  await log(a.id, "REJECT_COMMENT", "Comment", id);
+  back(fd);
+}
+
+export async function closeCommentReport(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  await db.commentReport.update({ where: { id }, data: { status: "DONE" } });
+  await log(a.id, "CLOSE_COMMENT_REPORT", "CommentReport", id);
+  back(fd);
+}
+
+const emailSchema = z.string().trim().toLowerCase().email().max(120);
+
+/** Admin: firmanın iletişim e-postasını ayarlar / siler. */
+export async function setCompanyContactEmailAdmin(fd: FormData) {
+  const a = await requireAdmin();
+  const companyId = String(fd.get("companyId"));
+  const raw = String(fd.get("contactEmail") || "").trim();
+  const parsed = raw ? emailSchema.safeParse(raw) : null;
+  const toRaw = String(fd.get("back") || "/admin");
+  const to = toRaw.startsWith("/admin") ? toRaw : "/admin";
+  if (parsed && !parsed.success) redirect(`${to}${to.includes("?") ? "&" : "?"}epostahata=1`);
+  await db.company.update({ where: { id: companyId }, data: { contactEmail: parsed?.success ? parsed.data : null } });
+  await log(a.id, "SET_COMPANY_EMAIL", "Company", companyId);
+  revalidatePath("/", "layout");
+  redirect(`${to}${to.includes("?") ? "&" : "?"}epostakaydedildi=1`);
+}
+
+// ---------- Toplu duyuru ----------
+export async function sendAnnouncementAction(fd: FormData) {
+  const a = await requireAdmin();
+  const title = sanitizePlain(String(fd.get("title") || ""), ANNOUNCE_TITLE_MAX);
+  const body = sanitizePlain(String(fd.get("body") || ""), ANNOUNCE_BODY_MAX);
+  const audience = String(fd.get("audience") || "ALL");
+  const fail = (m: string) => redirect(`/admin?sekme=duyuru&hata=${encodeURIComponent(m)}`);
+  if (title.length < 3) fail("Başlık en az 3 karakter olmalı.");
+  if (body.length < 5) fail("Mesaj en az 5 karakter olmalı.");
+  if (!isAudience(audience)) fail("Geçersiz alıcı grubu.");
+  if (fd.get("onay") !== "on") fail("Göndermeden önce onay kutusunu işaretleyin.");
+  // Çift tıklama / yeniden gönderim koruması: aynı başlık+metin 10 dakika içinde ikinci kez gönderilmez.
+  const dup = await db.announcement.findFirst({ where: { title, body, createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) } } });
+  if (dup) fail("Bu duyuru az önce gönderildi (tekrar gönderim engellendi).");
+  const r = await sendAnnouncement({ adminId: a.id, title, body, audience: audience as Audience });
+  await log(a.id, "ANNOUNCE", "Announcement", r.id, `${audience} · ${r.recipients} alıcı · e-posta: ${r.emailStatus}`);
+  redirect(`/admin?sekme=duyuru&gonderildi=${r.recipients}`);
+}
