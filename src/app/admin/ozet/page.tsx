@@ -98,8 +98,8 @@ export default async function AdminOverview() {
           <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-extrabold">Bekleyen şikayetler</h2><Link href="/admin?sekme=bekleyen" className="text-sm font-bold text-indigo-700">Tümünü aç →</Link></div>
           <div className="card divide-y divide-slate-100">
             {recentComplaints.length ? recentComplaints.map((c) => (
-              <Link key={c.id} href={`/admin/sikayet/${c.id}`} className="block p-4 hover:bg-slate-50">
-                <p className="font-bold">{c.title}</p><p className="mt-1 text-xs text-slate-500">{c.company.name} · {c.category.name} · {formatDate(c.createdAt)}</p>
+              <Link key={c.id} href="/admin?sekme=bekleyen" className="block p-4 hover:bg-slate-50">
+                <p className="font-bold">{c.title}</p><p className="mt-1 text-xs text-slate-500">{c.company.name} · {c.category.name} · {formatDate(c.createdAt)}</p><p className="mt-1 text-xs font-semibold text-amber-700">Bekleme süresi: {Math.max(0, Math.floor((Date.now() - c.createdAt.getTime()) / 3600000))} saat</p>
               </Link>
             )) : <p className="p-5 text-sm text-slate-500">Bekleyen şikayet yok. 🎉</p>}
           </div>
