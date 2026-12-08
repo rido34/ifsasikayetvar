@@ -203,6 +203,7 @@ export default async function Home() {
         )}
 
         <AdSlot slot="home-bottom" />
+      <AdSlot slot="home-footer" />
         <section className="mt-10 pb-4">
           <div className="mb-4 flex items-end justify-between">
             <h2 className="text-xl font-black">Firmalar</h2>
