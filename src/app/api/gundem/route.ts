@@ -16,9 +16,9 @@ let cache: { at: number; items: Item[]; failures: string[] } | null = null;
 const TTL = 10 * 60 * 1000;
 
 function decode(s: string) {
-  return s.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     // Decode each entity exactly once; decoding &amp; first can turn &amp;lt; into a second entity.
-    .replace(/&(#x[\\da-f]+|#\\d+|amp|quot|apos|lt|gt);/gi, (entity, token: string) => {
+    .replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (entity, token: string) => {
       const named: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
       const key = token.toLowerCase();
       if (key in named) return named[key];
@@ -26,7 +26,7 @@ function decode(s: string) {
       if (!Number.isInteger(point) || point < 0 || point > 0x10ffff || (point >= 0xd800 && point <= 0xdfff)) return entity;
       return String.fromCodePoint(point);
     })
-    .replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 function tag(block: string, name: string) {
   const m = new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i").exec(block);
