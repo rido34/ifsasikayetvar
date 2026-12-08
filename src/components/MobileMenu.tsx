@@ -23,6 +23,7 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
             <Link href="/sikayetler" className="py-2">Şikayetler</Link>
             <Link href="/firmalar" className="py-2">Firmalar</Link>
             <Link href="/karsilastir" className="py-2">⚖️ Firma karşılaştır</Link>
+            <Link href="/asistan" className="py-2">🧭 Tüketici asistanı</Link>
             <Link href="/siralamalar" className="py-2">Sıralamalar</Link>
             <Link href="/kategoriler" className="py-2">Kategoriler</Link>
             <Link href="/dikkat" className="py-2 font-semibold text-rose-600">⚠️ Dikkat listesi</Link>
