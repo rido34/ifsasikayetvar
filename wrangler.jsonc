@@ -5,6 +5,9 @@
   "main": "worker/custom-worker.ts",
   "compatibility_date": "2025-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Dashboard'da bulunan mevcut ortam değişkenlerini dağıtım sırasında koru.
+  "keep_vars": true,
+  "placement": { "mode": "smart" },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -41,5 +44,20 @@
   "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "ifsadolandiricisayfalar@gmail.com" }],
   // Her gün 06:00 UTC = 09:00 İstanbul.
   "triggers": { "crons": ["0 6 * * *"] },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  }
 }
