@@ -19,6 +19,7 @@ export default async function Header() {
         <nav className="ml-4 hidden items-center gap-4 text-sm font-medium text-slate-600 xl:flex">
           <Link href="/sikayetler" className="hover:text-slate-900">Şikayetler</Link>
           <Link href="/canli" className="font-semibold text-rose-600 hover:text-rose-700">● Canlı</Link>
+          <Link href="/gundem" className="hover:text-slate-900">Tüketici Gündemi</Link>
           <Link href="/tv" className="hover:text-slate-900">İFŞA TV</Link>
           <Link href="/firmalar" className="hover:text-slate-900">Firmalar</Link>
           <Link href="/karsilastir" className="hover:text-slate-900">Karşılaştır</Link>
