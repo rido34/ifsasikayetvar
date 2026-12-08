@@ -47,10 +47,8 @@ const groups = [
 ];
 
 function BrandMark() {
-  return (
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/logo.svg" alt="İFŞA Şikayetvar" width={44} height={44} className="h-10 w-10 rounded-xl object-contain" />
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/logo.svg" alt="İFŞA Şikayetvar" width={44} height={44} className="h-10 w-10 rounded-xl object-contain" />;
 }
 
 function Navigation({ mobile = false }: { mobile?: boolean }) {
