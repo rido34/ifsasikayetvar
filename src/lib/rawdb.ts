@@ -180,7 +180,7 @@ export async function homeData() {
     db.prepare(CARD_SQL + 'ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
     db.prepare('SELECT ca."id" AS id, ca."name" AS name, ca."slug" AS slug, ca."icon" AS icon, ca."sortOrder" AS sortOrder, ca."groupName" AS groupName, (SELECT COUNT(*) FROM "Complaint" c WHERE c."categoryId" = ca."id" AND c."status" = \'APPROVED\') AS n FROM "Category" ca ORDER BY ca."sortOrder" ASC, ca."name" ASC').all<Row>(),
     db.prepare('SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = \'APPROVED\') AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id") DESC, co."name" ASC LIMIT 8').all<Row>(),
-    db.prepare('SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = \'APPROVED\') AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = \'APPROVED\' AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company") AS companies').first<Row>(),
+    db.prepare('SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = \'APPROVED\') AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = \'APPROVED\' AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company" WHERE "slug" != 'misafir-firma-onay-bekliyor') AS companies').first<Row>(),
   ]);
   return {
     featured: featured.results.map(card),
