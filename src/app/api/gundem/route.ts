@@ -113,7 +113,8 @@ async function enrichFromArticle(item: Item): Promise<Item> {
     });
     if (!response.ok) return item;
     const html = (await response.text()).slice(0, 700_000);
-    const image = officialUrl(meta(html, "og:image") || meta(html, "twitter:image"), item.url);
+    const rawImage = meta(html, "og:image") || meta(html, "twitter:image");
+    const image = rawImage ? officialUrl(rawImage, item.url) : null;
     const description = decode(meta(html, "description") || meta(html, "og:description"));
     const time = meta(html, "article:published_time");
     const parsed = time ? new Date(time) : null;
