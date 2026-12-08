@@ -35,6 +35,8 @@ const complaintSchema = z.object({
   categoryId: z.string().min(1, "Kategori seçin"),
   companyId: z.string().optional(),
   newCompany: z.string().trim().max(80).optional(),
+  guestName: z.string().trim().max(60).optional(),
+  guestEmail: z.preprocess((v) => typeof v === "string" && !v.trim() ? undefined : v, z.string().trim().email("Geçerli bir e-posta girin").max(120).optional()),
   terms: z.literal("on", { message: "Kuralları onaylamalısınız" }),
 });
 
@@ -53,16 +55,7 @@ async function guestSubmissionUserId(): Promise<string> {
   }
 }
 
-const complaintSchema = z.object({
-  title: z.string().trim().min(10, "Başlık en az 10 karakter olmalı").max(120, "Başlık en fazla 120 karakter olabilir"),
-  body: z.string().trim().min(50, "Açıklama en az 50 karakter olmalı").max(5000, "Açıklama en fazla 5000 karakter olabilir"),
-  categoryId: z.string().min(1, "Kategori seçin"),
-  companyId: z.string().optional(),
-  newCompany: z.string().trim().max(80).optional(),
-  guestName: z.string().trim().max(60).optional(),
-  guestEmail: z.preprocess((v) => typeof v === "string" && !v.trim() ? undefined : v, z.string().trim().email("Geçerli bir e-posta girin").max(120).optional()),
-  terms: z.literal("on", { message: "Kuralları onaylamalısınız" }),
-});
+
 
 export async function createComplaint(_: FormState, fd: FormData): Promise<FormState> {
   const user = await currentUser();
