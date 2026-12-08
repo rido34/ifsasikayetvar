@@ -202,7 +202,7 @@ async function CompanyMails() {
 async function Pending({ back }: { back: string }) {
   const all = await db.complaint.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, include: { company: true, category: true, user: true, attachments: { orderBy: { createdAt: "asc" } } } });
   // Mavi tikli (doğrulanmış) üyelerin şikayetleri sırada öne alınır; kendi içinde eskiden yeniye (sort kararlıdır).
-  const items = [...all].sort((a, b) => Number(isVerified(b.user.verifiedUntil)) - Number(isVerified(a.user.verifiedUntil)));
+  const items = [...all].sort((a, b) => Number(!b.guestSubmission && isVerified(b.user.verifiedUntil)) - Number(!a.guestSubmission && isVerified(a.user.verifiedUntil)));
   const comments = <PendingComments back={back} />;
   if (!items.length) return <><Empty>Onay bekleyen şikayet yok 🎉</Empty>{comments}</>;
   return (
@@ -211,7 +211,7 @@ async function Pending({ back }: { back: string }) {
       {items.map((c) => (
         <div key={c.id} className="card p-5" data-testid="pending-item">
           <div className="flex flex-wrap gap-2 text-xs text-slate-500">
-            <b className="text-slate-800">{c.company.name}</b>· {c.category.name} · {isVerified(c.user.verifiedUntil) && <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-1.5 font-bold text-sky-700 ring-1 ring-sky-200" data-testid="pending-verified"><BlueTick className="h-3.5 w-3.5" title="" />Doğrulanmış üye</span>} {c.user.name} ({c.user.email}{c.user.phone ? ` · ☎ ${formatTrMobile(c.user.phone)}` : ""}) · {formatDate(c.createdAt)} · 🙋 {c.meTooCount} · IP: <code>{c.ip}</code>
+            <b className="text-slate-800">{c.company.name}</b> · {c.category.name} · {c.guestSubmission ? <span className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">ÜYELİKSİZ GÖNDERİM · {c.guestName || "İsim belirtilmedi"}{c.guestEmail ? " · " + c.guestEmail : " · E-posta yok"}</span> : <>{isVerified(c.user.verifiedUntil) && <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-1.5 font-bold text-sky-700 ring-1 ring-sky-200" data-testid="pending-verified"><BlueTick className="h-3.5 w-3.5" title="" />Doğrulanmış üye</span>} {c.user.name} ({c.user.email}{c.user.phone ? " · ☎ " + formatTrMobile(c.user.phone) : ""})</>} · {formatDate(c.createdAt)} · 🙋 {c.meTooCount} · IP: <code>{c.ip}</code>
             {c.piiMasked && <span className="rounded bg-amber-100 px-1.5 text-amber-800">kişisel veri maskelendi</span>}
             {c.attachments.some((a) => a.kind === "PHOTO") && <span className="rounded bg-slate-100 px-1.5">📷 {c.attachments.filter((a) => a.kind === "PHOTO").length} fotoğraf</span>}
             {c.attachments.some((a) => a.kind === "VIDEO") && <span className="rounded bg-slate-100 px-1.5">🎬 video var</span>}
