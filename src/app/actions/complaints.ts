@@ -14,7 +14,6 @@ import { isVerified } from "@/lib/verified";
 import { uploadsEnabled } from "@/lib/storage";
 import { sendMail } from "@/lib/mail";
 import { canInteract } from "@/lib/access";
-import { hashPassword } from "@/lib/password";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { notifyUser } from "@/lib/notify";
 import { attachClaimDocs } from "@/lib/rawdb";
@@ -44,7 +43,8 @@ async function guestSubmissionUserId(): Promise<string> {
   const email = "guest-submissions@guest.ifsasikayetvar.invalid";
   const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) return existing.id;
-  const passwordHash = await hashPassword(crypto.randomUUID());
+  // Bu teknik hesapla oturum açılması engellenir; verifyPassword "disabled" önekini reddeder.
+  const passwordHash = "disabled$guest-system";
   try {
     const created = await db.user.create({ data: { email, name: "Üyeliksiz Gönderimler", passwordHash }, select: { id: true } });
     return created.id;
