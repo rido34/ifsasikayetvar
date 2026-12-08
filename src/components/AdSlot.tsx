@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 
-export default async function AdSlot({ slot }: { slot: "home-top" | "home-middle" | "home-bottom" }) {
+export default async function AdSlot({ slot }: { slot: "home-top" | "home-middle" | "home-bottom" | "home-footer" }) {
   const setting = await db.setting.findUnique({ where: { key: `ad:${slot}` } });
   if (!setting) return null;
   let ad: { title?: string; imageUrl?: string; targetUrl?: string; enabled?: boolean };
