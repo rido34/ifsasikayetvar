@@ -30,6 +30,7 @@ export default function GundemTeaser() {
             <span className="font-extrabold text-slate-700">İFŞA ŞİKAYET VAR</span> ·{" "}
             <a href="https://ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR ana sayfa" className="font-semibold text-indigo-700 hover:underline">Ana sayfa</a>
             {" "}· <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR blog" className="font-semibold text-indigo-700 hover:underline">Blog</a>
+            {" "}· <a href="https://www.instagram.com/ifsasikayetvar/" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR Instagram" className="font-semibold text-indigo-700 hover:underline">Instagram</a>
           </div></div>
       </a>)}
     </div>
