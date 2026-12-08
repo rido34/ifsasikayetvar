@@ -37,7 +37,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
       try {
         const response = await fetch(`/api/complaints/similar?q=${encodeURIComponent(query)}`, { signal: controller.signal });
         if (response.ok) {
-          const data = await response.json();
+          const data = await response.json() as { items?: { id: string; title: string; company: string; createdAt: string }[] };
           setSimilar(Array.isArray(data.items) ? data.items : []);
         }
       } catch (error) {
