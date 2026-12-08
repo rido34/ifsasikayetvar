@@ -6,6 +6,12 @@ import Link from "next/link";
 type Item = { id: string; title: string; url: string; source: string; sourceUrl: string; publishedAt: string | null; summary: string; imageUrl: string | null; kind: "resmi-duyuru" | "sektor-haberi" };
 type Payload = { updatedAt: string; stale: boolean; items: Item[]; sources: { name: string; url: string }[]; failures: string[] };
 
+const GUIDES = [
+  { title: "Tüketici Bilgi Rehberi", source: "Ticaret Bakanlığı", detail: "Ayıplı ürün, garanti, fiyat etiketi, mesafeli satış ve tüketici hakem heyeti başvuruları.", url: "https://tuketici.ticaret.gov.tr/yayinlar/tuketici-bilgi-rehberi/tuketici-bilgi-rehberi", icon: "⚖️" },
+  { title: "BTK Tüketici İşlemleri", source: "Bilgi Teknolojileri ve İletişim Kurumu", detail: "Elektronik haberleşme, abonelik, numara taşıma ve tüketici şikâyeti kanalları.", url: "https://tuketici.btk.gov.tr/", icon: "📱" },
+  { title: "Kişisel Verilerin Korunması", source: "Kişisel Verileri Koruma Kurumu", detail: "Kişisel veriler, dijital mahremiyet ve ilgili kişi haklarına dair resmî bilgilendirmeler.", url: "https://www.kvkk.gov.tr/", icon: "🔐" },
+];
+
 function date(value: string | null) {
   if (!value) return "Kaynakta tarih bilgisi yok";
   return new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" }).format(new Date(value));
@@ -68,5 +74,14 @@ export default function GundemPage() {
         <Link href="/canli" className="mt-5 inline-flex text-sm font-bold text-indigo-700 hover:underline">Platformun canlı şikâyet akışı →</Link>
       </aside>
     </div>
+      <section className="mt-10">
+      <div className="mb-4"><p className="text-xs font-extrabold uppercase tracking-[.18em] text-indigo-600">Doğrudan kurum kaynakları</p><h2 className="mt-1 text-2xl font-black text-slate-950">Resmî tüketici rehberleri</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Hakların ve başvuru yolların hakkında kurumların yayımladığı güncel rehberlere doğrudan ulaş.</p></div>
+      <div className="grid gap-3 md:grid-cols-3">
+        {GUIDES.map((guide) => <a key={guide.url} href={guide.url} target="_blank" rel="noreferrer" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-indigo-50 text-2xl">{guide.icon}</span><span className="text-[11px] font-bold text-indigo-700">{guide.source}</span></div>
+          <h3 className="mt-3 font-extrabold text-slate-950">{guide.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{guide.detail}</p><span className="mt-4 inline-flex text-sm font-bold text-indigo-700">Resmî rehberi aç ↗</span>
+        </a>)}
+      </div>
+    </section>
   </main>;
 }
