@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/cloudflare-build
+      - main
   pull_request:
     branches:
       - main
@@ -82,3 +83,64 @@ jobs:
 
       - name: Validate Wrangler bundle (dry run only)
         run: npx wrangler deploy --dry-run
+
+      - name: Check production deploy credential availability
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Cloudflare production deploy credential is configured."
+          else
+            echo "::notice::CLOUDFLARE_API_TOKEN is not configured; production deployment will stop safely."
+          fi
+
+      - name: Upload validated OpenNext output
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-next-worker
+          path: .open-next/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy-production:
+    name: Deploy to Cloudflare production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+      - lint
+      - unit
+      - cloudflare-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
+
+      - name: Download validated OpenNext output
+        uses: actions/download-artifact@v4
+        with:
+          name: open-next-worker
+          path: .open-next
+
+      - name: Check Cloudflare deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN GitHub Actions secret. Production deployment stopped safely."
+            exit 1
+          fi
+
+      - name: Deploy Worker
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "0b96262268f0abb76c21cf92026ce376"
