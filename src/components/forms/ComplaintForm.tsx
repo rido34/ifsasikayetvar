@@ -72,7 +72,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
                 ))}
                 {!exact && q.trim().length >= 2 && (
                   <div className="border-t border-slate-100 px-4 py-2.5 text-sm text-slate-500">
-                    ➕ Listede yok mu? <b>“{q.trim()}”</b> yeni firma olarak eklenecek.
+                    {guestMode ? <>Listede olmayan firmalar için şimdilik yönetici incelemesi gerekiyor.</> : <>➕ Listede yok mu? <b>“{q.trim()}”</b> yeni firma olarak eklenecek.</>}
                   </div>
                 )}
               </div>
