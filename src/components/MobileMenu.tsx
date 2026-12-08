@@ -18,7 +18,8 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
             close();
           }}>
             <Link href="/sikayet-yaz" className="btn-primary mb-2">Şikayet Yaz</Link>
-            <Link href="/canli" className="py-2 font-bold text-rose-600">● Canlı gündem</Link>
+            <Link href="/canli" className="py-2 font-bold text-rose-600">● Canlı şikâyetler</Link>
+            <Link href="/gundem" className="py-2 font-bold">📰 Tüketici gündemi</Link>
             <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>
             <Link href="/sikayetler" className="py-2">Şikayetler</Link>
             <Link href="/firmalar" className="py-2">Firmalar</Link>
