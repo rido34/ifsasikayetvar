@@ -98,7 +98,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
   const goNext = () => {
     if (step === 1) {
       if (!company && q.trim().length < 2) { formRef.current?.querySelector<HTMLInputElement>("[data-testid='company-search']")?.focus(); return; }
-      const category = formRef.current?.querySelector<HTMLSelectElement>("[data-testid='category-select']");
+      const category = formRef.current?.querySelector("[data-testid='category-select']") as HTMLSelectElement | null;
       if (!category?.value) { formRef.current?.querySelector<HTMLInputElement>("[data-testid='category-search']")?.focus(); return; }
     }
     if (step === 2) {
