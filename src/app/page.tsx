@@ -17,6 +17,8 @@ import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import AdSlot from "@/components/AdSlot";
 import TvShowcase from "@/components/TvShowcase";
+import GundemTeaser from "@/components/GundemTeaser";
+import SocialLinks from "@/components/SocialLinks";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -120,6 +122,22 @@ export default async function Home() {
           </Carousel>
       </section>
       )}
+      <GundemTeaser />
+      <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="sosyal-medyalarimiz">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#17132e] via-[#28205c] to-[#14586b] p-6 text-white shadow-xl shadow-indigo-950/10 sm:p-8">
+          <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
+          <div className="relative">
+            <p className="text-xs font-extrabold uppercase tracking-[.22em] text-amber-300">Bizi takip et, gündemden haberdar ol</p>
+            <h2 id="sosyal-medyalarimiz" className="mt-2 text-2xl font-black sm:text-3xl">Sosyal medyalarımız</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-indigo-100">Güncel paylaşımlar, tüketici uyarıları, duyurular ve topluluk sohbetleri için resmî hesaplarımıza katıl.</p>
+            <SocialLinks className="mt-6 flex-wrap gap-2" showLabels />
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-white/15 pt-5">
+              <a href="https://www.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-indigo-950 transition hover:bg-indigo-50">🌐 Ana web sitemiz <span aria-hidden>↗</span></a>
+              <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">📰 Blog yazılarımız <span aria-hidden>↗</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
       <FeedsSection />
       <RankingsSection />
       <AdSlot slot="home-middle" />
