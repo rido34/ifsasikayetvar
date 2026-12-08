@@ -18,6 +18,7 @@ export const appUrl = () => env("APP_URL") || "http://localhost:3210";
 export const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com/ifsasikayetvar" },
   { name: "Facebook", href: "https://www.facebook.com/share/152xH4qXkin/" },
+  { name: "YouTube", href: "https://youtube.com/@ifsadolandrcsayfalar" },
 ] as const;
 
 export const REPORT_REASONS = [
