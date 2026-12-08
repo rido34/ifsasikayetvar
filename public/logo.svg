@@ -1,37 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">İFŞA ŞİKAYETVAR</title><desc id="desc">Kırmızı siyah amblem, megafon ve uyarı işareti</desc>
+<title id="title">İFŞA ŞİKAYETVAR</title><desc id="desc">Kırmızı siyah dairesel amblem, megafon, İFŞA yazısı ve uyarı işareti</desc>
 <defs>
- <radialGradient id="bg" cx="48%" cy="40%" r="65%"><stop offset="0" stop-color="#270505"/><stop offset=".72" stop-color="#080506"/><stop offset="1" stop-color="#000"/></radialGradient>
- <linearGradient id="red" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#ff7777"/><stop offset=".25" stop-color="#f00016"/><stop offset=".6" stop-color="#a9000c"/><stop offset="1" stop-color="#ff333d"/></linearGradient>
- <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e8e8e8"/><stop offset="1" stop-color="#929292"/></linearGradient>
- <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="bg" cx="50%" cy="44%" r="68%"><stop stop-color="#250306"/><stop offset=".7" stop-color="#080607"/><stop offset="1" stop-color="#000"/></radialGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb2b5"/><stop offset=".18" stop-color="#fa1728"/><stop offset=".48" stop-color="#78000a"/><stop offset=".76" stop-color="#ff2738"/><stop offset="1" stop-color="#ffb4b7"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#ff737b"/><stop offset=".25" stop-color="#ed0017"/><stop offset=".72" stop-color="#9d0010"/><stop offset="1" stop-color="#ff3543"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#e9e9e9"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".8"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<circle cx="256" cy="256" r="247" fill="url(#bg)" stroke="#79000a" stroke-width="9"/>
-<circle cx="256" cy="256" r="236" fill="none" stroke="url(#red)" stroke-width="13" filter="url(#glow)"/>
-<circle cx="256" cy="256" r="220" fill="none" stroke="#ff333d" stroke-width="3"/>
-<g fill="#ff2636" filter="url(#glow)">
- <path d="m256 25 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m116 68 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m396 68 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m48 190 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m464 190 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m47 330 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m465 330 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m116 430 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
- <path d="m396 430 5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9h15z"/>
-</g>
+<circle cx="256" cy="256" r="247" fill="url(#bg)" stroke="#65000a" stroke-width="8"/>
+<circle cx="256" cy="256" r="237" fill="none" stroke="url(#rim)" stroke-width="13" filter="url(#glow)"/>
+<circle cx="256" cy="256" r="224" fill="none" stroke="#ff343e" stroke-width="3"/>
+<path d="M73 244A185 185 0 0 1 213 78" fill="none" stroke="#ef1526" stroke-width="9" opacity=".9"/>
+<!-- Megaphone -->
 <g transform="translate(0 2)" filter="url(#shadow)">
- <path d="M187 110 270 72Q292 62 306 81l42 58-82 57-79-37z" fill="url(#silver)" stroke="#f7f7f7" stroke-width="5"/>
- <path d="m183 111-44 26q-13 8-7 23l12 31q6 15 22 9l50-19z" fill="url(#red)" stroke="#ff4b55" stroke-width="6"/>
- <path d="m270 72 39-18q18-8 28 10l31 55q10 18-7 29l-31 20z" fill="url(#red)" stroke="#ff5260" stroke-width="7"/>
- <path d="m360 91 32-26m-19 62 44-3m-48 36 34 22" fill="none" stroke="#ff2636" stroke-width="11" stroke-linecap="round"/>
+ <path d="M225 91 291 57Q311 48 325 65L360 115 289 163 220 133Z" fill="url(#silver)" stroke="#fff" stroke-width="5"/>
+ <path d="m221 92-46 24q-14 8-8 23l10 25q6 14 21 8l48-20z" fill="url(#red)" stroke="#ff4b55" stroke-width="6"/>
+ <path d="m292 57 30-16q19-9 30 9l30 49q10 17-7 29l-28 20z" fill="url(#red)" stroke="#ff5360" stroke-width="7"/>
+ <path d="m365 71 26-23m-18 56 40-2m-43 37 31 17" fill="none" stroke="#ff2636" stroke-width="10" stroke-linecap="round"/>
 </g>
-<text x="256" y="274" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="900" letter-spacing="-7" fill="url(#silver)" stroke="#242424" stroke-width="7" paint-order="stroke" filter="url(#shadow)">İFŞA</text>
-<path d="M53 296Q256 279 459 296L448 382Q256 399 64 382Z" fill="url(#red)" stroke="#ff7a80" stroke-width="4" filter="url(#glow)"/>
-<text x="256" y="358" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="900" letter-spacing="1.5" fill="url(#silver)" stroke="#5c0008" stroke-width="2" paint-order="stroke">ŞİKAYETVAR</text>
-<g transform="translate(256 435)" filter="url(#glow)">
- <path d="M0-39 43 35H-43Z" fill="#f7f7f7" stroke="#ed1525" stroke-width="8" stroke-linejoin="round"/>
- <path d="M0-17V8" stroke="#111" stroke-width="9" stroke-linecap="round"/><circle cy="22" r="5" fill="#111"/>
+<!-- Main title -->
+<text x="256" y="278" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="116" font-weight="900" letter-spacing="-7" fill="url(#silver)" stroke="#171717" stroke-width="8" paint-order="stroke" filter="url(#shadow)">İFŞA</text>
+<!-- Red name ribbon -->
+<path d="M38 292Q256 274 474 292L461 386Q256 405 51 386Z" fill="url(#red)" stroke="#ff777e" stroke-width="4" filter="url(#glow)"/>
+<text x="256" y="359" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="47" font-weight="900" letter-spacing="1" fill="url(#silver)" stroke="#5b0008" stroke-width="2.5" paint-order="stroke">ŞİKAYETVAR</text>
+<!-- Lower warning and stars -->
+<g fill="url(#silver)" stroke="#fff" stroke-width="2">
+ <path d="m166 413 7 17 18 1-14 11 5 18-16-10-15 10 5-18-14-11 18-1z"/>
+ <path d="m346 413 7 17 18 1-14 11 5 18-16-10-15 10 5-18-14-11 18-1z"/>
+</g>
+<g transform="translate(256 452)" filter="url(#glow)">
+ <path d="M0-48 56 42H-56Z" fill="url(#silver)" stroke="#ed1525" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M0-22V10" stroke="#111" stroke-width="11" stroke-linecap="round"/><circle cy="25" r="6" fill="#111"/>
 </g>
 </svg>
