@@ -17,10 +17,15 @@ const TTL = 10 * 60 * 1000;
 
 function decode(s: string) {
   return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    // Decode each entity exactly once; decoding &amp; first can turn &amp;lt; into a second entity.
+    .replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (entity, token: string) => {
+      const named: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
+      const key = token.toLowerCase();
+      if (key in named) return named[key];
+      const point = key.startsWith("#x") ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+      if (!Number.isInteger(point) || point < 0 || point > 0x10ffff || (point >= 0xd800 && point <= 0xdfff)) return entity;
+      return String.fromCodePoint(point);
+    })
     .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 function tag(block: string, name: string) {
