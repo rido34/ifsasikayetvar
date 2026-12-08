@@ -88,7 +88,7 @@ export default async function CompareCompanies({ searchParams }: { searchParams:
       ) : (
         <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
           <div className="text-4xl">⚖️</div><h2 className="mt-3 text-xl font-black">İki firmayı seç, verileri yan yana gör</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">Şu anda ${companies.length} firma karşılaştırma listesinde. Bir firma seçerek profilini inceleyebilir, iki firma seçerek doğrudan karşılaştırabilirsin.</p>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">Şu anda {companies.length} firma karşılaştırma listesinde. Bir firma seçerek profilini inceleyebilir, iki firma seçerek doğrudan karşılaştırabilirsin.</p>
           <Link href="/firmalar" className="mt-4 inline-flex font-bold text-indigo-700 hover:underline">Tüm firma rehberi →</Link>
         </div>
       )}
