@@ -254,6 +254,23 @@ export default async function Home() {
           )}
         </section>
       </div>
+      <section className="mx-auto mt-12 max-w-6xl px-4 pb-10" aria-labelledby="sss-baslik" data-testid="home-faq">
+        <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Yardım ve bilgilendirme</p>
+          <h2 id="sss-baslik" className="mt-1 text-2xl font-black text-slate-900">İFŞA Şikayetvar nasıl çalışır?</h2>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <div><h3 className="font-extrabold text-slate-900">Şikâyetimi nasıl paylaşabilirim?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Şikâyet yazma sayfasından yaşadığın deneyimi, ilgili firma ve konu bilgileriyle paylaşabilirsin. Kişisel ve hassas bilgilerini yayımlamadan önce mutlaka kontrol et.</p></div>
+            <div><h3 className="font-extrabold text-slate-900">Firmalar yanıt verebilir mi?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Platformdaki firma hesapları, kendileriyle ilgili bildirimlere yanıt verebilir. Yanıtları ilgili şikâyet sayfasından takip edebilirsin.</p></div>
+            <div><h3 className="font-extrabold text-slate-900">Bir şikâyetin çözülmesi ne anlama gelir?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Çözüm durumu, kullanıcı tarafından bildirilen deneyim durumunu ifade eder; tek başına resmî karar veya bağımsız doğrulama anlamına gelmez.</p></div>
+            <div><h3 className="font-extrabold text-slate-900">Firma bilgilerini nereden bulabilirim?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Firma rehberinden şirket profillerine ulaşabilir, yayımlanmış bildirimleri ve firma yanıtlarını inceleyebilirsin.</p></div>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-200 pt-5 text-sm font-bold">
+            <Link href="/sss" className="text-indigo-700 hover:underline">Sıkça sorulan sorular →</Link>
+            <Link href="/iletisim" className="text-indigo-700 hover:underline">İletişim →</Link>
+            <Link href="/kategoriler" className="text-indigo-700 hover:underline">Şikâyet kategorileri →</Link>
+          </div>
+        </div>
+      </section>
     </NabizProvider>
   );
 }
