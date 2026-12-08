@@ -16,5 +16,5 @@ export async function POST(req:Request) {
  if(!clean) return Response.json({error:"Yalnızca geçerli JPG, PNG veya WEBP görselleri yüklenebilir."},{status:415});
  const name=randomName(clean.ext);
  await putUpload(name,clean.bytes,clean.type);
- return Response.json({url:`/api/uploads/${name}`},{headers:{"Cache-Control":"no-store"}});
+ return Response.json({url:`/api/reklam-gorsel/${name}`},{headers:{"Cache-Control":"no-store"}});
 }
