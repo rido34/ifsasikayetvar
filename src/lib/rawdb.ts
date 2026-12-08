@@ -330,13 +330,13 @@ function agg(r: Row): CompanyAgg {
 export async function companiesList(qn: string, page: number, per: number): Promise<{ items: CompanyAgg[]; total: number; all: number }> {
   const db = d1();
   const pat = `%${likeEsc(qn)}%`;
-  const where = qn ? 'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' ' : '';
+  const where = qn ? 'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' AND co."slug" != \'misafir-firma-onay-bekliyor\' ' : 'WHERE co."slug" != \'misafir-firma-onay-bekliyor\' ';
   const bind = <T extends D1PreparedStatement>(st: T, ...extra: unknown[]) => (qn ? st.bind(pat, ...extra) : extra.length ? st.bind(...extra) : st);
   const lim = qn ? '?2 OFFSET ?3' : '?1 OFFSET ?2';
   const [items, cnt, all] = await db.batch<Row>([
     bind(db.prepare(AGG_SQL + where + `GROUP BY co."id" ORDER BY ${TOP_PLACEMENT_SQL} DESC, co."name" ASC LIMIT ${lim}`), per, (page - 1) * per),
     bind(db.prepare('SELECT COUNT(*) AS n FROM "Company" co ' + where)),
-    db.prepare('SELECT COUNT(*) AS n FROM "Company"'),
+    db.prepare('SELECT COUNT(*) AS n FROM "Company" WHERE "slug" != \'misafir-firma-onay-bekliyor\''),
   ]);
   return { items: items.results.map(agg), total: Number(cnt.results[0]?.n ?? 0), all: Number(all.results[0]?.n ?? 0) };
 }
