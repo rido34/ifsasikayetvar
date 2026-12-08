@@ -3,7 +3,7 @@ import { homeData, nabizData, showcaseCompanies } from "@/lib/rawdb";
 import CompanyAvatar from "@/components/CompanyAvatar";
 import { excerpt, timeAgo } from "@/lib/util";
 import NabizProvider from "@/components/nabiz/NabizProvider";
-import { TopStrip, PulseBoard, FeedsSection, RankingsSection } from "@/components/nabiz/Sections";
+import { PulseBoard, FeedsSection, RankingsSection } from "@/components/nabiz/Sections";
 import Carousel from "@/components/nabiz/Carousel";
 import RotatingWord from "@/components/nabiz/RotatingWord";
 import HeroSparks from "@/components/nabiz/HeroSparks";
@@ -15,8 +15,6 @@ import { meTooViewer } from "@/lib/metoo-query";
 import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
-import ConsumerAgenda from "@/components/ConsumerAgenda";
-import TvShowcase from "@/components/TvShowcase";
 import AdSlot from "@/components/AdSlot";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +31,6 @@ export default async function Home() {
   const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(8), showcaseCompanies(8).catch(() => [])]);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
   // Hero kategori çipleri: gerçek kategoriler, şikayeti çok olandan başlayarak (eşitlikte yönetimdeki sıra).
-  const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
     <NabizProvider initial={nabiz} interval={25000} limit={8}>
       <JsonLd
@@ -48,7 +45,6 @@ export default async function Home() {
           ],
         }}
       />
-      <TopStrip />
       <section className="relative overflow-hidden bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] pb-24 pt-10 text-white md:pb-28 md:pt-14">
         <HeroSparks />
         <div className="hero-blob pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-rose-500/25 blur-3xl" />
@@ -76,71 +72,13 @@ export default async function Home() {
               <Link href="/canli" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/10">▶ Canlı izle</Link>
             </div>
           </div>
-          <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none"><HeroLive categories={heroCats} /></div>
+          <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none"><HeroLive /></div>
         </div>
       </section>
 
       <PulseBoard />
-      <ConsumerAgenda />
       <AdSlot slot="home-top" />
-      <TvShowcase />
       <AdSlot slot="home-middle" />
-
-      <section className="mx-auto mt-8 max-w-6xl px-4" aria-labelledby="home-shortcuts" data-testid="home-shortcuts">
-        <div className="mb-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Hızlı erişim</p>
-          <h2 id="home-shortcuts" className="mt-1 text-xl font-black">İhtiyacın olan yere tek dokunuşla ulaş</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/sikayet-yaz" className="card group flex items-start gap-3 border-amber-200 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-100 text-2xl">✍️</span>
-            <span><span className="block font-extrabold group-hover:text-indigo-700">Şikayetini paylaş</span><span className="mt-1 block text-xs text-slate-500">Yaşadığın sorunu firmaya ilet.</span></span>
-          </Link>
-          <Link href="/profil#sikayetlerim" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-100 text-2xl">📋</span>
-            <span><span className="block font-extrabold group-hover:text-indigo-700">Şikayetlerimi takip et</span><span className="mt-1 block text-xs text-slate-500">Durumu ve firma yanıtlarını görüntüle.</span></span>
-          </Link>
-          <Link href="/sikayetler?durum=cozuldu" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-2xl">✓</span>
-            <span><span className="block font-extrabold group-hover:text-indigo-700">Çözülen şikayetler</span><span className="mt-1 block text-xs text-slate-500">Sonuçlanan kullanıcı deneyimlerini incele.</span></span>
-          </Link>
-          <Link href="/kategoriler" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-100 text-2xl">🧭</span>
-            <span><span className="block font-extrabold group-hover:text-indigo-700">Kategori keşfet</span><span className="mt-1 block text-xs text-slate-500">Sorununu doğru kategoride bul.</span></span>
-          </Link>
-        </div>
-      </section>
-
-
-      <section className="mx-auto mt-12 max-w-6xl px-4" aria-labelledby="kesfet-baslik" data-testid="home-discovery">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><p className="text-xs font-extrabold uppercase tracking-widest text-rose-600">Tüketici için keşif merkezi</p><h2 id="kesfet-baslik" className="mt-1 text-2xl font-black tracking-tight">Sorununu bul, doğru yere ulaş</h2><p className="mt-1 max-w-2xl text-sm text-slate-600">Şikâyetleri konusuna göre incele, firma geçmişini araştır ve benzer deneyimleri keşfet.</p></div>
-          <Link href="/kategoriler" className="text-sm font-bold text-indigo-700 hover:underline">Tüm kategoriler →</Link>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {heroCats.slice(0, 8).map((c) => (
-            <Link key={c.slug} href={`/sikayetler?kategori=${c.slug}`} className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-indigo-50 text-2xl">{c.icon}</span>
-              <span className="min-w-0 flex-1"><span className="block font-extrabold text-slate-900 group-hover:text-indigo-700">{c.name}</span><span className="text-xs text-slate-500">{c.count} şikâyet</span></span>
-              <span className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-indigo-600">→</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto mt-12 max-w-6xl px-4" aria-labelledby="platform-rehberi">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Link href="/sikayet-yaz" className="group rounded-3xl bg-gradient-to-br from-[#21194e] to-[#49318b] p-6 text-white shadow-lg transition hover:-translate-y-1">
-            <span className="text-3xl">✍️</span><h2 className="mt-4 text-lg font-black">Deneyimini paylaş</h2><p className="mt-2 text-sm leading-6 text-indigo-100">Yaşadığın tüketici sorununu açık ve belgeli biçimde anlat. İlgili firma yanıt verebilsin.</p><span className="mt-4 inline-block text-sm font-extrabold text-amber-300">Şikâyet yaz →</span>
-          </Link>
-          <Link href="/firmalar" className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-300">
-            <span className="text-3xl">🏢</span><h2 className="mt-4 text-lg font-black text-slate-900">Firma geçmişini incele</h2><p className="mt-2 text-sm leading-6 text-slate-600">Firma profillerini, kullanıcı bildirimlerini ve varsa firma yanıtlarını karşılaştır.</p><span className="mt-4 inline-block text-sm font-extrabold text-indigo-700">Firma rehberine git →</span>
-          </Link>
-          <Link href="/sikayetler?durum=cozuldu" className="group rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 shadow-sm transition hover:-translate-y-1">
-            <span className="text-3xl">🌱</span><h2 className="mt-4 text-lg font-black text-slate-900">Çözümleri keşfet</h2><p className="mt-2 text-sm leading-6 text-slate-600">Çözüldü olarak işaretlenen deneyimleri incele ve benzer durumlarda neler yaşandığını gör.</p><span className="mt-4 inline-block text-sm font-extrabold text-emerald-800">Çözülenleri gör →</span>
-          </Link>
-        </div>
-      </section>
 
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
@@ -152,6 +90,7 @@ export default async function Home() {
         </section>
       )}
 
+      {popular.length > 0 && (
       <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikanlar">
         <div className="mb-3 flex items-end justify-between">
           <h2 id="one-cikanlar" className="text-xl font-black">⚡ En çok okunanlar</h2>
@@ -179,16 +118,9 @@ export default async function Home() {
               </div>
             ))}
           </Carousel>
-        ) : (
-          <div className="rounded-3xl border border-dashed border-indigo-200 bg-white/70 p-8 text-center">
-            <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-full bg-indigo-100 text-2xl">🧭</div>
-            <p className="font-extrabold">Vitrin şimdilik boş</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">En çok okunan şikayetler burada yatay bir şeritte görünecek.</p>
-            <Link href="/sikayet-yaz" className="mt-4 inline-block rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">İlk şikayeti yaz</Link>
-          </div>
-        )}
+        )}}
       </section>
-
+      )}
       <FeedsSection />
       <RankingsSection />
 
