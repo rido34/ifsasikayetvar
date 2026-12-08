@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Item = { id: string; title: string; url: string; source: string; sourceUrl: string; publishedAt: string | null; summary: string; kind: "resmi-duyuru" | "sektor-haberi" };
@@ -14,15 +14,15 @@ export default function GundemPage() {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  async function load() {
+  const load = useCallback(async () => {
     try {
       const r = await fetch("/api/gundem", { cache: "no-store" });
       if (!r.ok) throw new Error("Kaynaklara şu anda erişilemiyor.");
       setData(await r.json()); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Bir hata oluştu."); }
     finally { setLoading(false); }
-  }
-  useEffect(() => { void load(); const t = setInterval(() => { if (!document.hidden) void load(); }, 5 * 60 * 1000); return () => clearInterval(t); }, []);
+  }, []);
+  useEffect(() => { void load(); const t = setInterval(() => { if (!document.hidden) void load(); }, 5 * 60 * 1000); return () => clearInterval(t); }, [load]);
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
     <div className="rounded-[2rem] bg-gradient-to-br from-[#17132e] via-[#28205c] to-[#14586b] p-6 text-white sm:p-9">
       <p className="text-xs font-black uppercase tracking-[.25em] text-amber-300">Kaynaklı otomatik akış</p>
