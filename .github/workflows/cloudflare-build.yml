@@ -5,6 +5,7 @@ on:
     branches:
       - fix/cloudflare-build
       - main
+      - feature/guest-complaint-moderation
   pull_request:
     branches:
       - main
