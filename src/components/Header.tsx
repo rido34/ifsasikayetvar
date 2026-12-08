@@ -22,6 +22,7 @@ export default async function Header() {
           <Link href="/tv" className="hover:text-slate-900">İFŞA TV</Link>
           <Link href="/firmalar" className="hover:text-slate-900">Firmalar</Link>
           <Link href="/karsilastir" className="hover:text-slate-900">Karşılaştır</Link>
+          <Link href="/asistan" className="hover:text-slate-900">Tüketici Asistanı</Link>
           <Link href="/siralamalar" className="hover:text-slate-900">Sıralamalar</Link>
           <Link href="/kategoriler" className="hover:text-slate-900">Kategoriler</Link>
           <Link href="/dikkat" className="font-semibold text-rose-600 hover:text-rose-700">⚠️ Dikkat</Link>
