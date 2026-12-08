@@ -36,7 +36,7 @@ export default function GundemTeaser() {
             {" "}· <a href="https://www.facebook.com/share/g/1MDJQCnGDe/" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR Facebook grubu" className="font-semibold text-indigo-700 hover:underline">Grup</a>
             {" "}· <a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR YouTube" className="font-semibold text-indigo-700 hover:underline">YouTube</a>
           </div></div>
-      </a>)}
+      </article>)}
     </div>
   </section>;
 }
