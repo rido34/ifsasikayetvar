@@ -29,6 +29,14 @@ const worker = {
   async scheduled(controller: ScheduledController, env: WorkerEnv, ctx: ExecutionContext): Promise<void> {
     void controller;
     ctx.waitUntil(sendDailyReport(env, "cron"));
+    // Her gün resmî/kurumsal açık kaynak akışını yenile; sayfa ziyaretlerinde ayrıca 10 dk önbellekli güncelleme yapılır.
+    ctx.waitUntil((async () => {
+      try {
+        const base = env.APP_URL || "https://ifsasikayetvar.com";
+        const response = await openNext.fetch(new Request(`${base}/api/gundem`, { headers: { "x-source-refresh": "scheduled" } }), env, ctx);
+        if (!response.ok) console.error("[cron] gündem kaynak yenileme başarısız", response.status);
+      } catch (e) { console.error("[cron] gündem kaynak yenileme hatası", e); }
+    })());
     // Firma paketleri: geçen ayın özeti (ay başına firma başına bir kez; uygulama içinde yinelenmez). Hata günlük raporu etkilemez.
     ctx.waitUntil(
       (async () => {
