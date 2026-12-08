@@ -47,7 +47,8 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
-    "redact_query_string": false,
+    // Şifre sıfırlama ve e-posta doğrulama token'ları URL sorgusunda taşınır; loglara yazılmalarını engelle.
+    "redact_query_string": true,
     "logs": {
       "enabled": true,
       "head_sampling_rate": 1,
