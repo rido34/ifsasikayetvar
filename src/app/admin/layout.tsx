@@ -43,6 +43,7 @@ const groups = [
       { href: "/admin?sekme=duyuru", label: "Toplu duyuru", icon: "▤", detail: "Üyelere duyurular" },
       { href: "/admin/reklam", label: "Reklam yönetimi", icon: "▣", detail: "Banner ve sponsorlu alanlar" },
       { href: "/tv", label: "İFŞA TV önizleme", icon: "▶", detail: "Yayın merkezini görüntüle" },
+      { href: "/gundem", label: "Otomatik gündem", icon: "◉", detail: "Kaynaklı resmî duyurular ve haberler" },
     ],
   },
 ];
