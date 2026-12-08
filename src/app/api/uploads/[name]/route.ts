@@ -1,4 +1,4 @@
-import { attachmentInfo, deleteAttachmentRow, sessionUserRaw } from "@/lib/rawdb";
+import { attachmentInfo, deleteAttachmentRow, guestUploadOwnerId, sessionUserRaw } from "@/lib/rawdb";
 import { UPLOAD_NAME_RE } from "@/lib/media";
 import { deleteUpload, getUpload } from "@/lib/storage";
 
@@ -57,8 +57,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ name:
   if (!UPLOAD_NAME_RE.test(name)) return notFound();
   const u = await sessionUserRaw(req);
   const att = await attachmentInfo(name);
-  if (!u || !att) return notFound();
-  const allowed = u.role === "ADMIN" || (att.userId === u.id && att.status === null); // status null = henüz şikayete bağlı değil
+  if (!att) return notFound();
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const guestOwner = await guestUploadOwnerId(ip);
+  const allowed = u?.role === "ADMIN" || (!!u && att.userId === u.id && att.status === null) || (!u && att.userId === guestOwner && att.status === null); // status null = henüz şikayete bağlı değil
   if (!allowed) return new Response("Yetkisiz", { status: 403 });
   await deleteUpload(name);
   await deleteAttachmentRow(name);
