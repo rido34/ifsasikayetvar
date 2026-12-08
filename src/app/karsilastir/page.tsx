@@ -57,7 +57,7 @@ function CompanyColumn({ company }: { company: CompanyStats }) {
 export default async function CompareCompanies({ searchParams }: { searchParams: Promise<{ firma1?: string; firma2?: string }> }) {
   const params = await searchParams;
   const [companies, first, second] = await Promise.all([
-    db.company.findMany({ orderBy: { name: "asc" }, take: 300, select: { name: true, slug: true } }),
+    db.company.findMany({ where: { slug: { not: "misafir-firma-onay-bekliyor" } }, orderBy: { name: "asc" }, take: 300, select: { name: true, slug: true } }),
     params.firma1 ? stats(params.firma1) : Promise.resolve(null),
     params.firma2 && params.firma2 !== params.firma1 ? stats(params.firma2) : Promise.resolve(null),
   ]);

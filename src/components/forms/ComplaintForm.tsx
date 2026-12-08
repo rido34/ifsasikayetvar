@@ -117,7 +117,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
         )}
       </div>
 
-      {uploadsEnabled && !guestMode && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
+      {uploadsEnabled && <AttachmentPicker onBusy={setUploading} maxPhotos={maxPhotos} />}
 
       <label className="flex items-start gap-2 text-sm text-slate-600">
         <input type="checkbox" name="terms" required className="mt-1" />
@@ -133,7 +133,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
       <FormMessage state={state} />
       {uploading && <p className="text-center text-sm text-amber-600">Dosyalar yükleniyor, bitince gönderebilirsiniz…</p>}
       <SubmitButton disabled={uploading} className="btn-primary w-full py-3 text-base">Şikayeti gönder</SubmitButton>
-      <p className="text-center text-xs text-slate-400">{guestMode ? "Gönderin yönetici paneline düşer; onaylanmadan yayınlanmaz. Üyeliksiz gönderimde dosya ekleme şu an kapalıdır." : "Şikayetiniz moderatör onayından sonra yayınlanır."}</p>
+      <p className="text-center text-xs text-slate-400">{guestMode ? "Gönderin yönetici paneline düşer; onaylanmadan yayınlanmaz. Fotoğraf ve video ekleyebilirsin; dosyalar yalnızca yönetici onayından sonra görünür." : "Şikayetiniz moderatör onayından sonra yayınlanır."}</p>
     </form>
   );
 }

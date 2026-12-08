@@ -61,7 +61,7 @@ export default async function Companies({ searchParams }: { searchParams: Promis
         <div className="mt-6">
           {q ? (
             <EmptyState icon="🏢" title={`"${q}" adında firma bulunamadı`} secondary={{ href: "/firmalar", label: "Tüm firmalar" }}>
-              Yazımı kontrol edin. Firma listede yoksa şikayet yazarken adını yazmanız yeterli; firma otomatik olarak eklenir.
+              Yazımı kontrol edin. Firma listede yoksa şikayet yazarken adını yazabilirsiniz; üyeliksiz gönderimlerde firma kaydı yönetici onayından sonra oluşturulur.
             </EmptyState>
           ) : all === 0 ? (
             <EmptyState icon="🏢" title="Henüz firma yok">

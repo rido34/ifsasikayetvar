@@ -57,6 +57,13 @@ export async function rateLimitRaw(label: string, key: string, limit: number, wi
   return null;
 }
 
+/** Üyeliksiz dosyalarını IP'ye bağlı sabit, tahmin edilmesi zor bir sahip kimliğiyle sınırlar. */
+export async function guestUploadOwnerId(ip: string): Promise<string> {
+  const bytes = new TextEncoder().encode("guest-upload:" + ip);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return "guest_" + Array.from(new Uint8Array(digest).slice(0, 16), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 export async function pendingAttachmentCounts(userId: string): Promise<{ PHOTO: number; VIDEO: number }> {
   const rs = await d1().prepare('SELECT "kind" AS kind, COUNT(*) AS n FROM "Attachment" WHERE "userId" = ?1 AND "complaintId" IS NULL GROUP BY "kind"').bind(userId).all<Row>();
   const out = { PHOTO: 0, VIDEO: 0 };
@@ -172,8 +179,8 @@ export async function homeData() {
     db.prepare(CARD_SQL + 'AND datetime(c."featuredUntil") > datetime(?1) ORDER BY c."featuredUntil" DESC LIMIT 3').bind(nowIso).all<Row>(),
     db.prepare(CARD_SQL + 'ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
     db.prepare('SELECT ca."id" AS id, ca."name" AS name, ca."slug" AS slug, ca."icon" AS icon, ca."sortOrder" AS sortOrder, ca."groupName" AS groupName, (SELECT COUNT(*) FROM "Complaint" c WHERE c."categoryId" = ca."id" AND c."status" = \'APPROVED\') AS n FROM "Category" ca ORDER BY ca."sortOrder" ASC, ca."name" ASC').all<Row>(),
-    db.prepare('SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = \'APPROVED\') AS n FROM "Company" co ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id") DESC, co."name" ASC LIMIT 8').all<Row>(),
-    db.prepare('SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = \'APPROVED\') AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = \'APPROVED\' AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company") AS companies').first<Row>(),
+    db.prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = 'APPROVED') AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id") DESC, co."name" ASC LIMIT 8`).all<Row>(),
+    db.prepare(`SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED') AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company" WHERE "slug" != 'misafir-firma-onay-bekliyor') AS companies`).first<Row>(),
   ]);
   return {
     featured: featured.results.map(card),
@@ -323,13 +330,13 @@ function agg(r: Row): CompanyAgg {
 export async function companiesList(qn: string, page: number, per: number): Promise<{ items: CompanyAgg[]; total: number; all: number }> {
   const db = d1();
   const pat = `%${likeEsc(qn)}%`;
-  const where = qn ? 'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' ' : '';
+  const where = qn ? 'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' AND co."slug" != \'misafir-firma-onay-bekliyor\' ' : 'WHERE co."slug" != \'misafir-firma-onay-bekliyor\' ';
   const bind = <T extends D1PreparedStatement>(st: T, ...extra: unknown[]) => (qn ? st.bind(pat, ...extra) : extra.length ? st.bind(...extra) : st);
   const lim = qn ? '?2 OFFSET ?3' : '?1 OFFSET ?2';
   const [items, cnt, all] = await db.batch<Row>([
     bind(db.prepare(AGG_SQL + where + `GROUP BY co."id" ORDER BY ${TOP_PLACEMENT_SQL} DESC, co."name" ASC LIMIT ${lim}`), per, (page - 1) * per),
     bind(db.prepare('SELECT COUNT(*) AS n FROM "Company" co ' + where)),
-    db.prepare('SELECT COUNT(*) AS n FROM "Company"'),
+    db.prepare('SELECT COUNT(*) AS n FROM "Company" WHERE "slug" != \'misafir-firma-onay-bekliyor\''),
   ]);
   return { items: items.results.map(agg), total: Number(cnt.results[0]?.n ?? 0), all: Number(all.results[0]?.n ?? 0) };
 }

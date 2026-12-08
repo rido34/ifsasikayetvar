@@ -29,7 +29,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
         </div>
       ) : (
         <div className="mt-6">
-          <ComplaintForm categories={categories} initialCompany={company} uploadsEnabled={uploadsEnabled() && !guestMode} siteKey={turnstileSiteKey()} defaultAnonymous={guestMode || !!user?.anonymousDefault} maxPhotos={photoLimit(isVerified(user?.verifiedUntil))} guestMode={guestMode} />
+          <ComplaintForm categories={categories} initialCompany={company} uploadsEnabled={uploadsEnabled()} siteKey={turnstileSiteKey()} defaultAnonymous={guestMode || !!user?.anonymousDefault} maxPhotos={photoLimit(isVerified(user?.verifiedUntil))} guestMode={guestMode} />
         </div>
       )}
     </div>

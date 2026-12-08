@@ -29,7 +29,22 @@ export async function approveComplaint(fd: FormData) {
   const a = await requireAdmin();
   const id = String(fd.get("id"));
   const prev = await db.complaint.findUnique({ where: { id }, select: { status: true } });
-  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), rejectReason: null }, include: { user: true } });
+  const pending = await db.complaint.findUniqueOrThrow({ where: { id } });
+  let companyId = pending.companyId;
+  // Firma kaydı önce hazırlanır; şikayet tek güncellemede doğru firmaya bağlanıp yayınlanır.
+  if (pending.guestSubmission && pending.guestCompanyName) {
+    const name = pending.guestCompanyName.trim();
+    const nameNorm = normalizeTr(name);
+    let company = await db.company.findFirst({ where: { nameNorm } });
+    if (!company) {
+      const base = nameNorm.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "firma";
+      let slug = base;
+      for (let n = 2; await db.company.findUnique({ where: { slug } }); n++) slug = base + "-" + n;
+      company = await db.company.create({ data: { name, nameNorm, slug } });
+    }
+    companyId = company.id;
+  }
+  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), rejectReason: null, companyId, guestCompanyName: null }, include: { user: true } });
   await log(a.id, "APPROVE", "Complaint", id);
   // Yalnızca ilk kez yayına alınırken bildir (tekrar onayda çift bildirim gitmesin).
   if (prev && prev.status !== "APPROVED") {

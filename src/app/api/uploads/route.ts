@@ -1,6 +1,6 @@
 import { verificationRequired } from "@/lib/access";
 import { LIMITS } from "@/lib/ratelimit";
-import { insertAttachment, pendingAttachmentCounts, rateLimitRaw, sessionUserRaw, staleOrphans } from "@/lib/rawdb";
+import { guestUploadOwnerId, insertAttachment, pendingAttachmentCounts, rateLimitRaw, sessionUserRaw, staleOrphans } from "@/lib/rawdb";
 import { sanitizeImage } from "@/lib/image";
 import { isVerified } from "@/lib/verified";
 import { photoLimit, MAX_PHOTO_BYTES, MAX_VIDEOS, MAX_VIDEO_BYTES, randomName, sniffVideo } from "@/lib/media";
@@ -16,8 +16,9 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 export async function POST(req: Request) {
   if (!uploadsEnabled()) return json({ error: "Dosya yükleme şu an kapalı." }, 404);
   const user = await sessionUserRaw(req);
-  if (!user) return json({ error: "Dosya yüklemek için giriş yapmalısınız." }, 401);
-  if (!user.emailVerified && verificationRequired()) return json({ error: "Önce e-posta adresinizi doğrulamalısınız." }, 403);
+  if (user && !user.emailVerified && verificationRequired()) return json({ error: "Önce e-posta adresinizi doğrulamalısınız." }, 403);
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const ownerId = user?.id ?? await guestUploadOwnerId(ip);
 
   const len = Number(req.headers.get("content-length"));
   if (!Number.isFinite(len) || len <= 0) return json({ error: "Dosya boyutu belirsiz." }, 411);
@@ -25,11 +26,11 @@ export async function POST(req: Request) {
   if (!req.body) return json({ error: "Dosya boş." }, 400);
 
   const lim = LIMITS.upload;
-  const limited = await rateLimitRaw(lim.label, `upload:u:${user.id}`, lim.limit, lim.windowSec);
+  const limited = await rateLimitRaw(lim.label, user ? `upload:u:${user.id}` : `upload:guest:${ip}`, user ? lim.limit : 20, lim.windowSec);
   if (limited) return json({ error: limited }, 429);
 
   // 24 saatten eski sahipsiz ekleri temizle (kullanıcının kendi)
-  for (const n of await staleOrphans(user.id, 86400_000)) { await deleteUpload(n).catch(() => {}); await deleteAttachmentRow(n).catch(() => {}); }
+  for (const n of await staleOrphans(ownerId, 86400_000)) { await deleteUpload(n).catch(() => {}); await deleteAttachmentRow(n).catch(() => {}); }
 
   // İlk parçayı oku (imza kontrolü için en az 64 bayt ya da dosya sonu)
   const reader = req.body.getReader();
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
   if (head.length < 16) return json({ error: "Dosya geçersiz." }, 400);
 
   const video = sniffVideo(head);
-  const pending = await pendingAttachmentCounts(user.id);
+  const pending = await pendingAttachmentCounts(ownerId);
 
   if (video) {
     if (len > MAX_VIDEO_BYTES) return json({ error: "Video en fazla 50 MB olabilir." }, 413);
@@ -55,13 +56,13 @@ export async function POST(req: Request) {
       await deleteUpload(name).catch(() => {});
       return json({ error: "Video yüklenemedi. Dosya eksik ya da bozuk olabilir." }, 400);
     }
-    const id = await insertAttachment({ name, kind: "VIDEO", contentType: video.type, size: len, userId: user.id });
+    const id = await insertAttachment({ name, kind: "VIDEO", contentType: video.type, size: len, userId: ownerId });
     return json({ id, name, kind: "VIDEO", url: `/api/uploads/${name}` });
   }
 
   // Fotoğraf
   if (len > MAX_PHOTO_BYTES) return json({ error: "Fotoğraf en fazla 5 MB olabilir. (Video için MP4, WEBM veya MOV kullanın.)" }, 413);
-  const maxPhotos = photoLimit(isVerified(user.verifiedUntil)); // Doğrulanmış üye: 10, diğerleri: 5
+  const maxPhotos = user ? photoLimit(isVerified(user.verifiedUntil)) : 5; // Misafir: 5, doğrulanmış üye: 10
   if (pending.PHOTO >= maxPhotos) return json({ error: `Şikayet başına en fazla ${maxPhotos} fotoğraf eklenebilir.${maxPhotos === 5 ? " Doğrulanmış üyeler (mavi tik) 10 fotoğraf ekleyebilir." : ""}` }, 400);
   const parts: Uint8Array[] = [head];
   let total = head.length;
@@ -78,6 +79,6 @@ export async function POST(req: Request) {
   if (!clean) return json({ error: "Dosya JPG, PNG, WEBP (fotoğraf) veya MP4, WEBM, MOV (video) olmalı." }, 415);
   const name = randomName(clean.ext);
   await putUpload(name, clean.bytes, clean.type);
-  const id = await insertAttachment({ name, kind: "PHOTO", contentType: clean.type, size: clean.bytes.length, userId: user.id });
+  const id = await insertAttachment({ name, kind: "PHOTO", contentType: clean.type, size: clean.bytes.length, userId: ownerId });
   return json({ id, name, kind: "PHOTO", url: `/api/uploads/${name}` });
 }

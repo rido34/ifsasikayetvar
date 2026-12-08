@@ -6,6 +6,7 @@ on:
       - fix/cloudflare-build
       - main
       - feature/guest-complaint-moderation
+      - feature/guest-media-and-company-review
   pull_request:
     branches:
       - main
