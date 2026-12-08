@@ -17,9 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: "/manifest.webmanifest",
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "48x48" },
-        { url: "/logo-64.png", type: "image/png", sizes: "64x64" },
-        { url: "/logo-128.png", type: "image/png", sizes: "128x128" },
+        { url: "/logo.svg", type: "image/svg+xml" },
       ],
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
