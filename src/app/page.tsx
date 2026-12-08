@@ -99,9 +99,9 @@ export default async function Home() {
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-2xl">✓</span>
             <span><span className="block font-extrabold group-hover:text-indigo-700">Çözülen şikayetler</span><span className="mt-1 block text-xs text-slate-500">Sonuçlanan kullanıcı deneyimlerini incele.</span></span>
           </Link>
-          <Link href="/dikkat" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-100 text-2xl">🛡️</span>
-            <span><span className="block font-extrabold group-hover:text-indigo-700">Topluluk uyarıları</span><span className="mt-1 block text-xs text-slate-500">Paylaşılan dikkat bildirimlerini gör.</span></span>
+          <Link href="/kategoriler" className="card group flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-100 text-2xl">🧭</span>
+            <span><span className="block font-extrabold group-hover:text-indigo-700">Kategori keşfet</span><span className="mt-1 block text-xs text-slate-500">Sorununu doğru kategoride bul.</span></span>
           </Link>
         </div>
       </section>
