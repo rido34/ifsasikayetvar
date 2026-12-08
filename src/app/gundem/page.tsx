@@ -66,9 +66,13 @@ export default function GundemPage() {
           </div>
           <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-5 text-slate-600">
             <span className="font-extrabold text-slate-800">İFŞA ŞİKAYET VAR</span> · Tüketici hakları ve güncel bilgilendirmeler için{" "}
-            <a href="https://ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR ana sayfa" className="font-bold text-indigo-700 hover:underline">ifsasikayetvar.com</a>
+            <a href="https://www.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR ana sayfa" className="font-bold text-indigo-700 hover:underline">ifsasikayetvar.com</a>
             {" "}· <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR blog" className="font-bold text-indigo-700 hover:underline">Blog</a>
             {" "}· <a href="https://www.instagram.com/ifsasikayetvar/" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR Instagram" className="font-bold text-indigo-700 hover:underline">Instagram</a>
+            {" "}· <a href="https://www.tiktok.com/@ifsasikayetvar" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR TikTok" className="font-bold text-indigo-700 hover:underline">TikTok</a>
+            {" "}· <a href="https://www.facebook.com/share/1E4JpLkquv/" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR Facebook sayfası" className="font-bold text-indigo-700 hover:underline">Facebook</a>
+            {" "}· <a href="https://www.facebook.com/share/g/1MDJQCnGDe/" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR Facebook grubu" className="font-bold text-indigo-700 hover:underline">Grup</a>
+            {" "}· <a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noopener noreferrer" title="İFŞA ŞİKAYET VAR YouTube" className="font-bold text-indigo-700 hover:underline">YouTube</a>
           </div>
         </article>)}
         {!loading && data?.items.length === 0 && <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-slate-500">Kaynaklardan şu anda içerik alınamadı. Daha sonra tekrar kontrol et.</div>}
