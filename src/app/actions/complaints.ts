@@ -16,7 +16,7 @@ import { sendMail } from "@/lib/mail";
 import { canInteract } from "@/lib/access";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { notifyUser } from "@/lib/notify";
-import { attachClaimDocs } from "@/lib/rawdb";
+import { attachClaimDocs, guestUploadOwnerId } from "@/lib/rawdb";
 import { checkClaimDomain } from "@/lib/domain";
 import { adminNotifyEmail, REMOVAL_REASONS, REPORT_REASONS, SITE_NAME } from "@/config/site";
 import type { FormState } from "./auth";
@@ -75,33 +75,40 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
   if (!(await db.category.findUnique({ where: { id: d.categoryId } }))) return { error: "Geçersiz kategori." };
 
   let companyId = d.companyId || "";
+  let guestCompanyName: string | null = null;
   if (companyId) {
     if (!(await db.company.findUnique({ where: { id: companyId } }))) return { error: "Firma bulunamadı." };
   } else {
     const name = d.newCompany || "";
     if (name.length < 2) return { error: "Bir firma seçin veya yeni firma adını yazın." };
     const existing = await db.company.findFirst({ where: { nameNorm: normalizeTr(name) } });
-    if (!existing && !user) return { error: "Üyeliksiz gönderimde lütfen listede kayıtlı bir firmayı seçin. Yeni firma ekleme yönetici kontrolünden yapılır." };
-    companyId = existing ? existing.id : (await db.company.create({ data: { name, nameNorm: normalizeTr(name), slug: await uniqueCompanySlug(name) } })).id;
+    if (!existing && !user) {
+      guestCompanyName = name;
+      const placeholder = await db.company.findUnique({ where: { slug: "misafir-firma-onay-bekliyor" } });
+      companyId = placeholder?.id ?? (await db.company.create({ data: { name: "Onay Bekleyen Firma Başvuruları", nameNorm: "onay bekleyen firma basvurulari", slug: "misafir-firma-onay-bekliyor" } })).id;
+    } else {
+      companyId = existing ? existing.id : (await db.company.create({ data: { name, nameNorm: normalizeTr(name), slug: await uniqueCompanySlug(name) } })).id;
+    }
   }
 
-  // Dosya yükleme yalnızca oturum açmış üyelerde desteklenir; misafirler metinle gönderir.
+  // Üye ekleri hesap kimliğine, misafir ekleri IP'ye bağlı anonim bir sahip kimliğine bağlanır.
   const submittedAttachments = fd.getAll("attachment").some((v) => typeof v === "string" && v.length > 0);
-  if (!user && submittedAttachments) return { error: "Üyeliksiz gönderimlerde dosya ekleme şu an desteklenmiyor." };
-  const attIds = user && uploadsEnabled() ? [...new Set(fd.getAll("attachment").filter((v): v is string => typeof v === "string" && v.length > 0))] : [];
+  const { ip, userAgent } = await clientInfo();
+  const uploadOwnerId = user ? user.id : await guestUploadOwnerId(ip);
+  const attIds = uploadsEnabled() ? [...new Set(fd.getAll("attachment").filter((v): v is string => typeof v === "string" && v.length > 0))] : [];
   let atts: { id: string; kind: string }[] = [];
-  if (attIds.length && user) {
-    const maxPhotos = photoLimit(isVerified(user.verifiedUntil));
+  if (submittedAttachments && !uploadsEnabled()) return { error: "Dosya yükleme şu an kapalı." };
+  if (attIds.length) {
+    const maxPhotos = user ? photoLimit(isVerified(user.verifiedUntil)) : 5;
     if (attIds.length > maxPhotos + MAX_VIDEOS) return { error: "En fazla " + maxPhotos + " fotoğraf ve 1 video ekleyebilirsiniz." };
-    atts = await db.attachment.findMany({ where: { id: { in: attIds }, userId: user.id, complaintId: null }, select: { id: true, kind: true } });
-    if (atts.length !== attIds.length) return { error: "Eklenen dosyalardan biri bulunamadı. Lütfen dosyaları yeniden ekleyin." };
+    atts = await db.attachment.findMany({ where: { id: { in: attIds }, userId: uploadOwnerId, complaintId: null }, select: { id: true, kind: true } });
+    if (atts.length !== attIds.length) return { error: "Eklenen dosyalardan biri bulunamadı veya bu gönderime ait değil. Lütfen dosyaları yeniden ekleyin." };
     if (atts.filter((x) => x.kind === "PHOTO").length > maxPhotos || atts.filter((x) => x.kind === "VIDEO").length > MAX_VIDEOS)
       return { error: "En fazla " + maxPhotos + " fotoğraf ve 1 video ekleyebilirsiniz." };
   }
 
   const t = maskPII(d.title);
   const b = maskPII(d.body);
-  const { ip, userAgent } = await clientInfo();
   const ownerId = user ? user.id : await guestSubmissionUserId();
   const c = await db.complaint.create({
     data: {
@@ -116,11 +123,12 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
       guestSubmission: !user,
       guestName: !user ? d.guestName || null : null,
       guestEmail: !user ? d.guestEmail || null : null,
+      guestCompanyName: !user ? guestCompanyName : null,
       ip,
       userAgent,
     },
   });
-  if (atts.length && user) await db.attachment.updateMany({ where: { id: { in: atts.map((x) => x.id) }, userId: user.id, complaintId: null }, data: { complaintId: c.id } });
+  if (atts.length) await db.attachment.updateMany({ where: { id: { in: atts.map((x) => x.id) }, userId: uploadOwnerId, complaintId: null }, data: { complaintId: c.id } });
   await sendMail(adminNotifyEmail(), SITE_NAME + " - Onay bekleyen yeni şikayet", 'Yeni şikayet: "' + c.title + '" (' + c.id + ')' + (c.guestSubmission ? " · Üyeliksiz gönderim" : ""));
   if (!user) return { ok: "Şikayetiniz yönetici incelemesine gönderildi. Referans no: " + c.id.slice(-8).toUpperCase() + ". Onaylanmadan sitede yayınlanmayacak." };
   redirect("/profil?yeni=" + c.id);
