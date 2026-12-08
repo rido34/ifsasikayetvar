@@ -101,6 +101,7 @@ jobs:
           path: .open-next/
           if-no-files-found: error
           retention-days: 1
+          include-hidden-files: true
 
   deploy-production:
     name: Deploy to Cloudflare production
