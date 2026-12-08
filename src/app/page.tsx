@@ -17,6 +17,7 @@ import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import AdSlot from "@/components/AdSlot";
 import TvShowcase from "@/components/TvShowcase";
+import GundemTeaser from "@/components/GundemTeaser";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -120,6 +121,7 @@ export default async function Home() {
           </Carousel>
       </section>
       )}
+      <GundemTeaser />
       <FeedsSection />
       <RankingsSection />
       <AdSlot slot="home-middle" />
