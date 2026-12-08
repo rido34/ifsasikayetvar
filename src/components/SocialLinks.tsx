@@ -43,7 +43,8 @@ export default function SocialLinks({ className = "", showLabels = false }: { cl
             aria-label={`${s.name} (yeni sekmede açılır)`}
             className={showLabels ? "inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20" : "grid h-10 w-10 place-items-center rounded-full border border-slate-200 text-slate-600 transition hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700"}
           >
-            {ICONS[s.name]}\n            {showLabels && <span>{s.name}</span>}
+            {ICONS[s.name]}
+            {showLabels && <span>{s.name}</span>}
           </a>
         </li>
       ))}
