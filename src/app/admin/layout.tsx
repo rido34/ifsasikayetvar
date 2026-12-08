@@ -40,6 +40,7 @@ const groups = [
       { href: "/admin?sekme=iletisim", label: "İletişim mesajları", icon: "✉", detail: "Gelen kutusu" },
       { href: "/admin?sekme=firmaeposta", label: "Firma e-postaları", icon: "↗", detail: "Gönderim kayıtları" },
       { href: "/admin?sekme=duyuru", label: "Toplu duyuru", icon: "▤", detail: "Üyelere duyurular" },
+      { href: "/admin/reklam", label: "Reklam yönetimi", icon: "▣", detail: "Banner ve sponsorlu alanlar" },
       { href: "/tv", label: "İFŞA TV önizleme", icon: "▶", detail: "Yayın merkezini görüntüle" },
     ],
   },
