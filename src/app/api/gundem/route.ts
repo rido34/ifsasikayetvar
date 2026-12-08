@@ -6,7 +6,8 @@ type Item = { id: string; title: string; url: string; source: string; sourceUrl:
 type Source = { name: string; url: string; kind: Item["kind"]; mode: "rss" | "html"; sourceUrl: string };
 
 const SOURCES: Source[] = [
-  { name: "Ticaret Bakanlığı · Tüketici", url: "https://tuketici.ticaret.gov.tr/haberler", kind: "resmi-duyuru", mode: "html", sourceUrl: "https://tuketici.ticaret.gov.tr/haberler" },
+  { name: "Ticaret Bakanlığı · Tüketici Haberleri", url: "https://tuketici.ticaret.gov.tr/haberler", kind: "resmi-duyuru", mode: "html", sourceUrl: "https://tuketici.ticaret.gov.tr/haberler" },
+  { name: "Ticaret Bakanlığı · Tüketici Duyuruları", url: "https://tuketici.ticaret.gov.tr/duyurular", kind: "resmi-duyuru", mode: "html", sourceUrl: "https://tuketici.ticaret.gov.tr/duyurular" },
   { name: "TOBB · Manşet Haberleri", url: "https://www.tobb.org.tr/Sayfalar/RssFeeder.php?List=MansetListesi", kind: "sektor-haberi", mode: "rss", sourceUrl: "https://www.tobb.org.tr/Sayfalar/RSS.php" },
   { name: "TOBB · Duyurular", url: "https://www.tobb.org.tr/Sayfalar/RssFeeder.php?List=DuyurularListesi", kind: "resmi-duyuru", mode: "rss", sourceUrl: "https://www.tobb.org.tr/Sayfalar/RSS.php" },
 ];
@@ -61,7 +62,7 @@ async function fetchSource(source: Source): Promise<Item[]> {
 
 export async function GET() {
   const now = Date.now();
-  if (cache && now - cache.at < TTL) return NextResponse.json({ updatedAt: new Date(cache.at).toISOString(), stale: false, items: cache.items, sources: SOURCES.map(s => ({ name: s.name, url: s.sourceUrl })), failures: cache.failures }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
+  if (cache && now - cache.at < TTL) return NextResponse.json({ updatedAt: new Date(cache.at).toISOString(), stale: cache.failures.length > 0, items: cache.items, sources: SOURCES.map(s => ({ name: s.name, url: s.sourceUrl })), failures: cache.failures }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
   const results = await Promise.allSettled(SOURCES.map(fetchSource));
   const items = results.flatMap(r => r.status === "fulfilled" ? r.value : []);
   const failures = results.flatMap((r, i) => r.status === "rejected" ? [SOURCES[i].name] : []);
