@@ -53,7 +53,7 @@ export default function ComplaintForm({ categories, initialCompany, uploadsEnabl
   return (
     <form action={action} className="card space-y-5 p-6 md:p-8">
       {guestMode && <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950"><b>Üyeliksiz gönderim</b><p className="mt-1">Hesap açmadan şikayet gönderebilirsin. İsim ve e-posta isteğe bağlıdır; iletişim bilgilerin herkese açık yayınlanmaz. Şikayet yalnızca yönetici onayından sonra görünür.</p></div>}
-      {guestMode && <div className="grid gap-3 sm:grid-cols-2"><div><label className="label">Adın (isteğe bağlı)</label><input name="guestName" maxLength={60} className="input" autoComplete="name" placeholder="Adın veya takma adın" /></div><div><label className="label">E-posta (isteğe bağlı)</label><input name="guestEmail" type="email" maxLength={120} className="input" autoComplete="email" placeholder="Onay/ret bilgisi için" /></div></div>}
+      {guestMode && <div className="grid gap-3 sm:grid-cols-2"><div><label className="label">Adın (isteğe bağlı)</label><input name="guestName" maxLength={60} className="input" autoComplete="name" placeholder="Adın veya takma adın" /></div><div><label className="label">E-posta (isteğe bağlı)</label><input name="guestEmail" type="email" maxLength={120} className="input" autoComplete="email" placeholder="Yalnızca yönetici görür" /></div></div>}
       <div>
         <label className="label">Hangi firmayı şikayet ediyorsunuz?</label>
         {company ? (
