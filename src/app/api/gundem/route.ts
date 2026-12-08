@@ -7,7 +7,7 @@ type Source = { name: string; url: string; kind: Item["kind"]; mode: "rss" | "ht
 
 const SOURCES: Source[] = [
   { name: "Ticaret Bakanlığı · Tüketici", url: "https://tuketici.ticaret.gov.tr/haberler", kind: "resmi-duyuru", mode: "html", sourceUrl: "https://tuketici.ticaret.gov.tr/haberler" },
-  { name: "TOBB · Manşet Haberleri", url: "https://www.tobb.org.tr/Sayfalar/RssFeeder.php?List=ManSetListesi", kind: "sektor-haberi", mode: "rss", sourceUrl: "https://www.tobb.org.tr/Sayfalar/RSS.php" },
+  { name: "TOBB · Manşet Haberleri", url: "https://www.tobb.org.tr/Sayfalar/RssFeeder.php?List=MansetListesi", kind: "sektor-haberi", mode: "rss", sourceUrl: "https://www.tobb.org.tr/Sayfalar/RSS.php" },
   { name: "TOBB · Duyurular", url: "https://www.tobb.org.tr/Sayfalar/RssFeeder.php?List=DuyurularListesi", kind: "resmi-duyuru", mode: "rss", sourceUrl: "https://www.tobb.org.tr/Sayfalar/RSS.php" },
 ];
 
