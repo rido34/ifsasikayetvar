@@ -88,7 +88,7 @@ function Steps() {
  * Ana sayfa hero'sundaki "Şu an sahada" vitrini (sabit çizimin yerine).
  * - Gerçek şikayet varsa: dikey, kendiliğinden akan kart şeridi (dokununca/üzerine gelince durur; yeni gelen kart vurgulanır).
  * - Hiç yoksa: sahte içerik YOK; dürüst bir "sahne hazır" kartı.
- * - Altta: bu hafta en çok konuşulan firmalar (varsa) ve yatay akan gerçek kategori çipleri (her durumda canlı).
+ * - Altta: bu hafta en çok konuşulan firmalar (varsa). Kategoriler ana sayfada tek bir bölümde sunulur.
  * Hareket `prefers-reduced-motion` altında kapanır.
  */
 export default function HeroLive() {
@@ -143,8 +143,6 @@ export default function HeroLive() {
             </div>
           </div>
         )}
-
-
       </div>
     </div>
   );
