@@ -64,7 +64,7 @@ function Stage() {
         </span>
       ))}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-512.webp" alt="" width={512} height={512} className="hero-neon relative h-40 w-40 rounded-full object-cover" style={{ mixBlendMode: "screen" }} />
+      <img src="/logo.svg" alt="İFŞA ŞİKAYETVAR" width={512} height={512} className="hero-neon relative h-40 w-40 object-contain" />
     </div>
   );
 }

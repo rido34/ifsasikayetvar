@@ -40,7 +40,7 @@ export default async function Home() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${appUrl()}/#org`, name: SITE_NAME, url: appUrl(), logo: `${appUrl()}/logo-512.png`, description: SITE_TAGLINE, sameAs: SOCIAL_LINKS.map((l) => l.href) },
+            { "@type": "Organization", "@id": `${appUrl()}/#org`, name: SITE_NAME, url: appUrl(), logo: `${appUrl()}/logo.svg`, description: SITE_TAGLINE, sameAs: SOCIAL_LINKS.map((l) => l.href) },
             {
               "@type": "WebSite", "@id": `${appUrl()}/#site`, name: SITE_NAME, url: appUrl(), inLanguage: "tr-TR", publisher: { "@id": `${appUrl()}/#org` },
               potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${appUrl()}/sikayetler?q={search_term_string}` }, "query-input": "required name=search_term_string" },

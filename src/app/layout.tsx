@@ -12,33 +12,27 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: SITE_NAME,
     title: { default: `${SITE_NAME} - ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
     description,
-    // Her sayfanın canonical adresi + dil: Türkçe (tr-TR); tek dilli site olduğundan x-default da aynı adrese bakar
     alternates: { canonical: "./", languages: { "tr-TR": "./", "x-default": "./" } },
     manifest: "/manifest.webmanifest",
     icons: {
-      icon: [
-        { url: "/logo.svg", type: "image/svg+xml" },
-      ],
-      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+      icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+      shortcut: [{ url: "/logo.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/logo.svg", type: "image/svg+xml" }],
     },
     openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      locale: "tr_TR",
-      title: `${SITE_NAME} - ${SITE_TAGLINE}`,
-      description,
-      url: "./",
+      type: "website", siteName: SITE_NAME, locale: "tr_TR",
+      title: `${SITE_NAME} - ${SITE_TAGLINE}`, description, url: "./",
       images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: SITE_NAME }],
     },
     twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
   };
 }
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#059669" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#a90012" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr">
-      <body className={`antialiased min-h-screen flex flex-col`}>
+      <body className="antialiased min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

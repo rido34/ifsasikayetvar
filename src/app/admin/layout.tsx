@@ -48,9 +48,8 @@ const groups = [
 
 function BrandMark() {
   return (
-    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-lg font-black text-white shadow-lg shadow-indigo-950/20">
-      İ
-    </div>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/logo.svg" alt="İFŞA Şikayetvar" width={44} height={44} className="h-10 w-10 rounded-xl object-contain" />
   );
 }
 
