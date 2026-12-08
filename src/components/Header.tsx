@@ -10,18 +10,18 @@ import { remindIfExpiring } from "@/lib/verified-server";
 
 export default async function Header() {
   const user = await currentUser();
-  // Mavi tik süresi bitmek üzereyse (≤3 gün) üyeye bir kez sitede bildirim (cron gerekmez).
   if (user?.verifiedUntil) await remindIfExpiring({ id: user.id, verifiedUntil: user.verifiedUntil, verifiedNoticeFor: user.verifiedNoticeFor });
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center">
-          <SiteWordmark className="text-[1.05rem] font-extrabold sm:text-xl" />
-        </Link>
+        <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center"><SiteWordmark className="text-[1.05rem] font-extrabold sm:text-xl" /></Link>
         <nav className="ml-4 hidden items-center gap-4 text-sm font-medium text-slate-600 xl:flex">
           <Link href="/sikayetler" className="hover:text-slate-900">Şikayetler</Link>
+          <Link href="/canli" className="font-semibold text-rose-600 hover:text-rose-700">● Canlı</Link>
+          <Link href="/tv" className="hover:text-slate-900">İFŞA TV</Link>
           <Link href="/firmalar" className="hover:text-slate-900">Firmalar</Link>
+          <Link href="/karsilastir" className="hover:text-slate-900">Karşılaştır</Link>
           <Link href="/siralamalar" className="hover:text-slate-900">Sıralamalar</Link>
           <Link href="/kategoriler" className="hover:text-slate-900">Kategoriler</Link>
           <Link href="/dikkat" className="font-semibold text-rose-600 hover:text-rose-700">⚠️ Dikkat</Link>
@@ -39,10 +39,7 @@ export default async function Header() {
               <LogoutForm buttonClassName="text-sm text-slate-500 hover:text-slate-900 px-2" />
             </>
           ) : (
-            <>
-              <Link href="/giris" className="btn-outline py-2">Giriş Yap</Link>
-              <Link href="/kayit" className="btn-outline py-2">Üye Ol</Link>
-            </>
+            <><Link href="/giris" className="btn-outline py-2">Giriş Yap</Link><Link href="/kayit" className="btn-outline py-2">Üye Ol</Link></>
           )}
           <Link href="/sikayet-yaz" className="btn-primary py-2">Şikayet Yaz</Link>
         </div>
