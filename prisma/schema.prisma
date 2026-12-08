@@ -153,6 +153,7 @@ model Complaint {
   guestSubmission Boolean @default(false)
   guestName String?
   guestEmail String?
+  guestCompanyName String?
 }
 
 model Reply {
