@@ -87,7 +87,7 @@ export default async function Home() {
 
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
-          <h2 id="one-cikan-sikayet" className="mb-3 text-xl font-black">⭐ Öne çıkan şikayetler</h2>
+          <h2 id="one-cikan-sikayet" className="mb-3 text-xl font-black">⭐ Öne çıkan ve tanıtımdaki şikayetler</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {featured.map((c) => <ComplaintCard key={c.id} c={c} meToo={{ count: c.meTooCount, mine: mine.has(c.id), isAuthor: user?.id === c.user.id, loggedIn: !!user }} />)}
           </div>
