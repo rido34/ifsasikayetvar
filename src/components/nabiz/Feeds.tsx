@@ -42,7 +42,7 @@ function Row({ i, kind, isNew, now, dark }: { i: NabizItem; kind: "n" | "r"; isN
             </div>
             <Link href={`/sikayet/${i.id}`} className={`mt-0.5 block text-sm font-semibold leading-snug hover:underline ${dark ? "text-white" : "text-slate-900"}`}>{i.title}</Link>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-              {i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">🙋 {i.meTooCount}</span>}
+              {!i.isSample && i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">🙋 {i.meTooCount}</span>}
               {i.isSample ? (
                 <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">Temsili örnek · Yapay zekâ içeriği</span>
               ) : kind === "r" ? (
