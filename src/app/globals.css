@@ -446,3 +446,20 @@ body.complaint-focus-mode > main {
 @media(prefers-reduced-motion:reduce) {
   .ad-slot-frame,.ad-slot-frame::after { animation:none!important; }
 }
+
+/* VIP reklam metin animasyonları: kullanıcının hareket azaltma tercihine saygı duyar. */
+@keyframes ad-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ad-slide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ad-type-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.ad-text-fade { animation: ad-fade-in .65s ease-out both; }
+.ad-text-slide { animation: ad-slide-in .65s ease-out both; }
+.ad-text-type { animation: ad-type-in 1.2s steps(24,end) both; }
+.ad-slot-frame--global-top, .ad-slot-frame--global-bottom { max-width: 100%; }
+.ad-slot-image { max-height: min(52vh, 520px); }
+@media (max-width: 639px) {
+  .ad-slot-frame { margin-block: .75rem; }
+  .ad-slot-image { max-height: 38vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-text-fade, .ad-text-slide, .ad-text-type { animation: none !important; }
+}
