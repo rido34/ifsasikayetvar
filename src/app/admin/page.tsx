@@ -44,7 +44,7 @@ const TABS = [
   ["firmapremium", "Firma paketleri"],
   ["rapor", "Günlük rapor"],
   ["tanitim", "Şikayet tanıtımı"],
-  ["ornekler", "Örnek içerikler"],
+  ["ornekler", "Temsili içerikler"],
 ] as const;
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
@@ -810,10 +810,10 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
   return (
     <div className="space-y-5" data-testid="sample-content-admin">
       <section className="card space-y-3 p-5">
-        <h2 className="text-lg font-extrabold">🧪 300 örnek şikâyet içeriği</h2>
-        <p className="text-sm leading-6 text-slate-600">Bu paket gerçek müşteri bildirimlerinden oluşmaz. Kurgusal adlar ve yalnızca demo amacıyla oluşturulmuş örnek firma kayıtları kullanılır. Yayında her kayıtta “Örnek içerik · Kurgu” etiketi görünür; örnek sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
+        <h2 className="text-lg font-extrabold">🧪 300 temsili şikâyet</h2>
+        <p className="text-sm leading-6 text-slate-600">Bu kayıtlar gerçek müşteri bildirimleri değildir; temsili senaryolardır. Yayında her kartta “Temsili içerik” ibaresi görünür. Bu sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">300</b><span className="text-xs text-slate-500">Hazır örnek kayıt</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">300</b><span className="text-xs text-slate-500">Hazır temsili kayıt</span></div>
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Panele aktarılmış</span></div>
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">109</b><span className="text-xs text-slate-500">Görsel arama alanı (dosya değil)</span></div>
         </div>
@@ -826,7 +826,7 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
       </section>
       <section className="card space-y-3 p-4">
         <h3 className="font-bold">🖼️ 109 kayıt için görsel arama</h3>
-        <p className="text-xs text-slate-500">Her bağlantı ilgili örnek başlığına göre görsel araması açar. Görseli kullanmadan önce telif/lisans ve içeriğe uygunluk kontrolü yap; bu bağlantılar görsel dosyası yüklemez.</p>
+        <p className="text-xs text-slate-500">Her bağlantı ilgili şikâyet başlığına göre görsel araması açar. Görseli kullanmadan önce telif/lisans ve içeriğe uygunluk kontrolü yap; bu bağlantılar görsel dosyası yüklemez.</p>
         <div className="max-h-96 space-y-2 overflow-y-auto">
           {samplePack.records.filter((r) => r.imageSearchTerm).map((r) => {
             const query = [r.title, r.category, "temsili fotoğraf"].join(" ");
@@ -835,8 +835,8 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
         </div>
       </section>
       <section className="card divide-y divide-slate-100">
-        <div className="p-4 font-bold">Son eklenen örnekler</div>
-        {!samples.length ? <p className="p-4 text-sm text-slate-500">Henüz örnek içerik aktarılmadı.</p> : samples.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={"/sikayet/" + c.id} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · {c.category.name}</p></div><span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">Örnek içerik · Kurgu</span></div>)}
+        <div className="p-4 font-bold">Son eklenen temsili içerikler</div>
+        {!samples.length ? <p className="p-4 text-sm text-slate-500">Henüz temsili içerik aktarılmadı.</p> : samples.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={"/sikayet/" + c.id} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · {c.category.name}</p></div><span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">Temsili içerik</span></div>)}
       </section>
     </div>
   );
