@@ -37,10 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="tr">
       <body className="antialiased min-h-screen flex flex-col">
         <Header />
+        <GlobalAdRails />
         <main className="flex-1">{children}</main>
         <Footer />
         <CookieBanner />
-        <GlobalAdRails />
         <ComplaintQuickLaunchServer />
       </body>
     </html>
