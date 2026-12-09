@@ -23,7 +23,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
   const [plans, user, blueTick] = await Promise.all([loadPlans(), currentUser(), getPriceTl()]);
   const current = user?.company ? activeTier(user.company) : null;
   return (
-    <AdSlot slot="packages-top" /><div className="-mt-px bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] text-white" data-testid="packages-page">
+    <><AdSlot slot="packages-top" /><div className="-mt-px bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] text-white" data-testid="packages-page">
       <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-rose-500/25 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-indigo-400/20 blur-3xl" />
@@ -54,7 +54,31 @@ export default async function Packages({ searchParams }: { searchParams: Promise
           </div>
           <p className="mt-8 text-center text-xs text-slate-300">Sorunuz mu var? <Link href="/iletisim" className="font-semibold text-rose-300 underline">Bize ulaşın</Link> · Firmanızı henüz sahiplenmediyseniz önce <Link href="/firmalar" className="font-semibold text-rose-300 underline">firma sayfanızı bulup sahiplenin</Link>.</p>
         </div>
+        <section className="mx-auto mt-10 max-w-5xl" aria-labelledby="package-faq-title">
+          <div className="text-center">
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-rose-200">Karar vermeden önce</p>
+            <h2 id="package-faq-title" className="mt-2 text-2xl font-black text-white sm:text-3xl">Paketler hakkında merak edilenler</h2>
+            <p className="mt-2 text-sm text-slate-200">Firma profilinizi ve ihtiyaçlarınızı değerlendirerek size uygun seçeneği belirleyin.</p>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {[
+              ["Paket alınca şikayetler silinir mi?", "Hayır. Hiçbir paket şikayetleri sildirmez, gizlemez veya organik sıralamayı değiştirmez."],
+              ["Abonelik otomatik yenilenir mi?", "Hayır. Paket süresi sonunda otomatik tahsilat yapılmaz. Yenileme kararını siz verirsiniz."],
+              ["Ödeme nasıl tamamlanır?", "Ödeme Shopier üzerinden yapılır. Sipariş numaranız kontrol edildikten sonra paket hesabınıza tanımlanır."],
+              ["Hangi paketi seçmeliyim?", "Önce firmanızın profilini sahiplenin; ihtiyaç duyduğunuz görünürlük ve yönetim özelliklerine göre paket seçin."]
+            ].map(([question, answer]) => (
+              <article key={question} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:p-5">
+                <h3 className="font-bold text-white">{question}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-200">{answer}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.08] p-5 text-center sm:flex-row sm:text-left">
+            <div><h3 className="font-extrabold text-white">Kararsız mı kaldınız?</h3><p className="mt-1 text-sm text-slate-200">Paket seçmeden önce ekibimize danışabilirsiniz.</p></div>
+            <Link href="/iletisim" className="inline-flex shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-indigo-950 hover:bg-rose-50">Destek ekibine ulaşın</Link>
+          </div>
+        </section>
       </div>
-    </div><AdSlot slot="packages-bottom" />
+    </div><AdSlot slot="packages-bottom" /></>
   );
 }
