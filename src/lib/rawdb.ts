@@ -157,7 +157,7 @@ function toDate(v: unknown): Date {
 }
 
 const CARD_SQL =
-  'SELECT c."id" AS id, c."title" AS title, c."body" AS body, c."createdAt" AS createdAt, c."views" AS views, c."resolved" AS resolved, c."meTooCount" AS meTooCount, c."featuredUntil" AS featuredUntil, ' +
+  'SELECT c."id" AS id, c."title" AS title, c."body" AS body, c."createdAt" AS createdAt, c."views" AS views, c."resolved" AS resolved, c."meTooCount" AS meTooCount, c."featuredUntil" AS featuredUntil, c."promotionUntil" AS promotionUntil, ' +
   'co."name" AS companyName, co."slug" AS companySlug, ca."name" AS categoryName, u."name" AS userName, u."id" AS userId, u."avatarKey" AS avatarKey, u."avatarStyle" AS avatarStyle, u."verifiedUntil" AS verifiedUntil, c."anonymous" AS anonymous, ' +
   '(SELECT COUNT(*) FROM "Comment" m WHERE m."complaintId" = c."id" AND m."status" = \'APPROVED\') AS commentCount, ' +
   'EXISTS(SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) AS answered ' +
@@ -166,7 +166,7 @@ const CARD_SQL =
 
 function card(r: Row) {
   return {
-    id: String(r.id), title: String(r.title), body: String(r.body), createdAt: toDate(r.createdAt), views: Number(r.views), resolved: !!Number(r.resolved), meTooCount: Number(r.meTooCount ?? 0), featuredUntil: r.featuredUntil ? toDate(r.featuredUntil) : null,
+    id: String(r.id), title: String(r.title), body: String(r.body), createdAt: toDate(r.createdAt), views: Number(r.views), resolved: !!Number(r.resolved), meTooCount: Number(r.meTooCount ?? 0), featuredUntil: r.featuredUntil ? toDate(r.featuredUntil) : null, promotionUntil: r.promotionUntil ? toDate(r.promotionUntil) : null,
     company: { name: String(r.companyName), slug: String(r.companySlug) }, category: { name: String(r.categoryName) }, user: { id: String(r.userId), name: String(r.userName), avatarKey: (r.avatarKey as string | null) ?? null, avatarStyle: (r.avatarStyle as string | null) ?? null, verifiedUntil: (r.verifiedUntil as string | null) ?? null }, anonymous: !!Number(r.anonymous),
     _count: { comments: Number(r.commentCount) }, replies: Number(r.answered) ? [{ id: "x" }] : [],
   };
@@ -176,7 +176,7 @@ export async function homeData() {
   const db = d1();
   const nowIso = new Date().toISOString();
   const [featured, popular, cats, cos, totals] = await Promise.all([
-    db.prepare(CARD_SQL + 'AND datetime(c."featuredUntil") > datetime(?1) ORDER BY c."featuredUntil" DESC LIMIT 3').bind(nowIso).all<Row>(),
+    db.prepare(CARD_SQL + 'AND (datetime(c."featuredUntil") > datetime(?1) OR datetime(c."promotionUntil") > datetime(?1)) ORDER BY CASE WHEN datetime(c."promotionUntil") > datetime(?1) THEN datetime(c."promotionUntil") ELSE c."featuredUntil" END DESC LIMIT 3').bind(nowIso).all<Row>(),
     db.prepare(CARD_SQL + 'ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
     db.prepare('SELECT ca."id" AS id, ca."name" AS name, ca."slug" AS slug, ca."icon" AS icon, ca."sortOrder" AS sortOrder, ca."groupName" AS groupName, (SELECT COUNT(*) FROM "Complaint" c WHERE c."categoryId" = ca."id" AND c."status" = \'APPROVED\') AS n FROM "Category" ca ORDER BY ca."sortOrder" ASC, ca."name" ASC').all<Row>(),
     db.prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = 'APPROVED') AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id") DESC, co."name" ASC LIMIT 8`).all<Row>(),
