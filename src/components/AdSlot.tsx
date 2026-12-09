@@ -9,9 +9,10 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   let ad: { title?: string; bodyText?: string; buttonText?: string; fontFamily?: string; textAnimation?: string; background?: string; cornerRadius?: number; duration?: number; alignment?: string; fit?: string; desktopSize?: string; mobileSize?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; frameColor?: string; frameStyle?: string; animation?: string; startAt?: string | null; endAt?: string | null } = {};
   try { ad = JSON.parse(setting?.value || "{}"); } catch {}
   const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
+  const hasCreative = ad.mediaType === "text" ? Boolean(ad.title || ad.bodyText) : Boolean(mediaUrl);
   const now = Date.now();
   const inSchedule = (!ad.startAt || Date.parse(ad.startAt) <= now) && (!ad.endAt || Date.parse(ad.endAt) >= now);
-  const active = Boolean(ad.enabled && inSchedule && mediaUrl && ad.targetUrl);
+  const active = Boolean(ad.enabled && inSchedule && hasCreative && ad.targetUrl);
   const color = ["gold","red","blue","violet","teal"].includes(ad.frameColor || "") ? ad.frameColor : "gold";
   const style = ["glow","solid","double"].includes(ad.frameStyle || "") ? ad.frameStyle : "glow";
   const animation = ["soft","shine","pulse","none"].includes(ad.animation || "") ? ad.animation : "soft";
@@ -31,7 +32,9 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
         </div>
         {active ? (
           <AdTracker slot={slot}>
-            {ad.mediaType === "video" ? (
+            {ad.mediaType === "text" ? (
+              <div className={`space-y-3 p-5 ${textMotion}`}><strong className="block text-xl font-black">{ad.title}</strong>{ad.bodyText && <p className="text-sm leading-relaxed">{ad.bodyText}</p>}<a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="inline-flex rounded-full bg-rose-700 px-4 py-2 text-xs font-extrabold text-white">{ad.buttonText || "İncele"} ↗</a></div>
+            ) : ad.mediaType === "video" ? (
               <div className="space-y-2">
                 <video src={ad.videoUrl} title={ad.title || "Sponsorlu video reklam"} className={`ad-slot-image w-full rounded-xl ${fit}`} controls muted playsInline preload="metadata" />
                 <div className={`space-y-2 px-2 py-3 ${textMotion}`}><strong className="block text-base font-black">{ad.title}</strong>{ad.bodyText && <p className="text-sm leading-relaxed">{ad.bodyText}</p>}<a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="inline-flex rounded-full bg-rose-700 px-4 py-2 text-xs font-extrabold text-white">{ad.buttonText || "İncele"} ↗</a></div>
