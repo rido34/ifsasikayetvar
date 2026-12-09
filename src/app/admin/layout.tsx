@@ -60,22 +60,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-slate-200 bg-white lg:flex">
       <Link href="/" aria-label="Ana sayfaya git" title="Ana sayfaya git" className="flex items-center gap-3 border-b border-slate-100 px-5 py-4"><BrandMark /><span className="min-w-0"><span className="block text-sm font-black tracking-tight text-slate-950">İFŞA ŞİKAYET VAR</span><span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Yönetim merkezi</span></span></Link>
       <div className="flex-1 overflow-y-auto"><Navigation /></div>
-      <div className="border-t border-slate-100 p-4"><Link href="/" target="_blank" className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-xs font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"><span>Siteyi görüntüle</span><span aria-hidden>↗</span></Link><p className="mt-3 px-1 text-[10px] text-slate-400">Yönetici çalışma alanı</p></div>
+      <div className="border-t border-slate-100 px-4 py-3"><p className="px-1 text-[10px] font-medium text-slate-400">Yalnızca yönetici erişimi</p></div>
     </aside>
     <div className="lg:pl-[264px]">
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="flex min-h-[64px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3"><Link href="/" aria-label="Ana sayfaya git" title="Ana sayfaya git" className="lg:hidden"><BrandMark /></Link><div><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-600">İFŞA · ADMIN</p><p className="text-sm font-extrabold text-slate-900">Yönetim çalışma alanı</p></div></div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/admin/ozet" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-200 hover:bg-indigo-50">▦ Kokpit</Link>
-            <Link href="/admin?sekme=bekleyen" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-200 hover:bg-indigo-50">◉ Şikâyet kuyruğu</Link>
-            <Link href="/admin/cuzdan" className="rounded-xl bg-indigo-700 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-800">₺ Firma cüzdanı</Link>
-            <span className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 xl:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Erişim aktif</span>
-          </div>
+          <Link href="/" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">Ana site ↗</Link>
         </div>
       </header>
       <main className="min-h-[calc(100vh-68px)] px-0 py-5 sm:py-7">{children}</main>
-      <footer className="border-t border-slate-200 bg-white px-5 py-4 pb-24 text-center text-[11px] text-slate-400 lg:pb-4">İFŞA ŞİKAYET VAR · Yönetim paneli</footer>
+      
     </div>
     <AdminMobileNav />
   </div>;
