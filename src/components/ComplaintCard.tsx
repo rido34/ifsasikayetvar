@@ -33,7 +33,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
         <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200">{c.company.name}</Link>
         {featured && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-bold text-amber-800" data-testid="featured-label">⭐ Öne çıkan</span>}
         {promoted && <span className="rounded-full bg-indigo-100 px-2.5 py-1 font-bold text-indigo-800" data-testid="promotion-label">🚀 Tanıtımda</span>}
-        {c.isSample && <span className="text-[11px] font-semibold text-slate-500" data-testid="sample-content-label">ifşa şikayet var ceo için atanan şikayetler</span>}
+        {c.isSample && <span className="text-[11px] font-semibold text-slate-500" data-testid="sample-content-label">Temsili örnek · Yapay zekâ içeriği</span>}
         <span className="text-slate-400">{c.category.name}</span>
         {c.resolved ? (
           <span className="ml-auto rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-700">✓ Çözüldü</span>
