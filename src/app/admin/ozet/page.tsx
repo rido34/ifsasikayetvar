@@ -51,7 +51,7 @@ export default async function AdminOverview() {
     db.complaint.count({ where: { isSample: false } }),
     db.complaint.count({ where: { status: "APPROVED", isSample: false } }),
     db.complaint.count({ where: { status: "APPROVED", resolved: true, isSample: false } }),
-    db.complaint.findMany({ where: { createdAt: { gte: since14 }, isSample: false }, select: { createdAt: true, resolvedAt: true, resolved: true } }),
+    db.complaint.findMany({ where: { isSample: false, OR: [{ createdAt: { gte: since14 } }, { resolvedAt: { gte: since14 } }] }, select: { createdAt: true, resolvedAt: true, resolved: true } }),
     db.complaint.findMany({ where: { status: "PENDING", isSample: false }, orderBy: { createdAt: "asc" }, take: 6, select: { id: true, title: true, createdAt: true, company: { select: { name: true } }, category: { select: { name: true } } } }),
     db.moderationLog.findMany({ orderBy: { createdAt: "desc" }, take: 6, select: { id: true, action: true, targetType: true, targetId: true, createdAt: true, admin: { select: { name: true } } } }),
   ]);
