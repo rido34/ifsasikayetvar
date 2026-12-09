@@ -89,7 +89,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       <h2 className="mb-3 mt-8 text-lg font-bold" id="paketler">Paketler</h2>
       <PackagePromo plans={plans} blueTickPrice={blueTickPrice} />
 
-      <h2 className="mb-3 mt-8 text-lg font-bold">Profil ayarları</h2>
+      <h2 id="ayarlar" className="mb-3 mt-8 text-lg font-bold">Profil ayarları</h2>
       <section className="card space-y-5 p-5 text-sm" data-testid="profile-settings">
         {profil && <div className="rounded-xl bg-brand-50 p-3 text-brand-800">Profil ayarların kaydedildi.</div>}
         {uploadsEnabled() ? <AvatarUpload avatarKey={user.avatarKey} style={style} /> : <p className="text-slate-500">Fotoğraf yükleme şu an kapalı.</p>}
@@ -184,7 +184,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <button className="btn-outline">Telefonu kaydet</button>
       </form>
 
-      <h2 className="mb-3 mt-8 text-lg font-bold">Bildirimler</h2>
+      <h2 id="bildirimler" className="mb-3 mt-8 text-lg font-bold">Bildirimler</h2>
       <div className="card divide-y divide-slate-100" data-testid="notifications">
         {notifications.map((n) => (
           n.type === "ME_TOO" ? (
