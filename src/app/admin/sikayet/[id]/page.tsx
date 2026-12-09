@@ -7,12 +7,12 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { formatDate, STATUS_LABEL } from "@/lib/util";
-import { approveComplaint, editComplaint, rejectComplaint, removeComplaint, sendComplaintMessage } from "@/app/actions/admin";
+import { approveComplaint, editComplaint, rejectComplaint, removeComplaint, sendComplaintMessage, setComplaintResolvedAdmin } from "@/app/actions/admin";
 import { groupCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditComplaint({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string; hata?: string; epostakaydedildi?: string; epostahata?: string; epostagonderildi?: string }> }) {
+export default async function EditComplaint({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string; hata?: string; epostakaydedildi?: string; epostahata?: string; epostagonderildi?: string; cozuldu?: string; cozulmedi?: string; hata?: string }> }) {
   await requireAdmin();
   const { id } = await params;
   const sp = await searchParams;
@@ -28,6 +28,16 @@ export default async function EditComplaint({ params, searchParams }: { params: 
       <h1 className="mt-2 text-2xl font-extrabold">Şikayeti düzenle</h1>
       {sp.kaydedildi && <div className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-700">Kaydedildi.</div>}
       {sp.hata && <div className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Başlık en az 5, metin en az 20 karakter olmalı.</div>}
+      {sp.cozuldu === "1" && <div className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">✓ Şikâyet çözüldü olarak işaretlendi.</div>}
+      {sp.cozulmedi === "1" && <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">Şikâyet yeniden çözülmemiş olarak işaretlendi.</div>}
+      {sp.hata === "ornek-cozum" && <div className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">Kurgu örnek içeriklerde çözüm durumu değiştirilemez.</div>}
+      <form action={setComplaintResolvedAdmin} className="card mt-4 flex flex-wrap items-center justify-between gap-3 p-4" data-testid="admin-resolved-control">
+        <input type="hidden" name="id" value={c.id} />
+        <div><b className="block">Şikâyet çözüm durumu</b><span className="text-xs text-slate-500">Bu işlem yalnızca yönetici panelinde kayıt durumunu günceller.</span></div>
+        {c.resolved
+          ? <><input type="hidden" name="resolved" value="false" /><button className="btn-outline">↩ Çözülmedi olarak işaretle</button></>
+          : <><input type="hidden" name="resolved" value="true" /><button className="btn-primary">✓ Çözüldü olarak işaretle</button></>}
+      </form>
       <div className="card mt-4 grid gap-1 p-4 text-sm text-slate-600 sm:grid-cols-2">
         <span>Durum: <b>{STATUS_LABEL[c.status]}</b></span><span>Firma: <b>{c.guestCompanyName || c.company.name}</b>{c.guestCompanyName && <small className="ml-1 text-amber-700">(onayda firma kaydı oluşturulacak)</small>}</span>
         <span>Yazan: {c.guestSubmission ? <><b>Üyeliksiz gönderim</b> · {c.guestName || "İsim belirtilmedi"} · {c.guestEmail || "E-posta paylaşılmadı"}</> : <>{c.user.name} ({c.user.email}{c.user.phone ? " · ☎ " + formatTrMobile(c.user.phone) : ""})</>} {c.anonymous && <b className="rounded bg-slate-200 px-1.5 py-0.5 text-xs text-slate-700">anonim paylaşım: herkese “Anonim Üye” görünür</b>}</span><span>Bildirim sayısı: {c.reports.length}</span>
