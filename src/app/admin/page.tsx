@@ -63,6 +63,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     db.supportTicket.count({ where: { status: "NEW" } }),
     Promise.all([db.scamReport.count({ where: { status: "PENDING" } }), db.scamObjection.count({ where: { status: "NEW" } })]).then(([a, b]) => a + b),
     db.firmPremiumRequest.count({ where: { status: "PENDING" } }),
+    Promise.resolve(0), // Günlük rapor sekmesinin rozet sayacı yok.
     db.complaint.count({ where: { status: "APPROVED", promotionUntil: { gt: new Date() } } }),
   ]);
 
