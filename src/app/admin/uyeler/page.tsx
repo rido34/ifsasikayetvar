@@ -10,14 +10,18 @@ export default async function AdminUsers({ searchParams }: {
 }) {
   await requireAdmin();
   const params = await searchParams;
-  const rows = await db.user.findMany({
-    where: { role: "USER" },
-    orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, email: true, createdAt: true, emailVerified: true, announceEmail: true, companyId: true },
-  });
+  const [totalMembers, rows] = await Promise.all([
+    db.user.count({ where: { role: "USER", companyId: null } }),
+    db.user.findMany({
+      where: { role: "USER", companyId: null },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+      select: { id: true, name: true, email: true, createdAt: true, emailVerified: true, announceEmail: true },
+    }),
+  ]);
   const members = rows.map((u) => ({
     id: u.id, name: u.name, email: u.email, createdAt: u.createdAt.toISOString(),
-    emailVerified: !!u.emailVerified, announceEmail: u.announceEmail !== false, company: !!u.companyId,
+    emailVerified: !!u.emailVerified, announceEmail: u.announceEmail !== false, company: false,
   }));
-  return <MemberEmailCenter members={members} error={params.hata} result={params.sonuc} />;
+  return <MemberEmailCenter members={members} totalMembers={totalMembers} error={params.hata} result={params.sonuc} />;
 }
