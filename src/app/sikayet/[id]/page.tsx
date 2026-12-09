@@ -60,7 +60,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const [c, user] = await Promise.all([load(id), currentUser()]);
   if (!c) notFound();
   const isOwner = user?.id === c.userId;
-  const authorUser = c.isSample && c.guestName ? { ...c.user, name: c.guestName } : c.user;
+  const authorUser = c.isSample && c.guestName ? { ...c.user, name: c.guestName, id: null, avatarKey: "demo-" + ((Number(String(c.id).replace(/\\D/g, "")) % 8) + 1) + ".svg" } : c.user;
   const isAdmin = user?.role === "ADMIN";
   if (c.status !== "APPROVED" && !isOwner && !isAdmin) notFound();
   if (c.status === "APPROVED") await db.complaint.update({ where: { id }, data: { views: { increment: 1 } } });
