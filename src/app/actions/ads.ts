@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { updateAdInquiryStatus } from "@/lib/ad-analytics";
 
-const ALLOWED_SLOTS = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right", ...["contact", "help", "legal", "packages"].flatMap(page => [`${page}-top`, `${page}-bottom`])];
+const ALLOWED_SLOTS = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right"];
 const FRAME_COLORS = ["gold", "red", "blue", "violet", "teal"];
 const FRAME_STYLES = ["glow", "solid", "double"];
 const ANIMATIONS = ["soft", "shine", "pulse", "none"];
