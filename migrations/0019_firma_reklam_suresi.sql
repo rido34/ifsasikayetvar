@@ -1,0 +1,1 @@
+ALTER TABLE "CompanyAdRequest" ADD COLUMN "durationDays" INTEGER NOT NULL DEFAULT 1 CHECK ("durationDays" BETWEEN 1 AND 365);
