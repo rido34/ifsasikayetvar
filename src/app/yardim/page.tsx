@@ -51,7 +51,17 @@ export default function Help() {
       <JsonLd data={crumbs} />
       <h1 className="text-3xl font-extrabold">Yardım / Sıkça Sorulan Sorular</h1>
       <p className="mt-2 text-sm text-slate-600">{SITE_NAME} nasıl çalışır? Aradığınızı bulamazsanız <Link href="/iletisim" className="font-semibold text-brand-700">bize yazın</Link>.</p>
-      <nav className="mt-6 card p-4 text-sm"><ul className="grid gap-1 sm:grid-cols-2">{FAQ.map((f) => <li key={f.id}><a href={`#${f.id}`} className="text-brand-700 hover:underline">{f.q}</a></li>)}</ul></nav>
+      <section aria-label="Yardım konuları" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          { title: "Şikayet oluşturma", desc: "Şikayet yazma, yayın ve moderasyon süreci", href: "#nasil-sikayet-yazarim", icon: "📝" },
+          { title: "Hesap ve güvenlik", desc: "Şifre, üyelik ve bildirim tercihleri", href: "#sifre", icon: "🔐" },
+          { title: "Firma işlemleri", desc: "Firma sahiplenme ve cevap hakkı", href: "#firma-sahiplenme", icon: "🏢" },
+          { title: "Görsel ve dosyalar", desc: "Fotoğraf, video ve dosya sınırları", href: "#dosya-limitleri", icon: "📎" },
+          { title: "Gizlilik ve kişisel veriler", desc: "Güvenli paylaşım ve veri koruma", href: "#kisisel-veri", icon: "🛡️" },
+          { title: "İçerik talepleri", desc: "Kaldırma ve düzeltme başvuruları", href: "#icerik-kaldirma", icon: "⚖️" },
+        ].map((item) => <a key={item.title} href={item.href} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 hover:shadow-md"><span className="text-xl" aria-hidden>{item.icon}</span><h2 className="mt-2 text-sm font-extrabold">{item.title}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{item.desc}</p><span className="mt-2 inline-block text-xs font-bold text-brand-700">Konuyu incele →</span></a>)}
+      </section>
+      <nav aria-label="Tüm sıkça sorulan sorular" className="mt-5 card p-4 text-sm"><h2 className="mb-3 font-extrabold">Tüm sorular</h2><ul className="grid gap-2 sm:grid-cols-2">{FAQ.map((f) => <li key={f.id}><a href={`#${f.id}`} className="text-brand-700 hover:underline">{f.q}</a></li>)}</ul></nav>
       <div className="mt-6 space-y-4">
         {FAQ.map((f) => (
           <section key={f.id} id={f.id} className="card p-5" data-testid="faq-item">

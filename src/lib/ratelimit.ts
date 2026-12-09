@@ -24,6 +24,7 @@ export const LIMITS = {
   blueTick: { limit: 5, windowSec: 3600, label: "Çok fazla mavi tik başvurusu gönderdiniz" },
   support: { limit: 5, windowSec: 86400, label: "Günlük destek mesajı sınırına ulaştınız" },
   firmPremium: { limit: 5, windowSec: 3600, label: "Çok fazla premium başvurusu gönderdiniz" },
+  walletTopUp: { limit: 5, windowSec: 3600, label: "Çok fazla cüzdan yükleme talebi gönderdiniz" },
   replyTemplate: { limit: 60, windowSec: 3600, label: "Çok fazla şablon işlemi yaptınız" },
   cover: { limit: 10, windowSec: 3600, label: "Saatlik kapak fotoğrafı yükleme sınırına ulaştınız" },
   profileExtras: { limit: 30, windowSec: 3600, label: "Çok fazla profil değişikliği yaptınız" },

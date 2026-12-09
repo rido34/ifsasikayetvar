@@ -16,6 +16,7 @@ import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import AdSlot from "@/components/AdSlot";
+import GlobalAdRails from "@/components/GlobalAdRails";
 import TvShowcase from "@/components/TvShowcase";
 import GundemTeaser from "@/components/GundemTeaser";
 import SocialLinks from "@/components/SocialLinks";
@@ -81,6 +82,7 @@ export default async function Home() {
 
       <PulseBoard />
       <TvShowcase />
+      <GlobalAdRails />
       <AdSlot slot="home-top" />
 
       {featured.length > 0 && (
@@ -183,7 +185,6 @@ export default async function Home() {
         )}
 
         <AdSlot slot="home-bottom" />
-      <AdSlot slot="home-footer" />
       <section className="mx-auto my-10 max-w-6xl px-4"><div className="flex flex-col gap-3 rounded-2xl border border-indigo-100 bg-indigo-50 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-700">Markanızı tanıtın</p><h2 className="mt-1 text-lg font-black text-slate-900">İFŞA Şikayetvar’da reklam alanınızı ayırtın.</h2><p className="mt-1 text-sm text-slate-600">Sponsorlu banner seçeneklerini inceleyin.</p></div><Link href="/reklam-verin" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-indigo-950 px-5 py-3 text-sm font-extrabold text-white">Reklam verin ↗</Link></div></section>
         <section className="mt-10 pb-4">
           <div className="mb-4 flex items-end justify-between">
