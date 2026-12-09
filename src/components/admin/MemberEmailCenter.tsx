@@ -8,12 +8,12 @@ type Member = {
   emailVerified: boolean; announceEmail: boolean; company: boolean;
 };
 
-export default function MemberEmailCenter({ members, error, result }: {
-  members: Member[]; error?: string; result?: string;
+export default function MemberEmailCenter({ members, totalMembers, error, result }: {
+  members: Member[]; totalMembers: number; error?: string; result?: string;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
-  const individualMembers = members.filter((m) => !m.company);
+  const individualMembers = useMemo(() => members.filter((m) => !m.company), [members]);
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr");
     return q ? individualMembers.filter((m) => (m.name + " " + m.email).toLocaleLowerCase("tr").includes(q)) : individualMembers;
@@ -28,7 +28,7 @@ export default function MemberEmailCenter({ members, error, result }: {
       <h1 className="mt-2 text-2xl font-black sm:text-3xl">Üyeler ve e-posta merkezi</h1>
       <p className="mt-2 max-w-2xl text-sm text-indigo-100">Üyeleri ara, hesap ve e-posta izin durumlarını kontrol et. Tek kişiye veya seçtiğin üyelere mesaj gönder.</p>
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl bg-white/10 p-3"><b className="block text-2xl">{individualMembers.length}</b><span className="text-xs text-indigo-100">Kayıtlı üye</span></div>
+        <div className="rounded-2xl bg-white/10 p-3"><b className="block text-2xl">{totalMembers.toLocaleString("tr-TR")}</b><span className="text-xs text-indigo-100">Toplam bireysel üye</span></div>
         <div className="rounded-2xl bg-white/10 p-3"><b className="block text-2xl">{individualMembers.filter(m=>m.emailVerified && m.announceEmail).length}</b><span className="text-xs text-indigo-100">E-posta alabilir</span></div>
         <div className="col-span-2 rounded-2xl bg-white/10 p-3 sm:col-span-1"><b className="block text-2xl">{selected.length}</b><span className="text-xs text-indigo-100">Seçilen üye</span></div>
       </div>
@@ -40,13 +40,14 @@ export default function MemberEmailCenter({ members, error, result }: {
     <div className="grid gap-5 xl:grid-cols-[1.1fr_.9fr]">
       <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-extrabold">Üye listesi ({individualMembers.length})</h2><span className="text-xs text-slate-500">Seçim: {selected.length}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-extrabold">Üye listesi ({individualMembers.length} / {totalMembers})</h2><span className="text-xs text-slate-500">Seçim: {selected.length}</span></div>
           <input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="İsim veya e-posta ara..." className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={()=>setSelected(old=>[...new Set([...old,...eligibleFiltered.map(m=>m.id)])])} className="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800">Uygun görünenleri seç</button>
             <button type="button" onClick={()=>setSelected([])} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700">Seçimi temizle</button>
           </div>
         </div>
+        {totalMembers > members.length && <p className="border-b border-amber-100 bg-amber-50 px-4 py-2 text-xs text-amber-900">Performans için en yeni 500 üye listeleniyor. Toplam kayıt: {totalMembers.toLocaleString("tr-TR")}.</p>}
         <div className="max-h-[620px] divide-y divide-slate-100 overflow-y-auto">
           {filtered.map((m)=><label key={m.id} className="flex cursor-pointer items-start gap-3 p-4 hover:bg-slate-50">
             <input type="checkbox" checked={selected.includes(m.id)} disabled={!m.emailVerified || !m.announceEmail} onChange={()=>toggle(m.id)} className="mt-1 h-4 w-4 accent-indigo-700" />
