@@ -48,7 +48,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
         <p className="mt-1.5 text-sm text-slate-600">{excerpt(c.body)}</p>
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-        <Author user={displayUser} anonymous={c.anonymous} nameClass="" />·<span>{timeAgo(c.createdAt)}</span>·<span>👁 {c.views}</span>{c._count?.comments !== undefined && <>·<span data-testid="comment-count">💬 {c._count.comments} yorum</span></>}
+        <Author user={displayUser} anonymous={c.anonymous} nameClass="" />·<span>{timeAgo(c.createdAt)}</span>{c._count?.comments !== undefined && <>·<span>💬 Yorumlar</span></>}
         <span className="ml-auto">
           <MeTooButton id={c.id} initial={{ count: meToo?.count ?? c.meTooCount ?? 0, mine: !!meToo?.mine }} loggedIn={!!meToo?.loggedIn} isAuthor={!!meToo?.isAuthor} size="sm" />
         </span>

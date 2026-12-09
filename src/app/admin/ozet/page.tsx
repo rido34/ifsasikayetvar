@@ -63,7 +63,7 @@ export default async function AdminOverview() {
           <h1 className="mt-1 text-3xl font-black">Kontrol kokpiti</h1>
           <p className="mt-2 text-sm text-slate-500">Operasyon, moderasyon ve platform sağlığı tek ekranda.</p>
         </div>
-        <Link href="/admin" className="btn-outline">← Klasik yönetim paneli</Link>
+        <div className="flex flex-wrap gap-2"><Link href="/admin/istatistik" className="btn-primary">📈 Gizli istatistikler</Link><Link href="/admin" className="btn-outline">← Klasik yönetim paneli</Link></div>
       </div>
 
       <section className="mt-7">

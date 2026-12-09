@@ -102,10 +102,6 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             about: { "@type": "Organization", name: c.company.name, url: `${base}/firma/${c.company.slug}` },
             articleSection: c.category.name,
             ...(c.attachments.find((a) => a.kind === "PHOTO") && { image: `${base}/api/uploads/${c.attachments.find((a) => a.kind === "PHOTO")!.name}` }),
-            interactionStatistic: [
-              { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: c.replies.length + comments.filter((m) => m.status === "APPROVED").length },
-              { "@type": "InteractionCounter", interactionType: "https://schema.org/ViewAction", userInteractionCount: c.views },
-            ],
             isPartOf: { "@type": "WebSite", name: SITE_NAME, url: base },
           }}
         />
@@ -146,11 +142,9 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         </div>
         <h1 className="mt-4 text-2xl font-extrabold leading-tight md:text-3xl">{c.title}</h1>
         {c.isSample && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-950">Bu sayfa, platformun işleyişini göstermek için hazırlanmış tamamen kurgusal bir örnektir. Gerçek bir tüketici deneyimi veya gerçek firma bildirimi değildir.</p>}
-        {c.promotionUntil && c.promotionUntil > new Date() && <p className="mt-2 text-xs text-indigo-700">Tanıtım hedefi: 10.000–20.000 görüntülenme. Bu bir erişim hedefidir; görüntülenme sayacı gerçek ziyaretlerle güncellenir.</p>}
         <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-400">
           <Author user={authorUser} anonymous={c.anonymous} size="h-7 w-7" nameClass="font-semibold text-slate-600" />
           <span title={formatDate(c.createdAt)}>{timeAgo(c.createdAt)}</span>
-          <span>👁 {c.views + (c.status === "APPROVED" ? 1 : 0)} görüntülenme</span>
         </div>
         <div className="mt-6 whitespace-pre-line leading-relaxed text-slate-800">{c.body}</div>
         <Attachments items={c.attachments} />
@@ -161,7 +155,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             <span className="text-amber-500">{"★".repeat(c.rating)}</span><span className="text-slate-300">{"★".repeat(5 - c.rating)}</span>
           </div>
         )}
-        {approved && meToo && <div className="mt-6 flex flex-wrap items-center gap-3"><MeTooButton id={c.id} initial={meToo} loggedIn={mayInteract} isAuthor={isOwner} /><span className="text-xs text-slate-400">Kimlerin oy verdiği gizli tutulur, yalnızca sayı görünür.</span></div>}
+        {approved && meToo && <div className="mt-6 flex flex-wrap items-center gap-3"><MeTooButton id={c.id} initial={meToo} loggedIn={mayInteract} isAuthor={isOwner} /><span className="text-xs text-slate-400">Etkileşim sayıları yalnızca yönetici panelinde görüntülenir.</span></div>}
         {cVotes && <div className="mt-3"><VoteButtons type="COMPLAINT" id={c.id} initial={cVotes} loggedIn={mayInteract} /></div>}
         {approved && <div className="mt-6"><ShareButtons url={`${appUrl()}/sikayet/${c.id}`} text={complaintShareText(c.title, c.company.name, complaintShareStatus(c.resolved, c.replies.some((r) => r.isCompany)).label)} title={c.title} label="Şikayeti paylaş" /></div>}
         <div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 pt-4">
@@ -194,7 +188,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
 
       {approved && !c.isSample && (
         <section id="yorumlar" className="mt-10">
-          <h2 className="mb-4 text-lg font-bold">Yorumlar ({comments.filter((m) => m.status === "APPROVED").length})</h2>
+          <h2 className="mb-4 text-lg font-bold">Yorumlar</h2>
           <div className="space-y-3">
             {comments.map((m) => (
               <div key={m.id} className="card p-4" data-testid="comment">
