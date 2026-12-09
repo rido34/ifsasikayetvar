@@ -43,8 +43,6 @@ const TABS = [
   ["dikkat", "Dikkat listesi"],
   ["firmapremium", "Firma paketleri"],
   ["rapor", "Günlük rapor"],
-  ["tanitim", "Şikayet tanıtımı"],
-  ["ornekler", "Örnek içerikler"],
 ] as const;
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
