@@ -5,11 +5,13 @@ import AdminMobileNav from "@/components/admin/AdminMobileNav";
 
 export const dynamic = "force-dynamic";
 
+// Ana menü yalnızca günlük iş akışlarını gösterir. Ayrıntılı alt işlemler
+// ilgili yönetim ekranlarının kendi içinden açılır.
 const groups = [
-  { title: "GENEL", items: [["▦","Kontrol kokpiti","/admin/ozet"],["◷","Günlük rapor","/admin?sekme=rapor"],["♙","Üyeler ve mesajlar","/admin/uyeler"]] },
-  { title: "ŞİKÂYET & GÜVENLİK", items: [["◉","Onay kuyruğu","/admin?sekme=bekleyen"],["☷","Tüm şikâyetler","/admin?sekme=tumu"],["⚑","Bildirimler","/admin?sekme=bildirimler"],["⊖","Kaldırma talepleri","/admin?sekme=kaldirma"],["⚠","Dikkat listesi","/admin?sekme=dikkat"],["≡","İşlem kayıtları","/admin?sekme=kayitlar"]] },
-  { title: "FİRMA & GELİR", items: [["▣","Firma yönetimi","/admin/firmalar"],["₺","Firma cüzdanları","/admin/cuzdan"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik","/admin?sekme=mavitik"],["♡","Öncelikli destek","/admin?sekme=destek"]] },
-  { title: "İLETİŞİM & YAYIN", items: [["✉","İletişim mesajları","/admin?sekme=iletisim"],["↗","Firma e-postaları","/admin?sekme=firmaeposta"],["▤","Toplu duyuru","/admin?sekme=duyuru"],["▣","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▣","Firma reklam talepleri","/admin/reklam/firma-basvurulari"]] }
+  { title: "BAŞLANGIÇ", items: [["▦","Kontrol paneli","/admin/ozet"],["♙","Üye yönetimi","/admin/uyeler"]] },
+  { title: "ŞİKÂYETLER", items: [["◉","Şikâyet ve onaylar","/admin?sekme=bekleyen"],["⚠","Güvenlik ve itirazlar","/admin?sekme=dikkat"],["≡","İşlem geçmişi","/admin?sekme=kayitlar"]] },
+  { title: "FİRMALAR & GELİR", items: [["▣","Firma yönetimi","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["₺","Cüzdan ve paketler","/admin/cuzdan"]] },
+  { title: "İLETİŞİM & REKLAM", items: [["✉","Gelen mesajlar","/admin?sekme=iletisim"],["▣","Reklam yönetimi","/admin/reklam"]] }
 ] as const;
 
 function Brand() {
@@ -44,7 +46,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="flex min-h-[76px] items-center justify-between gap-3 px-4 sm:px-7">
           <div className="flex items-center gap-3"><div className="lg:hidden">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.svg" alt="İFŞA" className="h-10 w-10 rounded-xl bg-slate-50 p-1" /></div><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-indigo-600">İFŞA / OPERASYON</p><h1 className="text-base font-black tracking-tight text-slate-900 sm:text-lg">Yönetim çalışma alanı</h1></div></div>
-          <div className="flex items-center gap-2"><span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 sm:inline-flex">● Sistem erişimi aktif</span><Link href="/admin/ozet" className="rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">Kokpit ↗</Link></div>
+          <div className="flex items-center gap-2"><span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 sm:inline-flex">● Sistem erişimi aktif</span><Link href="/admin/ozet" className="rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">Kontrol paneli ↗</Link></div>
         </div>
       </header>
       <main className="min-h-[calc(100vh-76px)] px-0 py-5 sm:py-7">{children}</main>
