@@ -29,11 +29,11 @@ import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint,
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Yönetim Paneli" };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string; kaldirildi?: string }> }) {
   await requireAdmin();
   const params = await searchParams;
   if (!params.sekme) redirect("/admin/ozet");
-  const { sekme, q = "", hata, gonderildi, mesaj } = params;
+  const { sekme, q = "", hata, gonderildi, mesaj, kaldirildi } = params;
   const back = `/admin?sekme=${sekme}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
@@ -58,7 +58,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {sekme === "firmapremium" && <FirmPremiumAdmin back={back} error={hata} message={mesaj} />}
         {sekme === "mavitik" && <BlueTicks back={back} error={hata} message={mesaj} />}
         {sekme === "rapor" && <DailyReportAdmin error={hata} message={mesaj} />}
-        {sekme === "tanitim" && <PromotionAdmin error={hata} message={mesaj} />}
+        {sekme === "tanitim" && <PromotionAdmin error={hata} message={mesaj} removed={kaldirildi} />}
         {sekme === "ornekler" && <SampleContentAdmin error={hata} message={mesaj} />}
       </div>
     </div>
@@ -92,7 +92,7 @@ async function DailyReportAdmin({ error, message }: { error?: string; message?: 
   );
 }
 
-async function PromotionAdmin({ error, message }: { error?: string; message?: string }) {
+async function PromotionAdmin({ error, message, removed }: { error?: string; message?: string; removed?: string }) {
   const now = new Date();
   const [active, activeCount, total] = await Promise.all([
     db.complaint.findMany({ where: { status: "APPROVED", promotionUntil: { gt: now } }, orderBy: { promotionUntil: "desc" }, take: 100, include: { company: true } }),
@@ -109,8 +109,9 @@ async function PromotionAdmin({ error, message }: { error?: string; message?: st
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{activeCount}</b><span className="text-xs text-slate-500">Aktif tanıtım</span></div>
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl">7 gün</b><span className="text-xs text-slate-500">Otomatik tanıtım süresi</span></div>
         </div>
-        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "Toplu tanıtım için onay kutusunu işaretleyin." : error}</p>}
+        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "Toplu tanıtım için onay kutusunu işaretleyin." : error === "kaldirma-onay" ? "Tanıtımları kaldırmak için onay kutusunu işaretleyin." : error}</p>}
         {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✅ {message} yayındaki şikayet 7 gün boyunca tanıtım alanına alındı.</p>}
+        {removed !== undefined && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {removed} şikâyetin tanıtımı kaldırıldı.</p>}
         <form action={promoteExistingComplaints} className="space-y-3 border-t border-slate-100 pt-4">
           <p className="text-sm font-semibold">Mevcut yayındaki tüm şikayetleri de tanıtıma dahil et.</p>
           <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> {total} yayındaki şikayetin tamamını 7 gün süreyle tanıtım alanına almayı onaylıyorum.</label>
