@@ -11,6 +11,7 @@ import { KIND_ICON, KIND_LABEL, STATUS_LABEL_SCAM, displayScam } from "@/lib/sca
 import { decideObjection, decideScam, setScamStatus } from "@/app/actions/dikkat";
 import { formatTrMobile } from "@/lib/phone";
 import Link from "next/link";
+import samplePack from "../../../data/sample-complaints-300.json";
 import Attachments from "@/components/Attachments";
 import { db } from "@/lib/db";
 import { normalizeTr } from "@/lib/search";
@@ -22,7 +23,7 @@ import { countAudience } from "@/lib/announce";
 import { mailEnabled } from "@/lib/mail";
 import { collectReport, REPORT_LAST_KEY, REPORT_TO, type ReportEnv } from "@/lib/daily-report";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint, closeCommentReport, closeContact, closeReport, decideRemoval, rejectClaim, rejectComment, rejectComplaint, removeComplaint } from "@/app/actions/admin";
+import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint, closeCommentReport, closeContact, closeReport, decideRemoval, promoteExistingComplaints, importAndApproveSampleComplaints, rejectClaim, rejectComment, rejectComplaint, removeComplaint } from "@/app/actions/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Yönetim Paneli" };
@@ -42,6 +43,8 @@ const TABS = [
   ["dikkat", "Dikkat listesi"],
   ["firmapremium", "Firma paketleri"],
   ["rapor", "Günlük rapor"],
+  ["tanitim", "Şikayet tanıtımı"],
+  ["ornekler", "Örnek içerikler"],
 ] as const;
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
@@ -62,6 +65,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     db.supportTicket.count({ where: { status: "NEW" } }),
     Promise.all([db.scamReport.count({ where: { status: "PENDING" } }), db.scamObjection.count({ where: { status: "NEW" } })]).then(([a, b]) => a + b),
     db.firmPremiumRequest.count({ where: { status: "PENDING" } }),
+    Promise.resolve(0), // Günlük rapor sekmesinin rozet sayacı yok.
+    db.complaint.count({ where: { status: "APPROVED", promotionUntil: { gt: new Date() } } }),
+    db.complaint.count({ where: { isSample: true } }),
   ]);
 
   return (
@@ -90,6 +96,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {sekme === "firmapremium" && <FirmPremiumAdmin back={back} error={hata} message={mesaj} />}
         {sekme === "mavitik" && <BlueTicks back={back} error={hata} message={mesaj} />}
         {sekme === "rapor" && <DailyReportAdmin error={hata} message={mesaj} />}
+        {sekme === "tanitim" && <PromotionAdmin error={hata} message={mesaj} />}
+        {sekme === "ornekler" && <SampleContentAdmin error={hata} message={mesaj} />}
       </div>
     </div>
   );
@@ -117,6 +125,38 @@ async function DailyReportAdmin({ error, message }: { error?: string; message?: 
         <p>Dün: {v(d.visitorsYesterday)} · Bugün: {v(d.visitorsToday)}</p>
         <p>Üye: +{c.uye24} (24 sa) / {c.uyeT} toplam · Şikayet: +{c.sikayet24} / {c.sikayetT} toplam · Bana da oldu: +{c.banadaoldu24} / {c.banadaolduT}</p>
         <p className="text-xs text-slate-500">Ziyaretçi sayımı {d.trackingSince ?? "—"} tarihinde başladı (çerezsiz, ham IP saklanmaz; bot, yönetim ve dosya istekleri sayılmaz).</p>
+      </div>
+    </div>
+  );
+}
+
+async function PromotionAdmin({ error, message }: { error?: string; message?: string }) {
+  const now = new Date();
+  const [active, total] = await Promise.all([
+    db.complaint.findMany({ where: { status: "APPROVED", promotionUntil: { gt: now } }, orderBy: { promotionUntil: "desc" }, take: 12, include: { company: true } }),
+    db.complaint.count({ where: { status: "APPROVED" } }),
+  ]);
+  return (
+    <div className="space-y-5" data-testid="complaint-promotion-admin">
+      <div className="card space-y-3 p-5">
+        <h2 className="text-lg font-extrabold">🚀 Otomatik şikayet tanıtımı</h2>
+        <p className="text-sm leading-6 text-slate-600">Yeni onaylanan her şikayet otomatik olarak 7 gün tanıtım alanına alınır. Tanıtım hedefi şikayet başına 10.000–20.000 görüntülenmedir; bu bir erişim hedefidir, garanti edilmiş trafik değildir. Görüntülenme, beğeni ve “Bana da oldu” sayaçları yalnızca gerçek ziyaretçi etkileşimlerinden oluşur.</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Yayındaki şikayet</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{active.length}</b><span className="text-xs text-slate-500">Listelenen aktif tanıtım</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl">7 gün</b><span className="text-xs text-slate-500">Otomatik tanıtım süresi</span></div>
+        </div>
+        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "Toplu tanıtım için onay kutusunu işaretleyin." : error}</p>}
+        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✅ {message} yayındaki şikayet 7 gün boyunca tanıtım alanına alındı.</p>}
+        <form action={promoteExistingComplaints} className="space-y-3 border-t border-slate-100 pt-4">
+          <p className="text-sm font-semibold">Mevcut yayındaki tüm şikayetleri de tanıtıma dahil et.</p>
+          <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> {total} yayındaki şikayetin tamamını 7 gün süreyle tanıtım alanına almayı onaylıyorum.</label>
+          <button className="btn-primary">Mevcut şikayetleri tanıtıma al</button>
+        </form>
+      </div>
+      <div className="card divide-y divide-slate-100">
+        <div className="p-4 font-bold">Aktif tanıtımlar</div>
+        {!active.length ? <p className="p-4 text-sm text-slate-500">Şu anda aktif tanıtım kaydı yok.</p> : active.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={`/sikayet/${c.id}`} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · Gerçek görüntülenme: {c.views} · Gerçek “Bana da oldu”: {c.meTooCount}</p></div><span className="text-xs text-emerald-700">Bitiş: {formatDate(c.promotionUntil!)}</span></div>)}
       </div>
     </div>
   );
@@ -757,6 +797,47 @@ async function FirmPremiumAdmin({ back, error, message }: { back: string; error?
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+
+async function SampleContentAdmin({ error, message }: { error?: string; message?: string }) {
+  const [total, samples] = await Promise.all([
+    db.complaint.count({ where: { isSample: true } }),
+    db.complaint.findMany({ where: { isSample: true }, orderBy: { createdAt: "desc" }, take: 12, include: { company: true, category: true } }),
+  ]);
+  return (
+    <div className="space-y-5" data-testid="sample-content-admin">
+      <section className="card space-y-3 p-5">
+        <h2 className="text-lg font-extrabold">🧪 300 örnek şikâyet içeriği</h2>
+        <p className="text-sm leading-6 text-slate-600">Bu paket gerçek müşteri bildirimlerinden oluşmaz. Kurgusal adlar ve yalnızca demo amacıyla oluşturulmuş örnek firma kayıtları kullanılır. Yayında her kayıtta “Örnek içerik · Kurgu” etiketi görünür; örnek sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">300</b><span className="text-xs text-slate-500">Hazır örnek kayıt</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Panele aktarılmış</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">109</b><span className="text-xs text-slate-500">Görsel arama alanı (dosya değil)</span></div>
+        </div>
+        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "İçe aktarmayı onaylamak için kutuyu işaretleyin." : error === "kategori" ? "Gerekli kategoriler veritabanında bulunamadı. Önce kategori tohumlamasını çalıştırın." : error}</p>}
+        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {message} yeni örnek içerik onaylandı. Tekrar çalıştırmak mevcut kayıtları çoğaltmaz.</p>}
+        <form action={importAndApproveSampleComplaints} className="space-y-3 border-t border-slate-100 pt-4">
+          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
+          <button className="btn-primary">Örneklerin tamamını panele aktar ve onayla</button>
+        </form>
+      </section>
+      <section className="card space-y-3 p-4">
+        <h3 className="font-bold">🖼️ 109 kayıt için görsel arama</h3>
+        <p className="text-xs text-slate-500">Her bağlantı ilgili örnek başlığına göre görsel araması açar. Görseli kullanmadan önce telif/lisans ve içeriğe uygunluk kontrolü yap; bu bağlantılar görsel dosyası yüklemez.</p>
+        <div className="max-h-96 space-y-2 overflow-y-auto">
+          {samplePack.records.filter((r) => r.imageSearchTerm).map((r) => {
+            const query = [r.title, r.category, "temsili fotoğraf"].join(" ");
+            return <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm"><span className="min-w-0 flex-1">{r.id} · {r.title}</span><a className="shrink-0 font-semibold text-indigo-700 underline" href={"https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query)} target="_blank" rel="noreferrer">Görsel ara ↗</a></div>;
+          })}
+        </div>
+      </section>
+      <section className="card divide-y divide-slate-100">
+        <div className="p-4 font-bold">Son eklenen örnekler</div>
+        {!samples.length ? <p className="p-4 text-sm text-slate-500">Henüz örnek içerik aktarılmadı.</p> : samples.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={"/sikayet/" + c.id} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · {c.category.name}</p></div><span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">Örnek içerik · Kurgu</span></div>)}
+      </section>
     </div>
   );
 }

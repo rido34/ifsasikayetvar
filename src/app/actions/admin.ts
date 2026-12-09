@@ -14,6 +14,7 @@ import { sendAnnouncement } from "@/lib/announce";
 import { ANNOUNCE_BODY_MAX, ANNOUNCE_TITLE_MAX, isAudience, sanitizePlain, type Audience } from "@/lib/text";
 import { activeTier } from "@/lib/plans";
 import { emailCompanyAboutComplaint, notifyCompanyMembers, notifyUser } from "@/lib/notify";
+import samplePack from "../../../data/sample-complaints-300.json";
 
 async function log(adminId: string, action: string, targetType: string, targetId: string, note?: string) {
   await db.moderationLog.create({ data: { adminId, action, targetType, targetId, note } });
@@ -44,7 +45,9 @@ export async function approveComplaint(fd: FormData) {
     }
     companyId = company.id;
   }
-  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), rejectReason: null, companyId, guestCompanyName: null }, include: { user: true } });
+  const firstApproval = !!prev && prev.status !== "APPROVED";
+  const promotionUntil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), ...(firstApproval ? { promotionUntil } : {}), rejectReason: null, companyId, guestCompanyName: null }, include: { user: true } });
   await log(a.id, "APPROVE", "Complaint", id);
   // Yalnızca ilk kez yayına alınırken bildir (tekrar onayda çift bildirim gitmesin).
   if (prev && prev.status !== "APPROVED") {
@@ -60,6 +63,18 @@ export async function approveComplaint(fd: FormData) {
     await pingIndexNow([`/sikayet/${c.id}`, "/sikayetler", "/sitemap.xml"]);
   }
   back(fd);
+}
+
+
+/** İlk kez onaylanan her şikayeti 7 gün süreyle tanıtım alanına alır. */
+export async function promoteExistingComplaints(fd: FormData) {
+  const a = await requireAdmin();
+  if (fd.get("confirm") !== "yes") redirect("/admin?sekme=tanitim&hata=onay");
+  const until = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const result = await db.complaint.updateMany({ where: { status: "APPROVED" }, data: { promotionUntil: until } });
+  await log(a.id, "BULK_PROMOTE_COMPLAINTS", "Complaint", "ALL_APPROVED", `${result.count} şikayet · 7 gün · tanıtım hedefi 10.000–20.000 görüntülenme; gerçek sayaçlar değişmedi`);
+  revalidatePath("/", "layout");
+  redirect(`/admin?sekme=tanitim&mesaj=${result.count}`);
 }
 
 export async function rejectComplaint(fd: FormData) {
@@ -244,4 +259,68 @@ export async function sendAnnouncementAction(fd: FormData) {
   const r = await sendAnnouncement({ adminId: a.id, title, body, audience: audience as Audience });
   await log(a.id, "ANNOUNCE", "Announcement", r.id, `${audience} · ${r.recipients} alıcı · e-posta: ${r.emailStatus}`);
   redirect(`/admin?sekme=duyuru&gonderildi=${r.recipients}`);
+}
+
+
+/** Yalnızca açıkça kurgu olarak etiketlenmiş demo kayıtlarını idempotent biçimde içe aktarır. */
+export async function importAndApproveSampleComplaints(fd: FormData) {
+  const admin = await requireAdmin();
+  if (fd.get("confirm") !== "yes") redirect("/admin?sekme=ornekler&hata=onay");
+
+  const records = samplePack.records;
+  const categoryMap: Record<string, string> = { "giyim-ayakkabi": "giyim" };
+  const slugs = [...new Set(records.map((r) => categoryMap[r.categorySlug] ?? r.categorySlug))];
+  const categories = await db.category.findMany({ where: { slug: { in: slugs } } });
+  const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
+  if (slugs.some((slug) => !categoryBySlug.has(slug))) {
+    redirect("/admin?sekme=ornekler&hata=kategori");
+  }
+
+  const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
+  const companyRows = slugs.map((slug) => {
+    const name = "Örnek " + categoryNames.get(slug) + " İşletmesi";
+    return { id: "sample-company-" + slug.replace(/[^a-z0-9]/gi, ""), name, nameNorm: normalizeTr(name), slug: "ornek-demo-" + slug, claimed: false, description: "Yalnızca kurgu örnek içerikleri göstermek için oluşturulmuş demo firma kaydıdır." };
+  });
+  const existingCompanies = await db.company.findMany({ where: { slug: { in: companyRows.map((c) => c.slug) } }, select: { slug: true } });
+  const existingCompanySlugs = new Set(existingCompanies.map((c) => c.slug));
+  const missingCompanies = companyRows.filter((c) => !existingCompanySlugs.has(c.slug));
+  if (missingCompanies.length) await db.company.createMany({ data: missingCompanies });
+  const companies = await db.company.findMany({ where: { slug: { in: companyRows.map((c) => c.slug) } } });
+  const companyBySlug = new Map(companies.map((c) => [c.slug.replace("ornek-demo-", ""), c]));
+
+  const anonymousUser = { id: "sample-user-anonymous", email: "sample-anonymous@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: "Örnek Kullanıcı", role: "USER" };
+  const existingSampleUser = await db.user.findUnique({ where: { id: anonymousUser.id }, select: { id: true } });
+  if (!existingSampleUser) await db.user.create({ data: anonymousUser });
+
+  const now = new Date();
+  const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const existingComplaints = await db.complaint.findMany({ where: { isSample: true }, select: { id: true } });
+  const existingComplaintIds = new Set(existingComplaints.map((c) => c.id));
+  const missingRecords = records.filter((r) => !existingComplaintIds.has(r.id));
+  const toComplaint = (r: (typeof records)[number]) => {
+    const categorySlug = categoryMap[r.categorySlug] ?? r.categorySlug;
+    const category = categoryBySlug.get(categorySlug)!;
+    const company = companyBySlug.get(categorySlug)!;
+    const anonymous = r.authorType === "ANONYMOUS";
+    return {
+      id: r.id, title: r.title, body: r.body, searchText: normalizeTr(r.title + " " + r.body),
+      status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
+      ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
+      views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true, guestName: anonymous ? null : r.displayAuthor,
+      promotionUntil: until, userId: anonymousUser.id,
+      companyId: company.id, categoryId: category.id,
+    };
+  };
+  // D1 tek sorgudaki bağlama parametresi sınırına takılmamak için küçük partiler.
+  const chunks: (typeof missingRecords)[] = [];
+  for (let i = 0; i < missingRecords.length; i += 4) chunks.push(missingRecords.slice(i, i + 4));
+  let importedCount = 0;
+  for (let i = 0; i < chunks.length; i += 10) {
+    const inserted = await Promise.all(chunks.slice(i, i + 10).map((chunk) => db.complaint.createMany({ data: chunk.map(toComplaint) })));
+    importedCount += inserted.reduce((sum, item) => sum + item.count, 0);
+  }
+  const result = { count: importedCount };
+  await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik içe aktarıldı; gerçek kullanıcı deneyimi değildir.");
+  revalidatePath("/", "layout");
+  redirect("/admin?sekme=ornekler&mesaj=" + result.count);
 }

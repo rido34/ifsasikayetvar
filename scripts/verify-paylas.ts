@@ -18,9 +18,9 @@ const OUT = outDir("paylas");
   };
   // Anonim şikayet: OG + paylaşım düğmelerinde isim yok
   const m = await meta(`/sikayet/${CA}`);
-  chk("OG başlık: başlık + durum", !!m.title?.includes("Kargom 10 gündür") && !!m.title?.includes("(Cevap bekleniyor)"), m.title);
+  chk("OG başlık: başlık + durum", !!m.title?.includes("Kargom 10 gündür") && !!m.title?.includes("(Takipte)"), m.title);
   const firm = String(q('SELECT c.name FROM "Company" c JOIN "Complaint" x ON x.companyId = c.id WHERE x.id = ?', CA)[0].name);
-  chk("OG açıklama: durum + firma", !!m.desc?.startsWith("Cevap bekleniyor · ") && !!m.desc?.includes(firm), m.desc);
+  chk("OG açıklama: durum + firma", !!m.desc?.startsWith("Takipte · ") && !!m.desc?.includes(firm), m.desc);
   chk("OG görsel: şikayete özel kart 1200x630", !!m.img?.includes(`/api/og/sikayet/${CA}`) && m.w === "1200" && !!m.tw?.includes(`/api/og/sikayet/${CA}`));
   const first = NAME.split(" ")[0];
   chk("Anonim: sayfa HTML'inde/OG'de şikayetçi adı yok", !m.html.includes(first) && !m.html.includes(NAME));

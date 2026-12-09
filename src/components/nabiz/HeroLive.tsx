@@ -40,8 +40,8 @@ function Card({ e, now, fresh, delay }: { e: Entry; now: number; fresh: boolean;
           <span className="mt-0.5 line-clamp-2 block text-sm font-bold leading-snug group-hover:text-indigo-700">{i.title}</span>
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
             {e.resolved ? <span className="rounded-full bg-teal-100 px-2 py-0.5 text-teal-800">✓ Mutlu son{i.days != null ? (i.days === 0 ? " · aynı gün" : ` · ${i.days} günde`) : ""}</span>
-              : i.answered ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">Firma cevapladı</span>
-              : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Yanıt süreci açık</span>}
+              : i.answered ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">Firma Yanıtladı</span>
+              : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Takipte</span>}
             <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{i.category}</span>
             {i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">🙋 {i.meTooCount}</span>}
           </span>

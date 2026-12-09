@@ -50,7 +50,7 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
   if (durum === "bekliyor") where.resolved = false;
 
   // Öne çıkan (mavi tikli üyenin 3 günlük) şikayetler, arama yokken ilk sayfanın başında (kategori/durum filtresine uyanlar) sabitlenir.
-  const pinned = page === 1 && !qn ? await db.complaint.findMany({ where: { ...where, featuredUntil: { gt: new Date() } }, include: cardInclude, orderBy: { featuredUntil: "desc" }, take: 3 }) : [];
+  const pinned = page === 1 && !qn ? await db.complaint.findMany({ where: { ...where, OR: [{ featuredUntil: { gt: new Date() } }, { promotionUntil: { gt: new Date() } }] }, include: cardInclude, orderBy: [{ promotionUntil: "desc" }, { featuredUntil: "desc" }], take: 3 }) : [];
   const [items, total, categories, companies] = await Promise.all([
     db.complaint.findMany({ where: pinned.length ? { ...where, id: { notIn: pinned.map((p) => p.id) } } : where, include: cardInclude, orderBy: sirala === "populer" ? { views: "desc" } : sirala === "banada" ? [{ meTooCount: "desc" }, { approvedAt: "desc" }] : { approvedAt: "desc" }, skip: (page - 1) * PER, take: PER }),
     db.complaint.count({ where }),
