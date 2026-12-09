@@ -297,22 +297,29 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
   const existingComplaints = await db.complaint.findMany({ where: { id: { in: records.map((r) => r.id) } }, select: { id: true } });
   const existingComplaintIds = new Set(existingComplaints.map((c) => c.id));
   const missingRecords = records.filter((r) => !existingComplaintIds.has(r.id));
-  const result = missingRecords.length ? await db.complaint.createMany({
-    data: missingRecords.map((r) => {
-      const categorySlug = categoryMap[r.categorySlug] ?? r.categorySlug;
-      const category = categoryBySlug.get(categorySlug)!;
-      const company = companyBySlug.get(categorySlug)!;
-      const anonymous = r.authorType === "ANONYMOUS";
-      return {
-        id: r.id, title: r.title, body: r.body, searchText: normalizeTr(r.title + " " + r.body),
-        status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
-        ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
-        views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true, guestName: anonymous ? null : r.displayAuthor,
-        promotionUntil: until, userId: anonymousUser.id,
-        companyId: company.id, categoryId: category.id,
-      };
-    }),
-  }) : { count: 0 };
+  const toComplaint = (r: (typeof records)[number]) => {
+    const categorySlug = categoryMap[r.categorySlug] ?? r.categorySlug;
+    const category = categoryBySlug.get(categorySlug)!;
+    const company = companyBySlug.get(categorySlug)!;
+    const anonymous = r.authorType === "ANONYMOUS";
+    return {
+      id: r.id, title: r.title, body: r.body, searchText: normalizeTr(r.title + " " + r.body),
+      status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
+      ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
+      views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true, guestName: anonymous ? null : r.displayAuthor,
+      promotionUntil: until, userId: anonymousUser.id,
+      companyId: company.id, categoryId: category.id,
+    };
+  };
+  // D1 tek sorgudaki bağlama parametresi sınırına takılmamak için küçük partiler.
+  const chunks: (typeof missingRecords)[] = [];
+  for (let i = 0; i < missingRecords.length; i += 4) chunks.push(missingRecords.slice(i, i + 4));
+  let importedCount = 0;
+  for (let i = 0; i < chunks.length; i += 10) {
+    const inserted = await Promise.all(chunks.slice(i, i + 10).map((chunk) => db.complaint.createMany({ data: chunk.map(toComplaint) })));
+    importedCount += inserted.reduce((sum, item) => sum + item.count, 0);
+  }
+  const result = { count: importedCount };
   await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik içe aktarıldı; gerçek kullanıcı deneyimi değildir.");
   revalidatePath("/", "layout");
   redirect("/admin?sekme=ornekler&mesaj=" + result.count);
