@@ -14,6 +14,7 @@ import { sendAnnouncement } from "@/lib/announce";
 import { ANNOUNCE_BODY_MAX, ANNOUNCE_TITLE_MAX, isAudience, sanitizePlain, type Audience } from "@/lib/text";
 import { activeTier } from "@/lib/plans";
 import { emailCompanyAboutComplaint, notifyCompanyMembers, notifyUser } from "@/lib/notify";
+import samplePack from "../../../data/sample-complaints-300.json";
 
 async function log(adminId: string, action: string, targetType: string, targetId: string, note?: string) {
   await db.moderationLog.create({ data: { adminId, action, targetType, targetId, note } });
@@ -258,4 +259,58 @@ export async function sendAnnouncementAction(fd: FormData) {
   const r = await sendAnnouncement({ adminId: a.id, title, body, audience: audience as Audience });
   await log(a.id, "ANNOUNCE", "Announcement", r.id, `${audience} · ${r.recipients} alıcı · e-posta: ${r.emailStatus}`);
   redirect(`/admin?sekme=duyuru&gonderildi=${r.recipients}`);
+}
+
+
+/** Yalnızca açıkça kurgu olarak etiketlenmiş demo kayıtlarını idempotent biçimde içe aktarır. */
+export async function importAndApproveSampleComplaints(fd: FormData) {
+  const admin = await requireAdmin();
+  if (fd.get("confirm") !== "yes") redirect("/admin?sekme=ornekler&hata=onay");
+
+  const records = samplePack.records;
+  const categoryMap: Record<string, string> = { "giyim-ayakkabi": "giyim" };
+  const slugs = [...new Set(records.map((r) => categoryMap[r.categorySlug] ?? r.categorySlug))];
+  const categories = await db.category.findMany({ where: { slug: { in: slugs } } });
+  const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
+  if (slugs.some((slug) => !categoryBySlug.has(slug))) {
+    redirect("/admin?sekme=ornekler&hata=kategori");
+  }
+
+  const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
+  const companyRows = slugs.map((slug) => {
+    const name = "Örnek " + categoryNames.get(slug) + " İşletmesi";
+    return { id: "sample-company-" + slug.replace(/[^a-z0-9]/gi, ""), name, nameNorm: normalizeTr(name), slug: "ornek-demo-" + slug, claimed: false, description: "Yalnızca kurgu örnek içerikleri göstermek için oluşturulmuş demo firma kaydıdır." };
+  });
+  await db.company.createMany({ data: companyRows, skipDuplicates: true });
+  const companies = await db.company.findMany({ where: { slug: { in: companyRows.map((c) => c.slug) } } });
+  const companyBySlug = new Map(companies.map((c) => [c.slug.replace("ornek-demo-", ""), c]));
+
+  const anonymousUser = { id: "sample-user-anonymous", email: "sample-anonymous@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: "Anonim Örnek", role: "USER" };
+  const namedUsers = records.filter((r) => r.authorType !== "ANONYMOUS").map((r) => ({
+    id: "sample-author-" + r.id, email: r.id + "@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: r.displayAuthor, role: "USER",
+  }));
+  await db.user.createMany({ data: [anonymousUser, ...namedUsers], skipDuplicates: true });
+
+  const now = new Date();
+  const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const result = await db.complaint.createMany({
+    data: records.map((r) => {
+      const categorySlug = categoryMap[r.categorySlug] ?? r.categorySlug;
+      const category = categoryBySlug.get(categorySlug)!;
+      const company = companyBySlug.get(categorySlug)!;
+      const anonymous = r.authorType === "ANONYMOUS";
+      return {
+        id: r.id, title: r.title, body: r.body, searchText: normalizeTr(r.title + " " + r.body),
+        status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
+        ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
+        views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true,
+        promotionUntil: until, userId: anonymous ? anonymousUser.id : "sample-author-" + r.id,
+        companyId: company.id, categoryId: category.id,
+      };
+    }),
+    skipDuplicates: true,
+  });
+  await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik içe aktarıldı; gerçek kullanıcı deneyimi değildir.");
+  revalidatePath("/", "layout");
+  redirect("/admin?sekme=ornekler&mesaj=" + result.count);
 }
