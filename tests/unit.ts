@@ -220,7 +220,7 @@ async function main() {
   ok("Dikkat şikayet bağlantıları: en çok 3, tekrarsız", parseComplaintRefs("https://x.com/sikayet/abc123456 https://x.com/sikayet/abc123456, def7890123 /sikayet/ghi4567890 jkl1234567").join() === "abc123456,def7890123,ghi4567890");
 
   // Paylaşım + OG görseli
-  ok("Paylaşım durumu: çözüldü > firma cevabı > bekleniyor", complaintShareStatus(true, true).label === "Çözüldü" && complaintShareStatus(false, true).label === "Firma cevap verdi" && complaintShareStatus(false, false).label === "Cevap bekleniyor");
+  ok("Paylaşım durumu: çözüldü > firma cevabı > bekleniyor", complaintShareStatus(true, true).label === "Çözüldü" && complaintShareStatus(false, true).label === "Firma Yanıtladı" && complaintShareStatus(false, false).label === "Takipte");
   ok("Paylaşım metni isimsiz: firma + durum + başlık", complaintShareText("Başlık", "Firma A", "Çözüldü") === "Firma A şikayeti (Çözüldü): Başlık");
   {
     const [big] = await loadFaces();
