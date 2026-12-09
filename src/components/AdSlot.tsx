@@ -5,9 +5,18 @@ import AdTracker from "@/components/AdTracker";
 type AdSlotName = "home-top" | "home-middle" | "home-bottom" | "home-footer" | "global-top" | "global-bottom" | "packages-top" | "packages-bottom" | "contact-top" | "contact-bottom" | "help-top" | "help-bottom" | "legal-top" | "legal-bottom";
 
 export default async function AdSlot({ slot }: { slot: AdSlotName }) {
-  const setting = await db.setting.findUnique({ where: { key: `ad:${slot}` } });
+  const [setting, campaignSetting] = await Promise.all([
+    db.setting.findUnique({ where: { key: `ad:${slot}` } }),
+    db.setting.findUnique({ where: { key: "ad:campaigns" } }),
+  ]);
   let ad: { title?: string; bodyText?: string; buttonText?: string; fontFamily?: string; textAnimation?: string; background?: string; cornerRadius?: number; duration?: number; alignment?: string; fit?: string; desktopSize?: string; mobileSize?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; frameColor?: string; frameStyle?: string; animation?: string; startAt?: string | null; endAt?: string | null } = {};
   try { ad = JSON.parse(setting?.value || "{}"); } catch {}
+  type Campaign = { id:string; slot:string; title?:string; bodyText?:string; imageUrl?:string; videoUrl?:string; targetUrl?:string; mediaType?:string; priority?:number; startAt?:string|null; endAt?:string|null; enabled?:boolean };
+  let campaigns:Campaign[]=[];
+  try { const parsed=JSON.parse(campaignSetting?.value || "[]"); if(Array.isArray(parsed)) campaigns=parsed; } catch {}
+  const nowForCampaign=Date.now();
+  const eligible=campaigns.filter(item=>item.slot===slot && item.enabled && (!item.startAt || Date.parse(item.startAt)<=nowForCampaign) && (!item.endAt || Date.parse(item.endAt)>=nowForCampaign)).sort((a,b)=>(b.priority||0)-(a.priority||0));
+  if(eligible.length){ const topPriority=eligible[0].priority||0; const top=eligible.filter(item=>(item.priority||0)===topPriority); const selected=top[Math.floor(Date.now()/60000)%top.length]; ad={...ad,...selected}; }
   const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
   const hasCreative = ad.mediaType === "text" ? Boolean(ad.title || ad.bodyText) : Boolean(mediaUrl);
   const now = Date.now();
