@@ -49,9 +49,9 @@ function Row({ i, kind, isNew, now, dark }: { i: NabizItem; kind: "n" | "r"; isN
                   {i.rating != null && <Stars n={i.rating} />}
                 </>
               ) : i.answered ? (
-                <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">Firma cevapladı</span>
+                <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">Firma Yanıtladı</span>
               ) : (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Yanıt süreci açık</span>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Yanıt Yok</span>
               )}
             </div>
           </div>
