@@ -293,7 +293,7 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
   if (!existingSampleUser) await db.user.create({ data: anonymousUser });
 
   const now = new Date();
-  const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  
   const existingComplaints = await db.complaint.findMany({ where: { isSample: true }, select: { id: true } });
   const existingComplaintIds = new Set(existingComplaints.map((c) => c.id));
   const missingRecords = records.filter((r) => !existingComplaintIds.has(r.id));
@@ -307,7 +307,7 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
       status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
       ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
       views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true, guestName: anonymous ? null : r.displayAuthor,
-      promotionUntil: until, userId: anonymousUser.id,
+      promotionUntil: null, userId: anonymousUser.id,
       companyId: company.id, categoryId: category.id,
     };
   };
