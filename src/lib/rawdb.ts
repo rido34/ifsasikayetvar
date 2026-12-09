@@ -177,7 +177,7 @@ export async function homeData() {
   const nowIso = new Date().toISOString();
   const [featured, popular, cats, cos, totals] = await Promise.all([
     db.prepare(CARD_SQL + 'AND (datetime(c."featuredUntil") > datetime(?1) OR datetime(c."promotionUntil") > datetime(?1)) ORDER BY CASE WHEN datetime(c."promotionUntil") > datetime(?1) THEN datetime(c."promotionUntil") ELSE c."featuredUntil" END DESC LIMIT 3').bind(nowIso).all<Row>(),
-    db.prepare(CARD_SQL + 'AND c."isSample" = 0 ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
+    db.prepare(CARD_SQL + 'ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
     db.prepare('SELECT ca."id" AS id, ca."name" AS name, ca."slug" AS slug, ca."icon" AS icon, ca."sortOrder" AS sortOrder, ca."groupName" AS groupName, (SELECT COUNT(*) FROM "Complaint" c WHERE c."categoryId" = ca."id" AND c."status" = \'APPROVED\' AND c."isSample" = 0) AS n FROM "Category" ca ORDER BY ca."sortOrder" ASC, ca."name" ASC').all<Row>(),
     db.prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = 'APPROVED' AND c."isSample" = 0) AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' AND co."slug" NOT LIKE 'ornek-demo-%' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."isSample" = 0) DESC, co."name" ASC LIMIT 8`).all<Row>(),
     db.prepare(`SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0) AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0 AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company" WHERE "slug" != 'misafir-firma-onay-bekliyor' AND "slug" NOT LIKE 'ornek-demo-%') AS companies`).first<Row>(),
@@ -243,7 +243,7 @@ export async function nabizData(n = 8): Promise<NabizData> {
         'COALESCE(SUM(CASE WHEN "approvedAt" >= ?1 THEN 1 ELSE 0 END), 0) AS newToday ' +
         'FROM "Complaint" WHERE "status" = \'APPROVED\' AND "isSample" = 0',
     ).bind(dayStart),
-    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 ORDER BY c."approvedAt" DESC LIMIT 20'),
+    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' ORDER BY c."approvedAt" DESC LIMIT 20'),
     db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."resolved" = 1 ORDER BY c."resolvedAt" DESC LIMIT 20'),
     db.prepare(
       'SELECT co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, COUNT(*) AS n, COALESCE(SUM(c."meTooCount"), 0) AS meToo FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" ' +
