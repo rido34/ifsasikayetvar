@@ -134,7 +134,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{c.company.name}</Link>
           {firmTier && <PremiumFirmBadge small tier={firmTier} />}
-          {c.isSample && <span className="text-xs font-semibold text-slate-500">ifşa şikayet var ceo için atanan şikayetler</span>}
+          {c.isSample && <span className="text-xs font-semibold text-slate-500">Temsili örnek · Yapay zekâ içeriği</span>}
           {c.resolved && <span className="rounded-full bg-brand-100 px-3 py-1 font-bold text-brand-700">✓ Çözüldü</span>}
           {c.promotionUntil && c.promotionUntil > new Date() && <span className="rounded-full bg-indigo-100 px-3 py-1 font-bold text-indigo-800">🚀 Tanıtımda</span>}
           {!c.resolved && hasCompanyReply && <span className="rounded-full bg-sky-100 px-3 py-1 font-bold text-sky-700">Firma Yanıtladı</span>}
@@ -155,7 +155,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             <span className="text-amber-500">{"★".repeat(c.rating)}</span><span className="text-slate-300">{"★".repeat(5 - c.rating)}</span>
           </div>
         )}
-        {approved && meToo && <div className="mt-6 flex flex-wrap items-center gap-3"><MeTooButton id={c.id} initial={meToo} loggedIn={mayInteract} isAuthor={isOwner} /><span className="text-xs text-slate-400">Etkileşim sayıları yalnızca yönetici panelinde görüntülenir.</span></div>}
+        {approved && !c.isSample && meToo && <div className="mt-6 flex flex-wrap items-center gap-3"><MeTooButton id={c.id} initial={meToo} loggedIn={mayInteract} isAuthor={isOwner} /><span className="text-xs text-slate-400">Etkileşim sayıları yalnızca yönetici panelinde görüntülenir.</span></div>}
         {cVotes && <div className="mt-3"><VoteButtons type="COMPLAINT" id={c.id} initial={cVotes} loggedIn={mayInteract} /></div>}
         {approved && <div className="mt-6"><ShareButtons url={`${appUrl()}/sikayet/${c.id}`} text={complaintShareText(c.title, c.company.name, complaintShareStatus(c.resolved, c.replies.some((r) => r.isCompany)).label)} title={c.title} label="Şikayeti paylaş" /></div>}
         <div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 pt-4">
