@@ -111,12 +111,23 @@ async function main() {
   delete process.env.TURNSTILE_SECRET; delete process.env.TURNSTILE_SITEKEY;
 
   // E-posta soyutlaması / şalter
-  delete process.env.EMAIL_ENABLED; delete process.env.MAIL_PROVIDER; delete process.env.RESEND_API_KEY;
+  delete process.env.EMAIL_ENABLED; delete process.env.MAIL_PROVIDER; delete process.env.RESEND_API_KEY; delete process.env.BREVO_API_KEY;
   ok("E-posta: varsayılan KAPALI, sendMail false döner", !mailEnabled() && mailProvider() === null && (await sendMail("a@b.com", "x", "y")) === false);
   process.env.EMAIL_ENABLED = "true";
   ok("E-posta: şalter açık ama sağlayıcı yoksa yine kapalı", !mailEnabled());
+  process.env.BREVO_API_KEY = "test-brevo-key";
+  ok("E-posta: Brevo anahtarı varsa Brevo seçilir", mailProvider() === "brevo");
+  const realMailFetch = globalThis.fetch;
+  let brevoRequest = "";
+  globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
+    brevoRequest = String(url) + " " + String(init?.headers && (init.headers as Record<string, string>)["api-key"]) + " " + String(init?.body);
+    return new Response(null, { status: 201 });
+  }) as typeof fetch;
+  ok("E-posta: Brevo API'ye doğru uç nokta ve gövdeyle gönderir", await sendMail("a@b.com", "Konu", "İçerik") && brevoRequest.includes("api.brevo.com/v3/smtp/email") && brevoRequest.includes('"email":"a@b.com"') && brevoRequest.includes('"textContent":"İçerik"'));
+  globalThis.fetch = realMailFetch;
+  delete process.env.BREVO_API_KEY;
   process.env.RESEND_API_KEY = "k";
-  ok("E-posta: Resend anahtarı varsa resend", mailProvider() === "resend");
+  ok("E-posta: Brevo yoksa Resend anahtarı varsa resend", mailProvider() === "resend");
   process.env.MAIL_PROVIDER = "log";
   ok("E-posta: log sağlayıcısı (yalnızca test)", mailProvider() === "log" && (await sendMail("a@b.com", "x", "y")) === true);
   process.env.EMAIL_ENABLED = "false";
@@ -124,7 +135,7 @@ async function main() {
   ok("Doğrulama: e-posta kapalıyken doğrulanmamış kullanıcı da işlem yapabilir (eski davranış)", canInteract({ emailVerified: null }));
   process.env.EMAIL_ENABLED = "true";
   ok("Doğrulama: e-posta açıkken doğrulanmamış yapamaz, doğrulanmış yapabilir", !canInteract({ emailVerified: null }) && canInteract({ emailVerified: new Date() }));
-  delete process.env.EMAIL_ENABLED; delete process.env.MAIL_PROVIDER; delete process.env.RESEND_API_KEY;
+  delete process.env.EMAIL_ENABLED; delete process.env.MAIL_PROVIDER; delete process.env.RESEND_API_KEY; delete process.env.BREVO_API_KEY;
 
   // Sahiplenme: e-posta alan adı / firma sitesi eşleşmesi
   ok("Alan adı: www ve yol atılır", websiteDomain("https://www.Firma.com.tr/hakkimizda") === "firma.com.tr" && websiteDomain("firma.com") === "firma.com" && websiteDomain("") === null);
