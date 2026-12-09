@@ -18,7 +18,7 @@ export default async function CompanyPanel({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const user = await requireUser("/firma-paneli");
   if (!user.companyId || !user.company) redirect("/profil");
-  const [stats, complaints, adRequests] = await Promise.all([
+  const [stats, adRequests, complaints] = await Promise.all([
     companyStats(user.companyId),
     listCompanyOwnAds(user.companyId),
     db.complaint.findMany({
