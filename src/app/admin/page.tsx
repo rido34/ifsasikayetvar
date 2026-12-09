@@ -29,66 +29,18 @@ import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint,
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Yönetim Paneli" };
 
-const TABS = [
-  ["bekleyen", "Onay bekleyen"],
-  ["bildirimler", "Bildirimler"],
-  ["kaldirma", "Kaldırma talepleri"],
-  ["sahiplenme", "Firma başvuruları"],
-  ["iletisim", "İletişim mesajları"],
-  ["tumu", "Tüm şikayetler"],
-  ["kayitlar", "İşlem kayıtları"],
-  ["firmaeposta", "Firma e-posta kayıtları"],
-  ["duyuru", "Toplu duyuru"],
-  ["mavitik", "Mavi tik başvuruları"],
-  ["destek", "Öncelikli destek"],
-  ["dikkat", "Dikkat listesi"],
-  ["firmapremium", "Firma paketleri"],
-  ["rapor", "Günlük rapor"],
-  ["tanitim", "Şikayet tanıtımı"],
-  ["ornekler", "Örnek içerikler"],
-] as const;
-
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
   await requireAdmin();
   const params = await searchParams;
   if (!params.sekme) redirect("/admin/ozet");
   const { sekme, q = "", hata, gonderildi, mesaj } = params;
   const back = `/admin?sekme=${sekme}`;
-  const counts = await Promise.all([
-    Promise.all([db.complaint.count({ where: { status: "PENDING" } }), db.comment.count({ where: { status: "PENDING" } })]).then(([a, b]) => a + b),
-    Promise.all([db.report.count({ where: { status: "OPEN" } }), db.commentReport.count({ where: { status: "OPEN" } })]).then(([a, b]) => a + b),
-    db.removalRequest.count({ where: { status: "PENDING" } }),
-    db.claimRequest.count({ where: { status: "PENDING" } }),
-    db.contactMessage.count({ where: { status: "NEW" } }),
-    db.complaint.count(),
-    db.moderationLog.count(),
-    db.companyMailLog.count(),
-    db.announcement.count(),
-    db.blueTickRequest.count({ where: { status: "PENDING" } }),
-    db.supportTicket.count({ where: { status: "NEW" } }),
-    Promise.all([db.scamReport.count({ where: { status: "PENDING" } }), db.scamObjection.count({ where: { status: "NEW" } })]).then(([a, b]) => a + b),
-    db.firmPremiumRequest.count({ where: { status: "PENDING" } }),
-    Promise.resolve(0), // Günlük rapor sekmesinin rozet sayacı yok.
-    db.complaint.count({ where: { status: "APPROVED", promotionUntil: { gt: new Date() } } }),
-    db.complaint.count({ where: { isSample: true } }),
-  ]);
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
       <div className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#111a31] via-[#1b2850] to-indigo-800 p-5 text-white shadow-xl sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-[10px] font-extrabold uppercase tracking-[.22em] text-indigo-200">OPERASYON MERKEZİ</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">Yönetim paneli</h1><p className="mt-2 max-w-xl text-sm text-indigo-100/80">Şikâyetleri, üyeleri, firmaları ve yayın süreçlerini tek merkezden yönet.</p></div>
           <Link href="/admin/ozet" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-extrabold text-indigo-950 shadow-sm hover:bg-indigo-50">📊 Kontrol kokpitini aç <span aria-hidden>→</span></Link>
-        </div>
-      </div>
-      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <p className="mb-2 px-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-slate-400">Yönetim modülleri</p>
-        <div className="flex gap-2 overflow-x-auto pb-1">
-        {TABS.map(([k, label], i) => (
-          <Link key={k} href={`/admin?sekme=${k}`} className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${sekme === k ? "bg-indigo-700 text-white shadow-md shadow-indigo-200" : "bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"}`}>
-            {label} <span className={`ml-1 rounded-full px-1.5 text-xs ${(i < 5 || k === "mavitik" || k === "destek" || k === "dikkat" || k === "firmapremium") && counts[i] ? "bg-rose-500 text-white" : "bg-slate-200 text-slate-600"}`}>{counts[i]}</span>
-          </Link>
-        ))}
         </div>
       </div>
       <div className="mt-6">
