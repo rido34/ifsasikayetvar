@@ -6,7 +6,7 @@ type AdSlotName = "home-top" | "home-middle" | "home-bottom" | "home-footer" | "
 
 export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   const setting = await db.setting.findUnique({ where: { key: `ad:${slot}` } });
-  let ad: { title?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; frameColor?: string; frameStyle?: string; animation?: string; startAt?: string | null; endAt?: string | null } = {};
+  let ad: { title?: string; bodyText?: string; buttonText?: string; fontFamily?: string; textAnimation?: string; background?: string; cornerRadius?: number; duration?: number; alignment?: string; fit?: string; desktopSize?: string; mobileSize?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; frameColor?: string; frameStyle?: string; animation?: string; startAt?: string | null; endAt?: string | null } = {};
   try { ad = JSON.parse(setting?.value || "{}"); } catch {}
   const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
   const now = Date.now();
@@ -15,10 +15,16 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   const color = ["gold","red","blue","violet","teal"].includes(ad.frameColor || "") ? ad.frameColor : "gold";
   const style = ["glow","solid","double"].includes(ad.frameStyle || "") ? ad.frameStyle : "glow";
   const animation = ["soft","shine","pulse","none"].includes(ad.animation || "") ? ad.animation : "soft";
+  const background = ({dark:"bg-slate-950 text-white",light:"bg-white text-slate-900",red:"bg-red-950 text-white",gold:"bg-amber-100 text-slate-950",transparent:"bg-transparent text-slate-900"} as Record<string,string>)[ad.background || "dark"] || "bg-slate-950 text-white";
+  const font = ({system:"font-sans",sans:"font-sans",serif:"font-serif",mono:"font-mono"} as Record<string,string>)[ad.fontFamily || "system"] || "font-sans";
+  const align = ({left:"text-left",center:"text-center",right:"text-right"} as Record<string,string>)[ad.alignment || "center"] || "text-center";
+  const radius = [8,12,16,24].includes(Number(ad.cornerRadius)) ? Number(ad.cornerRadius) : 16;
+  const fit = ad.fit === "cover" ? "object-cover" : "object-contain";
+  const textMotion = ({fade:"ad-text-fade",slide:"ad-text-slide",type:"ad-text-type",none:""} as Record<string,string>)[ad.textAnimation || "none"] || "";
 
   return (
     <aside className={`ad-slot-frame ad-slot-frame--${slot} ad-frame-color--${color} ad-frame-style--${style} ad-frame-motion--${animation} mx-auto my-5 w-full max-w-7xl px-1 sm:my-7 sm:px-4`} aria-label="Sponsorlu reklam alanı">
-      <div className="ad-slot-card overflow-hidden rounded-[calc(1rem-2px)] bg-white p-2 sm:p-3">
+      <div className={`ad-slot-card overflow-hidden p-2 sm:p-3 ${background} ${font} ${align}`} style={{ borderRadius: radius }}>
         <div className="flex items-center justify-between gap-2 px-2 pb-2">
           <p className="text-[10px] font-black uppercase tracking-[.18em] text-slate-500 sm:text-xs">Reklam · Sponsorlu</p>
           <span className="rounded-full bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-800 sm:text-[10px]">TANITIM ALANI</span>
@@ -27,13 +33,14 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
           <AdTracker slot={slot}>
             {ad.mediaType === "video" ? (
               <div className="space-y-2">
-                <video src={ad.videoUrl} title={ad.title || "Sponsorlu video reklam"} className="ad-slot-image w-full rounded-xl object-contain" controls muted playsInline preload="metadata" />
-                <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="inline-flex rounded-full bg-slate-900 px-4 py-2 text-xs font-extrabold text-white">Reklamı incele ↗</a>
+                <video src={ad.videoUrl} title={ad.title || "Sponsorlu video reklam"} className={`ad-slot-image w-full rounded-xl ${fit}`} controls muted playsInline preload="metadata" />
+                <div className={`space-y-2 px-2 py-3 ${textMotion}`}><strong className="block text-base font-black">{ad.title}</strong>{ad.bodyText && <p className="text-sm leading-relaxed">{ad.bodyText}</p>}<a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="inline-flex rounded-full bg-rose-700 px-4 py-2 text-xs font-extrabold text-white">{ad.buttonText || "İncele"} ↗</a></div>
               </div>
             ) : (
               <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="ad-slot-link block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} className="ad-slot-image w-full rounded-xl object-contain" loading="lazy" />
+                <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} className={`ad-slot-image w-full rounded-xl ${fit}`} loading="lazy" />
+                {(ad.title || ad.bodyText) && <div className={`space-y-2 px-2 py-3 ${textMotion}`}><strong className="block text-base font-black">{ad.title}</strong>{ad.bodyText && <p className="text-sm leading-relaxed">{ad.bodyText}</p>}<span className="inline-flex rounded-full bg-rose-700 px-4 py-2 text-xs font-extrabold text-white">{ad.buttonText || "İncele"} ↗</span></div>
               </a>
             )}
           </AdTracker>
