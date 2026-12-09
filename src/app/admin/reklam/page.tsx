@@ -14,6 +14,12 @@ const slots = [
   { id: "home-footer", title: "Ana sayfa kapanış reklamı", note: "Ana sayfanın alt bölümünde, footer öncesinde." },
   { id: "packages-top", title: "Paketler sayfası · Üst banner", note: "Firma paketleri sayfasının en üstünde görünür." },
   { id: "packages-bottom", title: "Paketler sayfası · Alt banner", note: "Firma paketleri sayfasının alt bölümünde görünür." },
+  { id: "contact-top", title: "İletişim · Üst reklam", note: "İletişim sayfası üst alanı." },
+  { id: "contact-bottom", title: "İletişim · Alt reklam", note: "İletişim sayfası alt alanı." },
+  { id: "help-top", title: "Yardım · Üst reklam", note: "Yardım sayfası üst alanı." },
+  { id: "help-bottom", title: "Yardım · Alt reklam", note: "Yardım sayfası alt alanı." },
+  { id: "legal-top", title: "Yasal sayfalar · Üst reklam", note: "Yasal içerik sayfalarının üst alanı." },
+  { id: "legal-bottom", title: "Yasal sayfalar · Alt reklam", note: "Yasal içerik sayfalarının alt alanı." },
   { id: "global-left", title: "Site geneli · Sol dikey reklam", note: "Geniş masaüstünde sol kenarda 300×600 dikey pano; telefon ve tablette sayfa üstünde görünür." },
   { id: "global-right", title: "Site geneli · Sağ dikey reklam", note: "Geniş masaüstünde sağ kenarda 300×600 dikey pano; telefon ve tablette sayfa üstünde görünür." },
 ];
