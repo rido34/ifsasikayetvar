@@ -21,7 +21,7 @@ export async function sendSelectedMemberEmail(fd: FormData) {
   if (!mailEnabled()) fail("E-posta servisi aktif değil. EMAIL_ENABLED ve e-posta sağlayıcısını kontrol et.");
 
   const users = await db.user.findMany({
-    where: { id: { in: ids }, role: "USER" },
+    where: { id: { in: ids }, role: "USER", companyId: null },
     select: { id: true, name: true, email: true, emailVerified: true, announceEmail: true },
   });
   const eligible = users.filter((u) => !!u.emailVerified && u.announceEmail !== false);
