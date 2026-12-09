@@ -354,7 +354,7 @@ export async function sendComplaintEmailAdmin(fd: FormData) {
   if (subject.length < 3 || message.length < 5) redirect("/admin/sikayet/" + id + "?epostahata=metin");
   if (!mailEnabled()) redirect("/admin/sikayet/" + id + "?epostahata=kapali");
   const greeting = complaint.guestSubmission ? (complaint.guestName || "Merhaba") : (complaint.user.name || "Merhaba");
-  const sent = await sendMail(to, subject, "Merhaba " + greeting + ",\\n\\n" + message + "\\n\\nİlgili şikâyet: " + appUrl() + "/sikayet/" + id);
+  const sent = await sendMail(to, subject, "Merhaba " + greeting + ",\n\n" + message + "\n\nİlgili şikâyet: " + appUrl() + "/sikayet/" + id);
   if (!sent) redirect("/admin/sikayet/" + id + "?epostahata=gonderilemedi");
   await log(admin.id, "SEND_COMPLAINT_EMAIL", "Complaint", id, "Alıcı: " + to + " · Konu: " + subject);
   redirect("/admin/sikayet/" + id + "?epostagonderildi=1");
