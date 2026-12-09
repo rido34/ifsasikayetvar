@@ -73,8 +73,8 @@ export function FeedsSection() {
     <section className="mx-auto mt-10 grid max-w-6xl gap-5 px-4 lg:grid-cols-2">
       <div className="rounded-3xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-slate-900">🔥 Şimdi Konuşulanlar</h2>
-          <Link href="/sikayetler" className="text-xs font-bold text-amber-700 hover:underline">Hepsi →</Link>
+          <div><h2 className="text-lg font-extrabold text-slate-900">🔥 Şimdi Konuşulanlar</h2><p className="mt-0.5 text-[11px] text-slate-500">Son 20 gerçek, onaylı şikayet · Yeni onaylar otomatik eklenir</p></div>
+          <Link href="/sikayetler" className="text-xs font-bold text-amber-700 hover:underline">Tüm onaylananlar →</Link>
         </div>
         <NewestFeed />
       </div>
