@@ -13,6 +13,7 @@ type C = {
   userId?: string;
   meTooCount?: number;
   featuredUntil?: Date | string | null;
+  promotionUntil?: Date | string | null;
 };
 
 export type MeTooView = { count: number; mine: boolean; isAuthor: boolean; loggedIn: boolean };
@@ -22,11 +23,13 @@ export { maskName };
 export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView }) {
   const answered = (c.replies?.length ?? 0) > 0;
   const featured = !!c.featuredUntil && new Date(c.featuredUntil).getTime() > Date.now();
+  const promoted = !!c.promotionUntil && new Date(c.promotionUntil).getTime() > Date.now();
   return (
     <article className={`card p-5 transition hover:shadow-md ${featured ? "border-amber-300 ring-1 ring-amber-200" : ""}`} data-featured={featured ? "1" : undefined}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200">{c.company.name}</Link>
         {featured && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-bold text-amber-800" data-testid="featured-label">⭐ Öne çıkan</span>}
+        {promoted && <span className="rounded-full bg-indigo-100 px-2.5 py-1 font-bold text-indigo-800" data-testid="promotion-label">🚀 Tanıtımda</span>}
         <span className="text-slate-400">{c.category.name}</span>
         {c.resolved ? (
           <span className="ml-auto rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-700">✓ Çözüldü</span>
