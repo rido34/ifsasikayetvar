@@ -1,10 +1,9 @@
-// Şifre özeti: Web Crypto PBKDF2-SHA256 (Workers'ta yerleşik, hızlı). bcrypt'in saf JS sürümü
-// Cloudflare ücretsiz planın 10 ms CPU sınırını aşar. Workers PBKDF2 için en fazla 100.000 tur destekler.
-// Varsayılan tur sayısı Workers'ın izin verdiği en yüksek değerdir (100.000). Ücretsiz planın 10 ms CPU sınırına
-// takılırsanız PBKDF2_ITERATIONS değişkeniyle düşürebilirsiniz (alt sınır 10.000); tur sayısı her özetin içinde
-// saklanır, bu yüzden değiştirmek mevcut şifreleri bozmaz.
+// Şifre özeti: Web Crypto PBKDF2-SHA256 (Workers'ta yerleşik, hızlı).
+// Workers PBKDF2 için en fazla 100.000 tur destekler.
 import { env } from "./env";
-const iterations = () => Math.min(100_000, Math.max(10_000, Number(env("PBKDF2_ITERATIONS")) || 100_000));
+const MIN_ITERATIONS = 10_000;
+const MAX_ITERATIONS = 100_000;
+const iterations = () => Math.min(MAX_ITERATIONS, Math.max(MIN_ITERATIONS, Number(env("PBKDF2_ITERATIONS")) || MAX_ITERATIONS));
 const enc = new TextEncoder();
 
 const b64 = (b: ArrayBuffer | Uint8Array) => {
@@ -27,12 +26,26 @@ export async function hashPassword(password: string) {
 }
 
 export async function verifyPassword(password: string, stored: string) {
-  const [alg, iter, salt, hash] = stored.split("$");
-  if (alg !== "pbkdf2") return false;
-  const got = new Uint8Array(await derive(password, unb64(salt), Number(iter)));
-  const want = unb64(hash);
-  if (got.length !== want.length) return false;
-  let diff = 0;
-  for (let i = 0; i < got.length; i++) diff |= got[i] ^ want[i];
-  return diff === 0;
+  // DB'deki hash güvenilir kabul edilmez: tur sayısını ve kodlanmış alanları
+  // doğrulamadan PBKDF2 çalıştırmak CPU tüketimiyle hizmet dışı bırakmaya yol açabilir.
+  if (typeof password !== "string" || password.length > 100 || typeof stored !== "string" || stored.length > 256) return false;
+  const parts = stored.split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2" || !/^\d{1,6}$/.test(parts[1])) return false;
+  const iter = Number(parts[1]);
+  if (!Number.isSafeInteger(iter) || iter < MIN_ITERATIONS || iter > MAX_ITERATIONS) return false;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(parts[2]) || !/^[A-Za-z0-9+/]+={0,2}$/.test(parts[3])) return false;
+
+  try {
+    const salt = unb64(parts[2]);
+    const want = unb64(parts[3]);
+    if (salt.length !== 16 || want.length !== 32) return false;
+    const got = new Uint8Array(await derive(password, salt, iter));
+    if (got.length !== want.length) return false;
+    let diff = 0;
+    for (let i = 0; i < got.length; i++) diff |= got[i] ^ want[i];
+    return diff === 0;
+  } catch {
+    // Bozuk base64 veya Web Crypto hatası girişin güvenli biçimde reddedilmesini sağlar.
+    return false;
+  }
 }

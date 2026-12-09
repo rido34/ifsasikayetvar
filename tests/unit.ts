@@ -47,6 +47,12 @@ async function main() {
   const h = await hashPassword("Gizli-Sifre-123");
   ok("Şifre: doğru şifre doğrulanıyor", await verifyPassword("Gizli-Sifre-123", h));
   ok("Şifre: yanlış şifre reddediliyor", !(await verifyPassword("yanlis", h)));
+  ok("Şifre: PBKDF2 tur sayısı alt sınır altında reddedilir", !(await verifyPassword("Gizli-Sifre-123", h.replace("$100000$", "$9999$"))));
+  ok("Şifre: PBKDF2 tur sayısı üst sınır üstünde reddedilir", !(await verifyPassword("Gizli-Sifre-123", h.replace("$100000$", "$100001$"))));
+  ok("Şifre: aşırı tur sayısı PBKDF2 çalıştırmadan reddedilir", !(await verifyPassword("x", h.replace("$100000$", "$999999999$"))));
+  ok("Şifre: bozuk algoritma / alan sayısı reddedilir", !(await verifyPassword("x", "scrypt$100000$a$b")) && !(await verifyPassword("x", h + "$extra")));
+  ok("Şifre: bozuk salt / hash uzunluğu reddedilir", !(await verifyPassword("x", "pbkdf2$100000$YQ==$YQ==")) && !(await verifyPassword("x", "pbkdf2$100000$%%%$%%%")));
+  ok("Şifre: aşırı uzun parola ve hash reddedilir", !(await verifyPassword("x".repeat(101), h)) && !(await verifyPassword("x", "a".repeat(257))));
   ok("Şifre: her seferinde farklı tuz", h !== (await hashPassword("Gizli-Sifre-123")));
   const t0 = performance.now(); await verifyPassword("x", h); ok("Şifre: PBKDF2 süresi", true, `${(performance.now() - t0).toFixed(0)} ms (Node'da)`);
 
