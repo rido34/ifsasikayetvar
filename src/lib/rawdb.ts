@@ -167,7 +167,7 @@ const CARD_SQL =
 function card(r: Row) {
   return {
     id: String(r.id), title: String(r.title), body: String(r.body), createdAt: toDate(r.createdAt), views: Number(r.views), resolved: !!Number(r.resolved), meTooCount: Number(r.meTooCount ?? 0), featuredUntil: r.featuredUntil ? toDate(r.featuredUntil) : null, promotionUntil: r.promotionUntil ? toDate(r.promotionUntil) : null, isSample: !!Number(r.isSample),
-    company: { name: String(r.companyName), slug: String(r.companySlug) }, category: { name: String(r.categoryName) }, user: { id: String(r.userId), name: !!Number(r.isSample) && r.guestName ? String(r.guestName) : String(r.userName), avatarKey: !!Number(r.isSample) && r.guestName ? "demo-" + ((Number(String(r.id).replace(/\\D/g, "")) % 8) + 1) + ".svg" : (r.avatarKey as string | null) ?? null, avatarStyle: (r.avatarStyle as string | null) ?? null, verifiedUntil: (r.verifiedUntil as string | null) ?? null }, anonymous: !!Number(r.anonymous),
+    company: { name: String(r.companyName), slug: String(r.companySlug) }, category: { name: String(r.categoryName) }, user: { id: String(r.userId), name: !!Number(r.isSample) && r.guestName ? String(r.guestName) : String(r.userName), avatarKey: !!Number(r.isSample) && r.guestName ? "demo-" + ((Number(String(r.id).replace(/[^0-9]/g, "")) % 8) + 1) + ".svg" : (r.avatarKey as string | null) ?? null, avatarStyle: (r.avatarStyle as string | null) ?? null, verifiedUntil: (r.verifiedUntil as string | null) ?? null }, anonymous: !!Number(r.anonymous),
     _count: { comments: Number(r.commentCount) }, replies: Number(r.answered) ? [{ id: "x" }] : [],
   };
 }
