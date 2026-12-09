@@ -79,9 +79,9 @@ export async function saveAdCampaign(formData:FormData) {
   const end=String(formData.get("endAt")||"").trim();
   const enabled=formData.get("enabled")==="on";
   if(!ALLOWED_SLOTS.includes(slot)||!["image","video","text"].includes(mediaType)) redirect("/admin/reklam?error=campaign");
-  if(!/^https:\\/\\//i.test(targetUrl)) redirect("/admin/reklam?error=url");
-  if(mediaType==="image"&&!/^https:\\/\\//i.test(imageUrl)) redirect("/admin/reklam?error=media");
-  if(mediaType==="video"&&!/^https:\\/\\//i.test(videoUrl)) redirect("/admin/reklam?error=media");
+  if(!targetUrl.toLowerCase().startsWith("https://")) redirect("/admin/reklam?error=url");
+  if(mediaType==="image"&&!imageUrl.toLowerCase().startsWith("https://")) redirect("/admin/reklam?error=media");
+  if(mediaType==="video"&&!videoUrl.toLowerCase().startsWith("https://")) redirect("/admin/reklam?error=media");
   if(mediaType==="text"&&!title&&!bodyText) redirect("/admin/reklam?error=media");
   if((start&&Number.isNaN(Date.parse(start)))||(end&&Number.isNaN(Date.parse(end)))||(start&&end&&Date.parse(end)<=Date.parse(start))) redirect("/admin/reklam?error=schedule");
   const row:AdCampaign={id:"ac"+crypto.randomUUID().replace(/-/g,""),slot,title,bodyText,imageUrl,videoUrl,targetUrl,mediaType:mediaType as AdCampaign["mediaType"],priority,startAt:start?new Date(start).toISOString():null,endAt:end?new Date(end).toISOString():null,enabled,createdAt:new Date().toISOString()};
