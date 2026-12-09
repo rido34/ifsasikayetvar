@@ -341,3 +341,21 @@ body.complaint-focus-mode > main {
   .ad-slot-frame, .ad-slot-frame::after { animation: none !important; }
   .ad-slot-frame { background-position: 0 0, 50% 50%; }
 }
+
+/* Global vertical sponsor placements */
+.global-ad-rail { position: fixed; z-index: 25; top: 50%; width: 148px; height: min(600px, calc(100vh - 190px)); min-height: 360px; transform: translateY(-50%); padding: 5px; border: 2px solid transparent; border-radius: 18px; background: linear-gradient(#fff,#fff) padding-box, linear-gradient(145deg,#d4a64a,#8b78ff,#55d9ce,#d4a64a) border-box; box-shadow: 0 12px 38px rgb(25 25 70 / .14),0 0 22px rgb(139 120 255 / .13); animation: ad-frame-pulse 4.2s ease-in-out infinite; }
+.global-ad-rail-left { left: max(12px,calc((100vw - 1760px)/2)); }
+.global-ad-rail-right { right: max(12px,calc((100vw - 1760px)/2)); }
+.global-ad-rail a,.global-ad-rail img { display:block;width:100%;height:100%; }
+.global-ad-rail img { border-radius:11px;object-fit:contain; }
+.global-ad-rail-label { position:absolute;top:-23px;left:8px;color:#64748b;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase; }
+@media(max-width:1499px){.global-ad-rail{display:none}}
+/* Refined branded complaint launcher */
+.complaint-quick-launch { z-index:90;top:auto;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));left:auto;min-width:0;height:58px;gap:10px;padding:0 21px 0 17px;transform:none;border:1px solid rgb(255 255 255 / .72);background:linear-gradient(120deg,#a90012 0%,#d51d3d 52%,#8f174f 100%);box-shadow:0 12px 32px rgb(116 14 42 / .32),inset 0 1px 0 rgb(255 255 255 / .42),0 0 0 4px rgb(169 0 18 / .08); }
+.complaint-quick-launch:hover { gap:12px;transform:translateY(-3px);box-shadow:0 17px 42px rgb(116 14 42 / .4),0 0 0 6px rgb(212 166 74 / .15),inset 0 1px 0 rgb(255 255 255 / .42); }
+.complaint-quick-icon { width:30px;height:30px;border-radius:50%;background:rgb(255 255 255 / .17);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .25);font-size:19px; }
+.complaint-quick-label { max-width:none;font-size:13px;letter-spacing:-.01em; }
+.complaint-quick-launch:hover .complaint-quick-label { max-width:none; }
+.complaint-quick-launch.is-open { background:linear-gradient(120deg,#253047,#101827); }
+@media(max-width:640px){.complaint-quick-launch{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));left:auto;height:52px;padding:0 16px 0 13px}}
+@media(prefers-reduced-motion:reduce){.global-ad-rail,.complaint-quick-launch{animation:none!important;transition:none!important}}
