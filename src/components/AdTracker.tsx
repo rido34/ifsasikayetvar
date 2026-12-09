@@ -5,9 +5,10 @@ import { useEffect, useRef } from "react";
 export default function AdTracker({ slot, children }: { slot:string; children:React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const sent = useRef(false);
+  const clicked = useRef(false);
   useEffect(() => {
     const node = ref.current;
-    if (!node || sent.current) return;
+    if (!node) return;
     const send = (eventType:"impression"|"click") => {
       const body = JSON.stringify({slot,eventType});
       if (eventType === "click" && typeof navigator.sendBeacon === "function") {
@@ -22,9 +23,14 @@ export default function AdTracker({ slot, children }: { slot:string; children:Re
         send("impression");
       }
     },{threshold:[.5]});
+    const onClick = (event:MouseEvent) => {
+      if (clicked.current || !(event.target instanceof Element) || !event.target.closest("a")) return;
+      clicked.current = true;
+      send("click");
+    };
     observer.observe(node);
-    node.addEventListener("click",()=>send("click"),{once:true});
-    return () => observer.disconnect();
+    node.addEventListener("click",onClick);
+    return () => { observer.disconnect(); node.removeEventListener("click",onClick); };
   },[slot]);
   return <div ref={ref} data-ad-slot={slot}>{children}</div>;
 }
