@@ -65,6 +65,38 @@ export async function setAdInquiryStatus(formData: FormData) {
 
 type AdCampaign = { id:string; slot:string; title:string; bodyText:string; imageUrl:string; videoUrl:string; targetUrl:string; mediaType:"image"|"video"|"text"; priority:number; startAt:string|null; endAt:string|null; enabled:boolean; createdAt:string };
 
+const AD_CAMPAIGN_LIMIT = 300;
+
+/** Setting JSON listesini kayıpsız günceller; eşzamanlı admin işlemlerinde compare-and-swap kullanır. */
+async function updateAdCampaigns(mutator: (items: AdCampaign[]) => AdCampaign[]) {
+  const key = "ad:campaigns";
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = await db.setting.findUnique({ where: { key } });
+    let items: AdCampaign[] = [];
+    if (current) {
+      let parsed: unknown;
+      try { parsed = JSON.parse(current.value); }
+      catch { throw new Error("Reklam kampanyaları verisi okunamadı; kayıt güvenlik için durduruldu."); }
+      if (!Array.isArray(parsed)) throw new Error("Reklam kampanyaları verisi geçersiz; kayıt güvenlik için durduruldu.");
+      items = parsed as AdCampaign[];
+    }
+    const next = mutator(items);
+    const value = JSON.stringify(next);
+    if (!current) {
+      try {
+        await db.setting.create({ data: { key, value } });
+        return;
+      } catch {
+        // Başka bir istek ilk kaydı oluşturdu; yeni veriyi okuyup tekrar dene.
+        continue;
+      }
+    }
+    const changed = await db.setting.updateMany({ where: { key, value: current.value }, data: { value } });
+    if (changed.count === 1) return;
+  }
+  throw new Error("Reklam listesi aynı anda güncelleniyor. Lütfen yeniden deneyin.");
+}
+
 export async function saveAdCampaign(formData:FormData) {
   await requireAdmin();
   const slot=String(formData.get("slot")||"");
@@ -85,12 +117,18 @@ export async function saveAdCampaign(formData:FormData) {
   if(mediaType==="text"&&!title&&!bodyText) redirect("/admin/reklam?error=media");
   if((start&&Number.isNaN(Date.parse(start)))||(end&&Number.isNaN(Date.parse(end)))||(start&&end&&Date.parse(end)<=Date.parse(start))) redirect("/admin/reklam?error=schedule");
   const row:AdCampaign={id:"ac"+crypto.randomUUID().replace(/-/g,""),slot,title,bodyText,imageUrl,videoUrl,targetUrl,mediaType:mediaType as AdCampaign["mediaType"],priority,startAt:start?new Date(start).toISOString():null,endAt:end?new Date(end).toISOString():null,enabled,createdAt:new Date().toISOString()};
-  const key="ad:campaigns";
-  const current=await db.setting.findUnique({where:{key}});
-  let list:AdCampaign[]=[]; try{list=JSON.parse(current?.value||"[]");if(!Array.isArray(list))list=[];}catch{}
-  list.push(row);
-  const value=JSON.stringify(list.slice(-300));
-  await db.setting.upsert({where:{key},create:{key,value},update:{value}});
+  try {
+    await updateAdCampaigns((items) => {
+      // Yalnızca süresi dolmuş kayıtları temizle; aktif veya gelecekte başlayacak kampanyalar korunur.
+      const now = Date.now();
+      const retained = items.filter((item) => !item.endAt || !Number.isFinite(Date.parse(item.endAt)) || Date.parse(item.endAt) > now);
+      if (retained.length >= AD_CAMPAIGN_LIMIT) throw new Error("En fazla 300 süresi dolmamış kampanya saklanabilir. Önce eski kampanyaları silin.");
+      return [...retained, row];
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Reklam kaydedilemedi.";
+    redirect("/admin/reklam?error=" + encodeURIComponent(message));
+  }
   revalidatePath("/"); revalidatePath("/admin/reklam");
   redirect("/admin/reklam?campaignSaved=1");
 }
@@ -98,11 +136,13 @@ export async function saveAdCampaign(formData:FormData) {
 export async function deleteAdCampaign(formData:FormData) {
   await requireAdmin();
   const id=String(formData.get("id")||"");
-  const key="ad:campaigns";
-  const current=await db.setting.findUnique({where:{key}});
-  let list:AdCampaign[]=[]; try{list=JSON.parse(current?.value||"[]");if(!Array.isArray(list))list=[];}catch{}
-  const next=list.filter(item=>item.id!==id);
-  await db.setting.upsert({where:{key},create:{key,value:JSON.stringify(next)},update:{value:JSON.stringify(next)}});
+  if (!/^ac[a-f0-9]{32}$/i.test(id)) redirect("/admin/reklam?error=campaign");
+  try {
+    await updateAdCampaigns((items) => items.filter((item) => item.id !== id));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Reklam silinemedi.";
+    redirect("/admin/reklam?error=" + encodeURIComponent(message));
+  }
   revalidatePath("/"); revalidatePath("/admin/reklam");
   redirect("/admin/reklam?campaignDeleted=1");
 }
