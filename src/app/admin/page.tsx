@@ -11,6 +11,7 @@ import { KIND_ICON, KIND_LABEL, STATUS_LABEL_SCAM, displayScam } from "@/lib/sca
 import { decideObjection, decideScam, setScamStatus } from "@/app/actions/dikkat";
 import { formatTrMobile } from "@/lib/phone";
 import Link from "next/link";
+import samplePack from "../../../data/sample-complaints-300.json";
 import Attachments from "@/components/Attachments";
 import { db } from "@/lib/db";
 import { normalizeTr } from "@/lib/search";
@@ -822,6 +823,16 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
           <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
           <button className="btn-primary">Örneklerin tamamını panele aktar ve onayla</button>
         </form>
+      </section>
+      <section className="card space-y-3 p-4">
+        <h3 className="font-bold">🖼️ 109 kayıt için görsel arama</h3>
+        <p className="text-xs text-slate-500">Her bağlantı ilgili örnek başlığına göre görsel araması açar. Görseli kullanmadan önce telif/lisans ve içeriğe uygunluk kontrolü yap; bu bağlantılar görsel dosyası yüklemez.</p>
+        <div className="max-h-96 space-y-2 overflow-y-auto">
+          {samplePack.records.filter((r) => r.imageSearchTerm).map((r) => {
+            const query = [r.title, r.category, "temsili fotoğraf"].join(" ");
+            return <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm"><span className="min-w-0 flex-1">{r.id} · {r.title}</span><a className="shrink-0 font-semibold text-indigo-700 underline" href={"https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query)} target="_blank" rel="noreferrer">Görsel ara ↗</a></div>;
+          })}
+        </div>
       </section>
       <section className="card divide-y divide-slate-100">
         <div className="p-4 font-bold">Son eklenen örnekler</div>
