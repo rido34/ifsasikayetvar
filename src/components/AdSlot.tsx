@@ -33,7 +33,7 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   const textMotion = ({fade:"ad-text-fade",slide:"ad-text-slide",type:"ad-text-type",none:""} as Record<string,string>)[ad.textAnimation || "none"] || "";
 
   return (
-    <aside className={`ad-slot-frame ad-slot-frame--${slot} ad-frame-color--${color} ad-frame-style--${style} ad-frame-motion--${animation} mx-auto my-5 w-full max-w-7xl px-1 sm:my-7 sm:px-4`} aria-label="Sponsorlu reklam alanı">
+    <aside className={`ad-slot-frame ad-slot-frame--${slot} ${slot.startsWith("home-") ? "ad-slot-frame--home" : "ad-slot-frame--compact"} ad-frame-color--${color} ad-frame-style--${style} ad-frame-motion--${animation} mx-auto my-5 w-full max-w-7xl px-1 sm:my-7 sm:px-4`} aria-label="Sponsorlu reklam alanı">
       <div className={`ad-slot-card overflow-hidden p-2 sm:p-3 ${background} ${font} ${align}`} style={{ borderRadius: radius }}>
         <div className="flex items-center justify-between gap-2 px-2 pb-2">
           <p className="text-[10px] font-black uppercase tracking-[.18em] text-slate-500 sm:text-xs">Reklam · Sponsorlu</p>
