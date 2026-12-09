@@ -7,8 +7,8 @@ export default async function AdSlot({ slot }: { slot: "home-top" | "home-middle
   try { ad = JSON.parse(setting.value); } catch { return null; }
   if (!ad.enabled || !ad.imageUrl || !ad.targetUrl) return null;
   return (
-    <aside className="mx-auto my-5 w-full max-w-6xl px-1 sm:my-7 sm:px-4" aria-label="Sponsorlu reklam">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2">
+    <aside className="ad-slot-frame mx-auto my-5 w-full max-w-6xl px-1 sm:my-7 sm:px-4" aria-label="Sponsorlu reklam">
+      <div className="ad-slot-card overflow-hidden rounded-[calc(1rem-2px)] bg-white p-2">
         <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Reklam · Sponsorlu</p>
         <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
