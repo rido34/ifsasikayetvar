@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { pingIndexNow } from "@/lib/indexnow";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { sendMail } from "@/lib/mail";
+import { sendMail, mailEnabled } from "@/lib/mail";
 import { normalizeTr } from "@/lib/search";
 import { maskPII } from "@/lib/pii";
 import { appUrl, SITE_NAME } from "@/config/site";
@@ -323,4 +323,39 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
   await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik içe aktarıldı; gerçek kullanıcı deneyimi değildir.");
   revalidatePath("/", "layout");
   redirect("/admin?sekme=ornekler&mesaj=" + result.count);
+}
+
+
+/** Admin çözüm durumu: yalnızca gerçek kayıtlar için. */
+export async function setComplaintResolvedAdmin(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const next = String(fd.get("resolved") || "") === "true";
+  const complaint = await db.complaint.findUnique({ where: { id }, select: { id: true, isSample: true, resolved: true } });
+  if (!complaint) redirect("/admin?sekme=tumu&hata=sikayet-bulunamadi");
+  if (complaint.isSample) redirect("/admin/sikayet/" + id + "?hata=ornek-cozum");
+  await db.complaint.update({ where: { id }, data: { resolved: next } });
+  await log(admin.id, next ? "MARK_COMPLAINT_RESOLVED" : "MARK_COMPLAINT_UNRESOLVED", "Complaint", id);
+  revalidatePath("/", "layout");
+  redirect("/admin/sikayet/" + id + (next ? "?cozuldu=1" : "?cozulmedi=1"));
+}
+
+/** Admin: şikâyet sahibine panelden bilgilendirme e-postası gönderir. */
+export async function sendComplaintEmailAdmin(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const subject = sanitizePlain(String(fd.get("subject") || ""), 120);
+  const message = sanitizePlain(String(fd.get("message") || ""), 4000);
+  const complaint = await db.complaint.findUnique({ where: { id }, select: { id: true, title: true, isSample: true, guestSubmission: true, guestEmail: true, guestName: true, user: { select: { email: true, name: true } } } });
+  if (!complaint) redirect("/admin?sekme=tumu&hata=sikayet-bulunamadi");
+  if (complaint.isSample) redirect("/admin/sikayet/" + id + "?epostahata=ornek");
+  const to = complaint.guestSubmission ? complaint.guestEmail : complaint.user.email;
+  if (!to) redirect("/admin/sikayet/" + id + "?epostahata=adres");
+  if (subject.length < 3 || message.length < 5) redirect("/admin/sikayet/" + id + "?epostahata=metin");
+  if (!mailEnabled()) redirect("/admin/sikayet/" + id + "?epostahata=kapali");
+  const greeting = complaint.guestSubmission ? (complaint.guestName || "Merhaba") : (complaint.user.name || "Merhaba");
+  const sent = await sendMail(to, subject, "Merhaba " + greeting + ",\\n\\n" + message + "\\n\\nİlgili şikâyet: " + appUrl() + "/sikayet/" + id);
+  if (!sent) redirect("/admin/sikayet/" + id + "?epostahata=gonderilemedi");
+  await log(admin.id, "SEND_COMPLAINT_EMAIL", "Complaint", id, "Alıcı: " + to + " · Konu: " + subject);
+  redirect("/admin/sikayet/" + id + "?epostagonderildi=1");
 }
