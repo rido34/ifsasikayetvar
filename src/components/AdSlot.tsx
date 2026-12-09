@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import AdTracker from "@/components/AdTracker";
 
-type AdSlotName = "home-top" | "home-middle" | "home-bottom" | "home-footer" | "global-top" | "global-bottom" | "contact-top" | "contact-bottom" | "help-top" | "help-bottom" | "legal-top" | "legal-bottom" | "packages-top" | "packages-bottom";
+type AdSlotName = "home-top" | "home-middle" | "home-bottom" | "home-footer" | "global-top" | "global-bottom";
 
 export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   const setting = await db.setting.findUnique({ where: { key: `ad:${slot}` } });
