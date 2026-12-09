@@ -102,9 +102,6 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
             about: { "@type": "Organization", name: c.company.name, url: `${base}/firma/${c.company.slug}` },
             articleSection: c.category.name,
             ...(c.attachments.find((a) => a.kind === "PHOTO") && { image: `${base}/api/uploads/${c.attachments.find((a) => a.kind === "PHOTO")!.name}` }),
-            interactionStatistic: [
-              { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: c.replies.length + comments.filter((m) => m.status === "APPROVED").length },
-            ],
             isPartOf: { "@type": "WebSite", name: SITE_NAME, url: base },
           }}
         />
