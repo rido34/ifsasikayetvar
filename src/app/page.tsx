@@ -32,8 +32,8 @@ const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi 
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
 export default async function Home() {
-  const [{ featured, popular, samples, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(8), showcaseCompanies(8).catch(() => [])]);
-  const { user, mine } = await meTooViewer([...featured, ...popular, ...samples].map((c) => c.id));
+  const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(8), showcaseCompanies(8).catch(() => [])]);
+  const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
   const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
     <NabizProvider initial={nabiz} interval={25000} limit={8}>
@@ -80,20 +80,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {samples.length > 0 && (
-        <section className="mx-auto mt-8 max-w-6xl px-4" aria-labelledby="ceo-ornek-sikayetler" data-testid="ceo-sample-section">
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 id="ceo-ornek-sikayetler" className="text-xl font-black">📌 CEO için atanan şikâyetler</h2>
-              <p className="mt-1 text-xs text-slate-500">Yapay zekâ tarafından oluşturulmuş temsili örneklerdir; gerçek tüketici deneyimi değildir.</p>
-            </div>
-            <Link href="/sikayetler" className="text-sm font-bold text-indigo-700 hover:underline">Tüm şikâyetler →</Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {samples.map((c) => <ComplaintCard key={c.id} c={c} meToo={{ count: c.meTooCount, mine: mine.has(c.id), isAuthor: user?.id === c.user.id, loggedIn: !!user }} />)}
-          </div>
-        </section>
-      )}
       <PulseBoard />
       <TvShowcase />
       <GlobalAdRails />
