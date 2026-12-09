@@ -35,6 +35,20 @@ export default async function Packages({ searchParams }: { searchParams: Promise
           </div>
           <div className="mt-10">
             <PlanCards cards={toCards(plans)} initialPeriod={parsePeriod(donem) ?? "MONTHLY"} currentTier={current} />
+            <section className="mt-10 rounded-2xl border border-white/15 bg-white/[0.06] p-4 sm:p-6" aria-labelledby="plan-compare-title">
+              <div className="mb-4 text-center"><h2 id="plan-compare-title" className="text-xl font-extrabold text-white sm:text-2xl">Paket özelliklerini karşılaştırın</h2><p className="mt-1 text-sm text-slate-200">İhtiyacınıza uygun özellikleri tek tabloda inceleyin.</p></div>
+              <div className="overflow-x-auto rounded-xl border border-white/10">
+                <table className="w-full min-w-[620px] border-collapse text-left text-sm">
+                  <thead><tr className="bg-white/10"><th scope="col" className="px-4 py-3 font-bold text-white">Özellik</th>{toCards(plans).map((plan)=><th key={plan.tier} scope="col" className="px-4 py-3 font-bold text-white">{plan.name}</th>)}</tr></thead>
+                  <tbody>{Array.from(new Map(toCards(plans).flatMap((plan)=>plan.perks.map((perk)=>[perk.text,perk] as const))).values()).map((perk)=>(
+                    <tr key={perk.text} className="border-t border-white/10 odd:bg-white/[0.025]">
+                      <th scope="row" className="px-4 py-3 font-medium text-slate-100">{perk.text}</th>
+                      {toCards(plans).map((plan)=>{const item=plan.perks.find((entry)=>entry.text===perk.text);return <td key={plan.tier} className="px-4 py-3 text-center text-slate-200">{item ? item.soon ? <span className="text-amber-200">Yakında</span> : <span className="font-bold text-emerald-300" aria-label="Dahil">✓</span> : <span className="text-slate-400" aria-label="Dahil değil">—</span>}</td>;})}
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </section>
           </div>
           <div className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-2">
             <section className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 text-sm text-slate-100" data-testid="packages-fair">
