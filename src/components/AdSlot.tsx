@@ -43,7 +43,7 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
               <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="ad-slot-link block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} className={`ad-slot-image w-full rounded-xl ${fit}`} loading="lazy" />
-                {(ad.title || ad.bodyText) && <div className={`space-y-2 px-2 py-3 ${textMotion}`}><strong className="block text-base font-black">{ad.title}</strong>{ad.bodyText && <p className="text-sm leading-relaxed">{ad.bodyText}</p>}<span className="inline-flex rounded-full bg-rose-700 px-4 py-2 text-xs font-extrabold text-white">{ad.buttonText || "İncele"} ↗</span></div>
+                {(ad.title || ad.bodyText) && <div className={`space-y-2 px-2 py-3 ${textMotion}`}><strong className="block text-base font-black">{ad.title}</strong>{ad.bodyText && <p className="text-sm leading-relaxed">{ad.bodyText}</p>}<span className="inline-flex rounded-full bg-rose-700 px-4 py-2 text-xs font-extrabold text-white">{ad.buttonText || "İncele"} ↗</span></div>}
               </a>
             )}
           </AdTracker>
