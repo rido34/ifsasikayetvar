@@ -76,18 +76,19 @@ function Empty({ icon, title, text, href, cta, dark }: { icon: string; title: st
 }
 
 type SourceCase = { id: string; title: string; url: string; source: string; publishedAt: string | null; summary: string; kind: string };
+type SourceCasePayload = { items?: SourceCase[] };
 
 export function NewestFeed({ dark }: { dark?: boolean }) {
   const [cases, setCases] = useState<SourceCase[]>([]);
   useEffect(() => {
     let active = true;
-    fetch("/api/gundem", { cache: "no-store" }).then((r) => r.ok ? r.json() : null)
-      .then((payload) => { if (active && payload?.items) setCases(payload.items.filter((item: SourceCase) => item.kind === "kaynakli-vaka").slice(0, 10)); })
+    fetch("/api/gundem", { cache: "no-store" }).then((r) => r.ok ? r.json() as Promise<SourceCasePayload> : null)
+      .then((payload: SourceCasePayload | null) => { if (active && payload?.items) setCases(payload.items.filter((item) => item.kind === "kaynakli-vaka").slice(0, 10)); })
       .catch(() => undefined);
     return () => { active = false; };
   }, []);
   const { data, fresh, now } = useNabiz();
-  if (!data.newest.length)
+  if (!data.newest.length && !cases.length)
     return <Empty dark={dark} icon="🌅" title="Henüz ortalık sessiz" text="Yayına giren ilk şikayet burada belirecek. İlk sesi sen ver." href="/sikayet-yaz" cta="Şikayet yaz" />;
   return (
     <ul className="relative before:absolute before:bottom-3 before:left-[0.65rem] before:top-3 before:w-px before:bg-slate-300/60" data-testid="feed-new">
