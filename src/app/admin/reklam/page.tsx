@@ -12,6 +12,8 @@ const slots = [
   { id: "home-middle", title: "Ana sayfa içerik arası reklam", note: "Ana sayfa içerik bölümleri arasında büyük yatay reklam." },
   { id: "home-bottom", title: "Ana sayfa alt banner", note: "Ana sayfa firma alanlarından önce büyük yatay reklam." },
   { id: "home-footer", title: "Ana sayfa kapanış reklamı", note: "Ana sayfanın alt bölümünde, footer öncesinde." },
+  { id: "packages-top", title: "Paketler sayfası · Üst banner", note: "Firma paketleri sayfasının en üstünde görünür." },
+  { id: "packages-bottom", title: "Paketler sayfası · Alt banner", note: "Firma paketleri sayfasının alt bölümünde görünür." },
   { id: "global-left", title: "Site geneli · Sol dikey reklam", note: "Geniş masaüstünde sol kenarda 300×600 dikey pano; telefon ve tablette sayfa üstünde görünür." },
   { id: "global-right", title: "Site geneli · Sağ dikey reklam", note: "Geniş masaüstünde sağ kenarda 300×600 dikey pano; telefon ve tablette sayfa üstünde görünür." },
 ];
