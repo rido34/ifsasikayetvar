@@ -14,10 +14,6 @@ const slots = [
   { id: "home-footer", title: "Ana sayfa kapanış reklamı", note: "Ana sayfanın alt bölümünde, footer öncesinde." },
   { id: "global-left", title: "Site geneli · Sol dikey reklam", note: "Geniş masaüstünde sol kenarda 300×600 dikey pano; telefon ve tablette sayfa üstünde görünür." },
   { id: "global-right", title: "Site geneli · Sağ dikey reklam", note: "Geniş masaüstünde sağ kenarda 300×600 dikey pano; telefon ve tablette sayfa üstünde görünür." },
-  ...(["contact","help","legal","packages"] as const).flatMap(page => [
-    { id: `${page}-top`, title: `${page === "contact" ? "İletişim" : page === "help" ? "Yardım" : page === "legal" ? "Yasal" : "Paketler"} · Üst banner`, note: "Sayfanın ana içeriğinden önce; masaüstü ve mobil uyumlu." },
-    { id: `${page}-bottom`, title: `${page === "contact" ? "İletişim" : page === "help" ? "Yardım" : page === "legal" ? "Yasal" : "Paketler"} · Alt banner`, note: "Sayfa içeriğinin sonunda; mobil uyumlu." },
-  ]),
 ];
 
 export default async function AdminAds({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -35,7 +31,7 @@ export default async function AdminAds({ searchParams }: { searchParams: Promise
       {params.saved && <p className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">Reklam alanı kaydedildi.</p>}
       {params.error && <p className="mt-5 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">Geçersiz alan veya bağlantı. Görsel ve hedef adres https:// ile başlamalı.</p>}
       <AdminAdsForm slots={prepared} />
-      <p className="mt-5 text-xs leading-5 text-slate-500">Reklamlar “Reklam / Sponsorlu” etiketiyle gösterilir. Bu alanlar organik şikâyet sıralamasını, firma puanlarını veya çözüm oranlarını değiştirmez. Gösterim ve tıklamalar otomatik sayılır. Yayın tarihleri geldiğinde reklam otomatik açılır, bitiş tarihi geçince kapanır.</p>
+      <p className="mt-5 text-xs leading-5 text-slate-500">Reklamlar “Reklam / Sponsorlu” etiketiyle gösterilir. Bu alanlar organik şikâyet sıralamasını, firma puanlarını veya çözüm oranlarını değiştirmez. Tüm site sayfalarında ortak üst/alt banner ve yan reklamlar; ana sayfada ek vitrin alanları kullanılır. Gösterim ve tıklamalar otomatik sayılır. Yayın tarihleri geldiğinde reklam otomatik açılır, bitiş tarihi geçince kapanır.</p>
     </main>
   );
 }
