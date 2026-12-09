@@ -9,6 +9,9 @@ const TONES: Record<AvatarStyle | "anon", { bg: string; fg: string; hair: string
 
 /** Profil fotoğrafı (varsa) ya da otomatik üretilen nötr siluet. `anon`: anonim üye (her zaman nötr siluet). */
 export default function Avatar({ avatarKey, style = "notr", anon = false, label, className = "h-10 w-10" }: { avatarKey?: string | null; style?: AvatarStyle; anon?: boolean; label?: string; className?: string }) {
+  if (avatarKey?.startsWith("demo-") && !anon) {
+    return <img src={"/avatars/" + avatarKey} alt={label ?? "Sanal örnek profil görseli"} loading="lazy" width={64} height={64} className={`${className} shrink-0 rounded-full border border-slate-200 bg-slate-100 object-cover`} />;
+  }
   if (avatarKey && !anon) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
