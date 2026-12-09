@@ -44,7 +44,7 @@ const TABS = [
   ["firmapremium", "Firma paketleri"],
   ["rapor", "Günlük rapor"],
   ["tanitim", "Şikayet tanıtımı"],
-  ["ornekler", "Örnek içerikler"],
+  ["ornekler", "CEO için atanan şikayetler"],
 ] as const;
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
@@ -810,8 +810,8 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
   return (
     <div className="space-y-5" data-testid="sample-content-admin">
       <section className="card space-y-3 p-5">
-        <h2 className="text-lg font-extrabold">🧪 300 örnek şikâyet içeriği</h2>
-        <p className="text-sm leading-6 text-slate-600">Bu paket gerçek müşteri bildirimlerinden oluşmaz. Kurgusal adlar ve yalnızca demo amacıyla oluşturulmuş örnek firma kayıtları kullanılır. Yayında her kayıtta “Örnek içerik · Kurgu” etiketi görünür; örnek sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
+        <h2 className="text-lg font-extrabold">🧪 300 CEO için atanan şikâyet içeriği</h2>
+        <p className="text-sm leading-6 text-slate-600">Bu paket gerçek müşteri bildirimlerinden oluşmaz. Kurgusal adlar ve yalnızca demo amacıyla oluşturulmuş örnek firma kayıtları kullanılır. Yayında her kayıtta “CEO için atanan şikayetler” etiketi görünür; örnek sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">300</b><span className="text-xs text-slate-500">Hazır örnek kayıt</span></div>
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Panele aktarılmış</span></div>
@@ -820,7 +820,7 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "İçe aktarmayı onaylamak için kutuyu işaretleyin." : error === "kategori" ? "Gerekli kategoriler veritabanında bulunamadı. Önce kategori tohumlamasını çalıştırın." : error}</p>}
         {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {message} yeni örnek içerik onaylandı. Tekrar çalıştırmak mevcut kayıtları çoğaltmaz.</p>}
         <form action={importAndApproveSampleComplaints} className="space-y-3 border-t border-slate-100 pt-4">
-          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
+          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “CEO için atanan şikayetler · Kurgu” etiketiyle onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
           <button className="btn-primary">Örneklerin tamamını panele aktar ve onayla</button>
         </form>
       </section>
