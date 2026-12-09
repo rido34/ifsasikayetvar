@@ -24,7 +24,7 @@ import { countAudience } from "@/lib/announce";
 import { mailEnabled } from "@/lib/mail";
 import { collectReport, REPORT_LAST_KEY, REPORT_TO, type ReportEnv } from "@/lib/daily-report";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint, closeCommentReport, closeContact, closeReport, decideRemoval, promoteExistingComplaints, importAndApproveSampleComplaints, rejectClaim, rejectComment, rejectComplaint, removeComplaint } from "@/app/actions/admin";
+import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint, closeCommentReport, closeContact, closeReport, decideRemoval, promoteExistingComplaints, removeComplaintPromotion, removeAllComplaintPromotions, importAndApproveSampleComplaints, rejectClaim, rejectComment, rejectComplaint, removeComplaint } from "@/app/actions/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Yönetim Paneli" };
@@ -94,8 +94,9 @@ async function DailyReportAdmin({ error, message }: { error?: string; message?: 
 
 async function PromotionAdmin({ error, message }: { error?: string; message?: string }) {
   const now = new Date();
-  const [active, total] = await Promise.all([
-    db.complaint.findMany({ where: { status: "APPROVED", promotionUntil: { gt: now } }, orderBy: { promotionUntil: "desc" }, take: 12, include: { company: true } }),
+  const [active, activeCount, total] = await Promise.all([
+    db.complaint.findMany({ where: { status: "APPROVED", promotionUntil: { gt: now } }, orderBy: { promotionUntil: "desc" }, take: 100, include: { company: true } }),
+    db.complaint.count({ where: { status: "APPROVED", promotionUntil: { gt: now } } }),
     db.complaint.count({ where: { status: "APPROVED" } }),
   ]);
   return (
@@ -105,7 +106,7 @@ async function PromotionAdmin({ error, message }: { error?: string; message?: st
         <p className="text-sm leading-6 text-slate-600">Yeni onaylanan her şikayet otomatik olarak 7 gün tanıtım alanına alınır. Tanıtım hedefi şikayet başına 10.000–20.000 görüntülenmedir; bu bir erişim hedefidir, garanti edilmiş trafik değildir. Görüntülenme, beğeni ve “Bana da oldu” sayaçları yalnızca gerçek ziyaretçi etkileşimlerinden oluşur.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Yayındaki şikayet</span></div>
-          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{active.length}</b><span className="text-xs text-slate-500">Listelenen aktif tanıtım</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{activeCount}</b><span className="text-xs text-slate-500">Aktif tanıtım</span></div>
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl">7 gün</b><span className="text-xs text-slate-500">Otomatik tanıtım süresi</span></div>
         </div>
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "Toplu tanıtım için onay kutusunu işaretleyin." : error}</p>}
@@ -117,8 +118,20 @@ async function PromotionAdmin({ error, message }: { error?: string; message?: st
         </form>
       </div>
       <div className="card divide-y divide-slate-100">
-        <div className="p-4 font-bold">Aktif tanıtımlar</div>
-        {!active.length ? <p className="p-4 text-sm text-slate-500">Şu anda aktif tanıtım kaydı yok.</p> : active.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={`/sikayet/${c.id}`} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · Gerçek görüntülenme: {c.views} · Gerçek “Bana da oldu”: {c.meTooCount}</p></div><span className="text-xs text-emerald-700">Bitiş: {formatDate(c.promotionUntil!)}</span></div>)}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div><b>Aktif tanıtımlar</b><p className="text-xs text-slate-500">{activeCount} şikâyetin tanıtımı açık.</p></div>
+          <form action={removeAllComplaintPromotions} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="back" value="/admin?sekme=tanitim" />
+            <label className="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" name="confirm" value="yes" required /> Tüm aktif tanıtımları kaldırmayı onaylıyorum</label>
+            <button className="btn-danger" disabled={!activeCount}>Tüm tanıtımları kaldır</button>
+          </form>
+        </div>
+        {!active.length ? <p className="p-4 text-sm text-slate-500">Şu anda aktif tanıtım kaydı yok.</p> : active.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
+          <div><Link href={`/sikayet/${c.id}`} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · Gerçek görüntülenme: {c.views} · Gerçek “Bana da oldu”: {c.meTooCount}</p></div>
+          <div className="flex items-center gap-3"><span className="text-xs text-emerald-700">Bitiş: {formatDate(c.promotionUntil!)}</span>
+            <form action={removeComplaintPromotion}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="back" value="/admin?sekme=tanitim" /><button className="btn-danger">Tanıtımdan kaldır</button></form>
+          </div>
+        </div>)}
       </div>
     </div>
   );
