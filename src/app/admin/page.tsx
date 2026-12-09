@@ -22,7 +22,7 @@ import { countAudience } from "@/lib/announce";
 import { mailEnabled } from "@/lib/mail";
 import { collectReport, REPORT_LAST_KEY, REPORT_TO, type ReportEnv } from "@/lib/daily-report";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint, closeCommentReport, closeContact, closeReport, decideRemoval, rejectClaim, rejectComment, rejectComplaint, removeComplaint } from "@/app/actions/admin";
+import { sendAnnouncementAction, approveClaim, approveComment, approveComplaint, closeCommentReport, closeContact, closeReport, decideRemoval, promoteExistingComplaints, rejectClaim, rejectComment, rejectComplaint, removeComplaint } from "@/app/actions/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Yönetim Paneli" };
@@ -42,6 +42,7 @@ const TABS = [
   ["dikkat", "Dikkat listesi"],
   ["firmapremium", "Firma paketleri"],
   ["rapor", "Günlük rapor"],
+  ["tanitim", "Şikayet tanıtımı"],
 ] as const;
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
@@ -62,6 +63,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     db.supportTicket.count({ where: { status: "NEW" } }),
     Promise.all([db.scamReport.count({ where: { status: "PENDING" } }), db.scamObjection.count({ where: { status: "NEW" } })]).then(([a, b]) => a + b),
     db.firmPremiumRequest.count({ where: { status: "PENDING" } }),
+    db.complaint.count({ where: { status: "APPROVED", promotionUntil: { gt: new Date() } } }),
   ]);
 
   return (
@@ -90,6 +92,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {sekme === "firmapremium" && <FirmPremiumAdmin back={back} error={hata} message={mesaj} />}
         {sekme === "mavitik" && <BlueTicks back={back} error={hata} message={mesaj} />}
         {sekme === "rapor" && <DailyReportAdmin error={hata} message={mesaj} />}
+        {sekme === "tanitim" && <PromotionAdmin error={hata} message={mesaj} />}
       </div>
     </div>
   );
@@ -117,6 +120,38 @@ async function DailyReportAdmin({ error, message }: { error?: string; message?: 
         <p>Dün: {v(d.visitorsYesterday)} · Bugün: {v(d.visitorsToday)}</p>
         <p>Üye: +{c.uye24} (24 sa) / {c.uyeT} toplam · Şikayet: +{c.sikayet24} / {c.sikayetT} toplam · Bana da oldu: +{c.banadaoldu24} / {c.banadaolduT}</p>
         <p className="text-xs text-slate-500">Ziyaretçi sayımı {d.trackingSince ?? "—"} tarihinde başladı (çerezsiz, ham IP saklanmaz; bot, yönetim ve dosya istekleri sayılmaz).</p>
+      </div>
+    </div>
+  );
+}
+
+async function PromotionAdmin({ error, message }: { error?: string; message?: string }) {
+  const now = new Date();
+  const [active, total] = await Promise.all([
+    db.complaint.findMany({ where: { status: "APPROVED", promotionUntil: { gt: now } }, orderBy: { promotionUntil: "desc" }, take: 12, include: { company: true } }),
+    db.complaint.count({ where: { status: "APPROVED" } }),
+  ]);
+  return (
+    <div className="space-y-5" data-testid="complaint-promotion-admin">
+      <div className="card space-y-3 p-5">
+        <h2 className="text-lg font-extrabold">🚀 Otomatik şikayet tanıtımı</h2>
+        <p className="text-sm leading-6 text-slate-600">Yeni onaylanan her şikayet otomatik olarak 7 gün tanıtım alanına alınır. Tanıtım hedefi şikayet başına 10.000–20.000 görüntülenmedir; bu bir erişim hedefidir, garanti edilmiş trafik değildir. Görüntülenme, beğeni ve “Bana da oldu” sayaçları yalnızca gerçek ziyaretçi etkileşimlerinden oluşur.</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Yayındaki şikayet</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl tabular-nums">{active.length}</b><span className="text-xs text-slate-500">Listelenen aktif tanıtım</span></div>
+          <div className="rounded-xl bg-slate-50 p-3"><b className="block text-xl">7 gün</b><span className="text-xs text-slate-500">Otomatik tanıtım süresi</span></div>
+        </div>
+        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "Toplu tanıtım için onay kutusunu işaretleyin." : error}</p>}
+        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✅ {message} yayındaki şikayet 7 gün boyunca tanıtım alanına alındı.</p>}
+        <form action={promoteExistingComplaints} className="space-y-3 border-t border-slate-100 pt-4">
+          <p className="text-sm font-semibold">Mevcut yayındaki tüm şikayetleri de tanıtıma dahil et.</p>
+          <label className="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> {total} yayındaki şikayetin tamamını 7 gün süreyle tanıtım alanına almayı onaylıyorum.</label>
+          <button className="btn-primary">Mevcut şikayetleri tanıtıma al</button>
+        </form>
+      </div>
+      <div className="card divide-y divide-slate-100">
+        <div className="p-4 font-bold">Aktif tanıtımlar</div>
+        {!active.length ? <p className="p-4 text-sm text-slate-500">Şu anda aktif tanıtım kaydı yok.</p> : active.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={`/sikayet/${c.id}`} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · Gerçek görüntülenme: {c.views} · Gerçek “Bana da oldu”: {c.meTooCount}</p></div><span className="text-xs text-emerald-700">Bitiş: {formatDate(c.promotionUntil!)}</span></div>)}
       </div>
     </div>
   );
