@@ -33,7 +33,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
         <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200">{c.company.name}</Link>
         {featured && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-bold text-amber-800" data-testid="featured-label">⭐ Öne çıkan</span>}
         {promoted && <span className="rounded-full bg-indigo-100 px-2.5 py-1 font-bold text-indigo-800" data-testid="promotion-label">🚀 Tanıtımda</span>}
-        {c.isSample && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-bold text-amber-900" data-testid="sample-content-label">Örnek içerik · Kurgu</span>}
+        {c.isSample && <span className="text-[11px] font-semibold text-slate-500" data-testid="sample-content-label">ifşa şikayet var ceo için atanan şikayetler</span>}
         <span className="text-slate-400">{c.category.name}</span>
         {c.resolved ? (
           <span className="ml-auto rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-700">✓ Çözüldü</span>
@@ -46,6 +46,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
       <Link href={`/sikayet/${c.id}`}>
         <h3 className="text-base font-bold leading-snug text-slate-900 hover:text-brand-700">{c.title}</h3>
         <p className="mt-1.5 text-sm text-slate-600">{excerpt(c.body)}</p>
+        {c.isSample && <p className="mt-1 text-[10px] text-slate-400">CEO çalışması kapsamında yapay zekâ tarafından oluşturulmuş temsili içeriktir; gerçek bir tüketici deneyimi değildir.</p>}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">
         <Author user={displayUser} anonymous={c.anonymous} nameClass="" />·<span>{timeAgo(c.createdAt)}</span>{c._count?.comments !== undefined && <>·<span>💬 Yorumlar</span></>}

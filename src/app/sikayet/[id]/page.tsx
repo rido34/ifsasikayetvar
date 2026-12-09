@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const c = await load((await params).id);
   // Yok / yayında değil: 404 başlığı + arama motorlarına kapalı
   if (!c || c.status !== "APPROVED") return { title: "Şikayet bulunamadı", robots: { index: false, follow: false } };
-  if (c.isSample) return { title: "Örnek içerik · Kurgu", robots: { index: false, follow: false } };
+  if (c.isSample) return { title: "CEO çalışması · Temsili içerik", robots: { index: false, follow: false } };
   const st = complaintShareStatus(c.resolved, c.replies.some((r) => r.isCompany));
   const title = `${c.title} | ${c.company.name} Şikayeti`;
   const description = excerpt(`${st.label} · ${c.company.name} şikayeti: ${c.body}`, 155);
@@ -134,14 +134,14 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{c.company.name}</Link>
           {firmTier && <PremiumFirmBadge small tier={firmTier} />}
-          {c.isSample && <span className="rounded-full bg-amber-100 px-3 py-1 font-bold text-amber-900">Örnek içerik · Kurgu</span>}
+          {c.isSample && <span className="text-xs font-semibold text-slate-500">ifşa şikayet var ceo için atanan şikayetler</span>}
           {c.resolved && <span className="rounded-full bg-brand-100 px-3 py-1 font-bold text-brand-700">✓ Çözüldü</span>}
           {c.promotionUntil && c.promotionUntil > new Date() && <span className="rounded-full bg-indigo-100 px-3 py-1 font-bold text-indigo-800">🚀 Tanıtımda</span>}
           {!c.resolved && hasCompanyReply && <span className="rounded-full bg-sky-100 px-3 py-1 font-bold text-sky-700">Firma Yanıtladı</span>}
           {!c.resolved && !hasCompanyReply && <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-700">Takipte</span>}
         </div>
         <h1 className="mt-4 text-2xl font-extrabold leading-tight md:text-3xl">{c.title}</h1>
-        {c.isSample && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-950">Bu sayfa, platformun işleyişini göstermek için hazırlanmış tamamen kurgusal bir örnektir. Gerçek bir tüketici deneyimi veya gerçek firma bildirimi değildir.</p>}
+        {c.isSample && <p className="mt-2 text-xs text-slate-400">CEO çalışması kapsamında yapay zekâ tarafından oluşturulmuş temsili içeriktir; gerçek bir tüketici deneyimi veya gerçek firma bildirimi değildir.</p>}
         <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-400">
           <Author user={authorUser} anonymous={c.anonymous} size="h-7 w-7" nameClass="font-semibold text-slate-600" />
           <span title={formatDate(c.createdAt)}>{timeAgo(c.createdAt)}</span>
