@@ -8,6 +8,8 @@ import LogoUpload from "@/components/forms/LogoUpload";
 import CompanyEmailForm from "@/components/forms/CompanyEmailForm";
 import FirmPremiumPanel from "@/components/FirmPremiumPanel";
 import CompanyAdRequestForm from "@/components/company/CompanyAdRequestForm";
+import CompanyAdHistory from "@/components/company/CompanyAdHistory";
+import { listCompanyOwnAds } from "@/lib/company-ads";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Firma Paneli" };
@@ -16,8 +18,9 @@ export default async function CompanyPanel({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const user = await requireUser("/firma-paneli");
   if (!user.companyId || !user.company) redirect("/profil");
-  const [stats, complaints] = await Promise.all([
+  const [stats, complaints, adRequests] = await Promise.all([
     companyStats(user.companyId),
+    listCompanyOwnAds(user.companyId),
     db.complaint.findMany({
       where: { companyId: user.companyId, status: "APPROVED" },
       orderBy: { approvedAt: "desc" },
@@ -36,6 +39,7 @@ export default async function CompanyPanel({ searchParams }: { searchParams: Pro
       </div>
       <FirmPremiumPanel company={user.company} ok={sp.sablon} err={sp.sablonHata} />
       <CompanyAdRequestForm />
+      <CompanyAdHistory items={adRequests} />
       <LogoUpload name={user.company.name} logoKey={user.company.logoKey} />
       <CompanyEmailForm current={user.company.contactEmail} />
       <h2 className="mb-3 mt-8 text-lg font-bold">Şikayetler</h2>
