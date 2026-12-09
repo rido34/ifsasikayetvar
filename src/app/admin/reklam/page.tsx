@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import AdminAdsForm from "@/components/admin/AdminAdsForm";
+import AdCampaignManager from "@/components/admin/AdCampaignManager";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reklam Yönetimi" };
@@ -27,8 +28,9 @@ const slots = [
 export default async function AdminAds({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   await requireAdmin();
   const params = await searchParams;
-  const rows = await db.setting.findMany({ where: { key: { in: slots.map(s => `ad:${s.id}`) } } });
+  const rows = await db.setting.findMany({ where: { key: { in: [...slots.map(s => `ad:${s.id}`), "ad:campaigns"] } } });
   const values = new Map(rows.map(r => [r.key, r.value]));
+  let campaigns: {id:string;slot:string;title:string;mediaType:string;priority:number;startAt:string|null;endAt:string|null;enabled:boolean}[]=[]; try { campaigns=JSON.parse(values.get("ad:campaigns")||"[]"); if(!Array.isArray(campaigns)) campaigns=[]; } catch {}
   const prepared = slots.map(slot => { let data: {title?:string;imageUrl?:string;videoUrl?:string;targetUrl?:string;mediaType?:string;frameColor?:string;frameStyle?:string;animation?:string;enabled?:boolean;startAt?:string|null;endAt?:string|null} = {}; try { data=JSON.parse(values.get(`ad:${slot.id}`)||"{}"); } catch {} return {...slot,data}; });
   return (
     <main className="mx-auto max-w-6xl px-4 py-7">
@@ -39,6 +41,7 @@ export default async function AdminAds({ searchParams }: { searchParams: Promise
       {params.saved && <p className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">Reklam alanı kaydedildi.</p>}
       {params.error && <p className="mt-5 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">Geçersiz alan veya bağlantı. Görsel ve hedef adres https:// ile başlamalı.</p>}
       <AdminAdsForm slots={prepared} />
+      <AdCampaignManager campaigns={campaigns} />
       <p className="mt-5 text-xs leading-5 text-slate-500">Reklamlar “Reklam / Sponsorlu” etiketiyle gösterilir. Bu alanlar organik şikâyet sıralamasını, firma puanlarını veya çözüm oranlarını değiştirmez. Tüm site sayfalarında ortak üst/alt banner ve yan reklamlar; ana sayfada ek vitrin alanları kullanılır. Gösterim ve tıklamalar otomatik sayılır. Yayın tarihleri geldiğinde reklam otomatik açılır, bitiş tarihi geçince kapanır.</p>
     </main>
   );
