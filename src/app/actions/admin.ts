@@ -288,15 +288,9 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
   const companies = await db.company.findMany({ where: { slug: { in: companyRows.map((c) => c.slug) } } });
   const companyBySlug = new Map(companies.map((c) => [c.slug.replace("ornek-demo-", ""), c]));
 
-  const anonymousUser = { id: "sample-user-anonymous", email: "sample-anonymous@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: "Anonim Örnek", role: "USER" };
-  const namedUsers = records.filter((r) => r.authorType !== "ANONYMOUS").map((r) => ({
-    id: "sample-author-" + r.id, email: r.id + "@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: r.displayAuthor, role: "USER",
-  }));
-  const userRows = [anonymousUser, ...namedUsers];
-  const existingUsers = await db.user.findMany({ where: { id: { in: userRows.map((u) => u.id) } }, select: { id: true } });
-  const existingUserIds = new Set(existingUsers.map((u) => u.id));
-  const missingUsers = userRows.filter((u) => !existingUserIds.has(u.id));
-  if (missingUsers.length) await db.user.createMany({ data: missingUsers });
+  const anonymousUser = { id: "sample-user-anonymous", email: "sample-anonymous@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: "Örnek Kullanıcı", role: "USER" };
+  const existingSampleUser = await db.user.findUnique({ where: { id: anonymousUser.id }, select: { id: true } });
+  if (!existingSampleUser) await db.user.create({ data: anonymousUser });
 
   const now = new Date();
   const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -313,8 +307,8 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
         id: r.id, title: r.title, body: r.body, searchText: normalizeTr(r.title + " " + r.body),
         status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
         ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
-        views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true,
-        promotionUntil: until, userId: anonymous ? anonymousUser.id : "sample-author-" + r.id,
+        views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true, guestName: anonymous ? null : r.displayAuthor,
+        promotionUntil: until, userId: anonymousUser.id,
         companyId: company.id, categoryId: category.id,
       };
     }),
