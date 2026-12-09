@@ -318,7 +318,7 @@ const AGG_SQL =
   'SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, co."logoKey" AS logoKey, COUNT(c."id") AS total, ' +
   'COALESCE(SUM(EXISTS(SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1)), 0) AS answered, ' +
   'COALESCE(SUM(c."resolved"), 0) AS resolved, AVG(c."rating") AS avgRating, COUNT(c."rating") AS rated, COALESCE(SUM(c."meTooCount"), 0) AS meToo, ' + TOP_PLACEMENT_SQL + ' AS top ' +
-  'FROM "Company" co LEFT JOIN "Complaint" c ON c."companyId" = co."id" AND c."status" = \'APPROVED\' ';
+  'FROM "Company" co LEFT JOIN "Complaint" c ON c."companyId" = co."id" AND c."status" = \'APPROVED\' AND c."isSample" = 0 ';
 
 function agg(r: Row): CompanyAgg {
   return {
@@ -330,13 +330,13 @@ function agg(r: Row): CompanyAgg {
 export async function companiesList(qn: string, page: number, per: number): Promise<{ items: CompanyAgg[]; total: number; all: number }> {
   const db = d1();
   const pat = `%${likeEsc(qn)}%`;
-  const where = qn ? 'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' AND co."slug" != \'misafir-firma-onay-bekliyor\' ' : 'WHERE co."slug" != \'misafir-firma-onay-bekliyor\' ';
+  const where = qn ? 'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' AND co."slug" != \'misafir-firma-onay-bekliyor\' AND co."slug" NOT LIKE \'ornek-demo-%\' ' : 'WHERE co."slug" != \'misafir-firma-onay-bekliyor\' AND co."slug" NOT LIKE \'ornek-demo-%\' ';
   const bind = <T extends D1PreparedStatement>(st: T, ...extra: unknown[]) => (qn ? st.bind(pat, ...extra) : extra.length ? st.bind(...extra) : st);
   const lim = qn ? '?2 OFFSET ?3' : '?1 OFFSET ?2';
   const [items, cnt, all] = await db.batch<Row>([
     bind(db.prepare(AGG_SQL + where + `GROUP BY co."id" ORDER BY ${TOP_PLACEMENT_SQL} DESC, co."name" ASC LIMIT ${lim}`), per, (page - 1) * per),
     bind(db.prepare('SELECT COUNT(*) AS n FROM "Company" co ' + where)),
-    db.prepare('SELECT COUNT(*) AS n FROM "Company" WHERE "slug" != \'misafir-firma-onay-bekliyor\''),
+    db.prepare('SELECT COUNT(*) AS n FROM "Company" WHERE "slug" != \'misafir-firma-onay-bekliyor\' AND "slug" NOT LIKE \'ornek-demo-%\''),
   ]);
   return { items: items.results.map(agg), total: Number(cnt.results[0]?.n ?? 0), all: Number(all.results[0]?.n ?? 0) };
 }
@@ -350,7 +350,7 @@ const SCORE_SQL =
   'AVG(CASE WHEN r."fr" IS NOT NULL THEN MAX(0, (julianday(r."fr") - julianday(COALESCE(c."approvedAt", c."createdAt"))) * 24) END) AS avgH, ' +
   'SUM(CASE WHEN c."rating" IS NOT NULL THEN 1 ELSE 0 END) AS rated, AVG(c."rating") AS avgRating ' +
   'FROM "Complaint" c LEFT JOIN (SELECT "complaintId", MIN(datetime("createdAt")) AS fr FROM "Reply" WHERE "isCompany" = 1 GROUP BY "complaintId") r ON r."complaintId" = c."id" ' +
-  'WHERE c."status" = \'APPROVED\' ';
+  'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 ';
 function scoreRow(r: Row): ScoreInput {
   return { total: Number(r.total ?? 0), answered: Number(r.answered ?? 0), resolved: Number(r.resolved ?? 0), avgFirstResponseHours: r.avgH == null ? null : Number(r.avgH), rated: Number(r.rated ?? 0), avgRating: r.avgRating == null ? null : Number(r.avgRating) };
 }
@@ -372,7 +372,7 @@ export type WeeklyFirm = { id: string; name: string; slug: string; claimed: bool
 export type WeeklyData = { total: number; firms: WeeklyFirm[]; categories: { name: string; slug: string; n: number }[]; complaints: { id: string; title: string; meTooCount: number; company: string }[] };
 export async function weeklyData(start: Date, end: Date, limit = 10): Promise<WeeklyData> {
   const db = d1();
-  const W = `c."status" = 'APPROVED' AND c."approvedAt" IS NOT NULL AND ${TS('c."approvedAt"')} >= datetime(?1) AND ${TS('c."approvedAt"')} < datetime(?2)`;
+  const W = `c."status" = 'APPROVED' AND c."isSample" = 0 AND c."approvedAt" IS NOT NULL AND ${TS('c."approvedAt"')} >= datetime(?1) AND ${TS('c."approvedAt"')} < datetime(?2)`;
   const a = start.toISOString(), b = end.toISOString();
   const [t, f, k, m] = await db.batch<Row>([
     db.prepare(`SELECT COUNT(*) AS n FROM "Complaint" c WHERE ${W}`).bind(a, b),
@@ -417,9 +417,9 @@ export async function firmDashboard(companyId: string, weekStarts: Date[]): Prom
   const db = d1();
   const from = weekStarts[0].toISOString();
   const [rows, cats, wait] = await db.batch<Row>([
-    db.prepare(`SELECT ${TS('c."approvedAt"')} AS at, EXISTS (SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) AS ans FROM "Complaint" c WHERE c."companyId" = ?1 AND c."status" = 'APPROVED' AND c."approvedAt" IS NOT NULL AND ${TS('c."approvedAt"')} >= datetime(?2)`).bind(companyId, from),
-    db.prepare(`SELECT ca."name" AS name, COUNT(*) AS n FROM "Complaint" c JOIN "Category" ca ON ca."id" = c."categoryId" WHERE c."companyId" = ?1 AND c."status" = 'APPROVED' GROUP BY ca."id" ORDER BY n DESC LIMIT 6`).bind(companyId),
-    db.prepare(`SELECT c."id" AS id, c."title" AS title, ${TS('COALESCE(c."approvedAt", c."createdAt")')} AS at FROM "Complaint" c WHERE c."companyId" = ?1 AND c."status" = 'APPROVED' AND c."resolved" = 0 AND NOT EXISTS (SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) ORDER BY at ASC LIMIT 5`).bind(companyId),
+    db.prepare(`SELECT ${TS('c."approvedAt"')} AS at, EXISTS (SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) AS ans FROM "Complaint" c WHERE c."companyId" = ?1 AND c."status" = 'APPROVED' AND c."isSample" = 0 AND c."approvedAt" IS NOT NULL AND ${TS('c."approvedAt"')} >= datetime(?2)`).bind(companyId, from),
+    db.prepare(`SELECT ca."name" AS name, COUNT(*) AS n FROM "Complaint" c JOIN "Category" ca ON ca."id" = c."categoryId" WHERE c."companyId" = ?1 AND c."status" = 'APPROVED' AND c."isSample" = 0 GROUP BY ca."id" ORDER BY n DESC LIMIT 6`).bind(companyId),
+    db.prepare(`SELECT c."id" AS id, c."title" AS title, ${TS('COALESCE(c."approvedAt", c."createdAt")')} AS at FROM "Complaint" c WHERE c."companyId" = ?1 AND c."status" = 'APPROVED' AND c."isSample" = 0 AND c."resolved" = 0 AND NOT EXISTS (SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) ORDER BY at ASC LIMIT 5`).bind(companyId),
   ]);
   const weeks = weekStarts.map((d) => ({ start: d.toISOString(), complaints: 0, answered: 0 }));
   for (const r of rows.results) {
