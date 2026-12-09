@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
-type Item = { id: string; title: string; url: string; source: string; sourceUrl: string; publishedAt: string | null; summary: string; imageUrl: string | null; kind: "resmi-duyuru" | "sektor-haberi" };
+type Item = { id: string; title: string; url: string; source: string; sourceUrl: string; publishedAt: string | null; summary: string; imageUrl: string | null; kind: "resmi-duyuru" | "sektor-haberi" | "kaynakli-vaka" };
 type Payload = { updatedAt: string; stale: boolean; items: Item[]; sources: { name: string; url: string }[]; failures: string[] };
 
 const GUIDES = [
@@ -40,7 +40,7 @@ export default function GundemPage() {
     <div className="rounded-[2rem] bg-gradient-to-br from-[#17132e] via-[#28205c] to-[#14586b] p-6 text-white sm:p-9">
       <p className="text-xs font-black uppercase tracking-[.25em] text-amber-300">Resmî kaynaklardan otomatik güncellenir</p>
       <h1 className="mt-3 text-3xl font-black sm:text-5xl">Tüketici gündemi</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">Tüketicileri ilgilendiren resmî duyurular, hak hatırlatmaları ve sektör gelişmeleri. Her kaydın asıl bağlantısı ve yayın tarihi korunur; özetler bilgilendirme amaçlıdır.</p>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">Resmî duyuruların yanında, kamuya açık haber ve karar metinlerinden derlenen tüketici vakaları. Kaynaklı vakalar kullanıcı tarafından gönderilmiş şikâyet değildir; her kaydın asıl bağlantısı korunur.</p>
       <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-indigo-100">
         <span className="rounded-full bg-white/10 px-3 py-1.5">{data?.items.length ?? 0} içerik</span>
         <span>{data ? "Son kontrol: " + date(data.updatedAt) : "Resmî kaynaklar kontrol ediliyor…"}</span>
@@ -55,7 +55,7 @@ export default function GundemPage() {
         {data?.items.map((item) => <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
           <ArticleImage item={item} />
           <div className="flex flex-wrap items-center gap-2 px-1 pt-3 text-[11px] font-bold">
-            <span className={item.kind === "resmi-duyuru" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800" : "rounded-full bg-sky-50 px-2.5 py-1 text-sky-800"}>{item.kind === "resmi-duyuru" ? "Resmî duyuru" : "Sektör haberi"}</span>
+            <span className={item.kind === "resmi-duyuru" ? "rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800" : "rounded-full bg-sky-50 px-2.5 py-1 text-sky-800"}>{item.kind === "resmi-duyuru" ? "Resmî duyuru" : item.kind === "kaynakli-vaka" ? "Kaynaklı tüketici vakası" : "Sektör haberi"}</span>
             <span className="text-slate-500">{item.source}</span>
           </div>
           <h2 className="mt-2 px-1 text-base font-extrabold leading-snug text-slate-950">{item.title}</h2>

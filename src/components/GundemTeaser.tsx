@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type Item = { id: string; title: string; url: string; source: string; publishedAt: string | null; summary: string; imageUrl: string | null; kind: "resmi-duyuru" | "sektor-haberi" };
+type Item = { id: string; title: string; url: string; source: string; publishedAt: string | null; summary: string; imageUrl: string | null; kind: "resmi-duyuru" | "sektor-haberi" | "kaynakli-vaka" };
 type Payload = { items: Item[] };
 export default function GundemTeaser() {
   const [items, setItems] = useState<Item[]>([]);

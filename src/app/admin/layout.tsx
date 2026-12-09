@@ -18,8 +18,7 @@ const groups = [
     { href: "/admin?sekme=tumu", label: "Tüm şikâyetler", icon: "☷", detail: "Şikâyet arşivi" },
     { href: "/admin?sekme=kayitlar", label: "İşlem kayıtları", icon: "≡", detail: "Yönetici hareketleri" },
   ]},
-  { title: "ÜYE VE FİRMA", items: [
-    { href: "/admin/uyeler", label: "Üye yönetimi", icon: "♙", detail: "Üye arama ve hesap inceleme" },
+  { title: "FİRMA YÖNETİMİ", items: [
     { href: "/admin/firmalar", label: "Firma yönetimi", icon: "▣", detail: "Firma profilleri ve performans" },
     { href: "/admin/cuzdan", label: "Firma cüzdanları", icon: "₺", detail: "Bakiye, ödeme onayı ve reklam fiyatları" },
     { href: "/admin?sekme=sahiplenme", label: "Firma başvuruları", icon: "◇", detail: "Firma sahiplenme" },

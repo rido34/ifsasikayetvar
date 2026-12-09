@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Canlı Şikayet Akışı", descripti
 export default async function Canli() {
   const initial = await nabizData(20);
   return (
-    <NabizProvider initial={initial} interval={15000} limit={20}>
+    <NabizProvider initial={initial} interval={10000} limit={20}>
       <LiveWall />
     </NabizProvider>
   );

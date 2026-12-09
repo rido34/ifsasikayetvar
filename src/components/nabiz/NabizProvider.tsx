@@ -25,7 +25,7 @@ export default function NabizProvider({ initial, interval = 25000, limit = 8, ch
     if (busy.current) return;
     busy.current = true;
     try {
-      const r = await fetch(`/api/nabiz?n=${limit}`, { cache: "default" });
+      const r = await fetch(`/api/nabiz?n=${limit}`, { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const d = (await r.json()) as NabizData;
       const f = new Set<string>();
