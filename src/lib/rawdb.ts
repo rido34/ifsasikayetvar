@@ -196,7 +196,7 @@ export async function homeData() {
 // ---------- Ana sayfa "Nabız" (canlı bölümler) ----------
 // Tek D1 toplu çağrısı (batch) + isolate içinde 15 sn bellek önbelleği: sayfa ve /api/nabiz aynı veriyi paylaşır, böylece kalabalıkta bile
 // saniyede en fazla ~1/15 D1 turu yapılır (ücretsiz plan CPU'su düşük kalır). Yalnızca onaylı (APPROVED) şikayetler sayılır; sahte veri yok.
-export type NabizItem = { id: string; title: string; company: string; companySlug: string; category: string; icon: string; at: string; answered: boolean; rating: number | null; days: number | null; meTooCount: number };
+export type NabizItem = { id: string; title: string; company: string; companySlug: string; category: string; icon: string; at: string; answered: boolean; rating: number | null; days: number | null; meTooCount: number; isSample: boolean };
 export type NabizCompany = { name: string; slug: string; claimed: boolean; n: number; answered: number; resolved: number; total: number; meToo?: number };
 export type NabizData = {
   now: string;
@@ -208,7 +208,7 @@ export type NabizData = {
 };
 
 const NABIZ_ITEM_SQL =
-  'SELECT c."id" AS id, c."title" AS title, c."approvedAt" AS approvedAt, c."resolvedAt" AS resolvedAt, c."rating" AS rating, c."meTooCount" AS meTooCount, co."name" AS companyName, co."slug" AS companySlug, ca."name" AS categoryName, ca."icon" AS icon, ' +
+  'SELECT c."id" AS id, c."title" AS title, c."approvedAt" AS approvedAt, c."resolvedAt" AS resolvedAt, c."rating" AS rating, c."meTooCount" AS meTooCount, c."isSample" AS isSample, co."name" AS companyName, co."slug" AS companySlug, ca."name" AS categoryName, ca."icon" AS icon, ' +
   'EXISTS(SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) AS answered ' +
   'FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" JOIN "Category" ca ON ca."id" = c."categoryId" ';
 
@@ -222,7 +222,7 @@ function nabizItem(r: Row, kind: "new" | "resolved"): NabizItem {
   const days = kind === "resolved" && approved && resolvedAt ? Math.max(0, Math.floor((resolvedAt.getTime() - approved.getTime()) / 86400000)) : null;
   return {
     id: String(r.id), title: String(r.title), company: String(r.companyName), companySlug: String(r.companySlug), category: String(r.categoryName), icon: String(r.icon),
-    at: at.toISOString(), answered: !!Number(r.answered), rating: r.rating == null ? null : Number(r.rating), days, meTooCount: Number(r.meTooCount ?? 0),
+    at: at.toISOString(), answered: !!Number(r.answered), rating: r.rating == null ? null : Number(r.rating), days, meTooCount: Number(r.meTooCount ?? 0), isSample: !!Number(r.isSample),
   };
 }
 
@@ -245,8 +245,8 @@ export async function nabizData(n = 8): Promise<NabizData> {
         'COALESCE(SUM(CASE WHEN "approvedAt" >= ?1 THEN 1 ELSE 0 END), 0) AS newToday ' +
         'FROM "Complaint" WHERE "status" = \'APPROVED\' AND "isSample" = 0',
     ).bind(dayStart),
-    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 ORDER BY c."approvedAt" DESC LIMIT 20'),
-    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."resolved" = 1 ORDER BY c."resolvedAt" DESC LIMIT 20'),
+    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' ORDER BY c."approvedAt" DESC LIMIT 20'),
+    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."resolved" = 1 ORDER BY c."resolvedAt" DESC LIMIT 20'),
     db.prepare(
       'SELECT co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, COUNT(*) AS n, COALESCE(SUM(c."meTooCount"), 0) AS meToo FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" ' +
         'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."approvedAt" >= ?1 GROUP BY co."id" ORDER BY meToo DESC, n DESC, co."name" ASC LIMIT 5',
