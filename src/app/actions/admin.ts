@@ -91,7 +91,7 @@ export async function rejectComplaint(fd: FormData) {
   back(fd);
 }
 
-/** Admin: şikayet sahibine bu kayıtla ilgili doğrudan e-posta gönderir. */
+/** Yalnızca yönetici yetkisiyle, şikayet sahibine kayıtla ilgili doğrudan e-posta gönderir. */
 export async function sendComplaintMessage(fd: FormData) {
   const a = await requireAdmin();
   const id = String(fd.get("id") || "");
