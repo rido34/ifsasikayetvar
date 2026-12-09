@@ -1,11 +1,12 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { sessionUserRaw, userCompanyId, rateLimitRaw } from "@/lib/rawdb";
-import { putUpload } from "@/lib/storage";
+import { putUpload, uploadsEnabled } from "@/lib/storage";
 import { randomName } from "@/lib/media";
 export const dynamic="force-dynamic";
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 export async function POST(req:Request) {
  try {
+  if(!uploadsEnabled()) return json({error:"Dosya yükleme şu anda kullanılamıyor."},503);
   const user=await sessionUserRaw(req); if(!user) return json({error:"Giriş yapmalısınız."},401);
   if(user.role==="ADMIN") return json({error:"Yönetici hesabıyla firma reklamı gönderilemez."},403);
   const companyId=await userCompanyId(user.id); if(!companyId) return json({error:"Onaylı firma hesabı gerekli."},403);
@@ -19,7 +20,7 @@ export async function POST(req:Request) {
   const imageTypes=["image/jpeg","image/png","image/webp"]; const videoTypes=["video/mp4","video/webm","video/quicktime"];
   if(!imageTypes.includes(file.type)&&!videoTypes.includes(file.type)) return json({error:"JPG, PNG, WEBP, MP4, MOV veya WEBM yükleyin."},415);
   const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov" } as Record<string,string>)[file.type];
-  const name=randomName(ext); const bytes=await file.arrayBuffer(); await putUpload(name,bytes,file.type);
+  const name=randomName(ext); const bytes=await file.arrayBuffer(); await putUpload(name,new Uint8Array(bytes),file.type);
   const db=(getCloudflareContext().env as unknown as {DB:D1Database}).DB; const now=new Date().toISOString();
   const id="ca"+crypto.randomUUID().replace(/-/g,"");
   await db.prepare(`INSERT INTO "CompanyAdRequest" ("id","companyId","userId","platform","placement","title","bodyText","targetUrl","mediaType","mediaKey","status","createdAt","updatedAt") VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'PENDING',?11,?11)`).bind(id,companyId,user.id,platform,placement,title,bodyText,targetUrl,imageTypes.includes(file.type)?"IMAGE":"VIDEO",name,now).run();
