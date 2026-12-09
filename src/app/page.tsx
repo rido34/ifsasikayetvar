@@ -109,10 +109,12 @@ export default async function Home() {
                   <div className="p-4 pb-2">
                     <div className="flex items-center gap-2 text-[11px]">
                       <span className="truncate rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-700">{c.company.name}</span>
+                      {c.isSample && <span className="text-[10px] font-semibold text-slate-500">ifşa şikayet var ceo için atanan şikayetler</span>}
                       {c.resolved && <span className="ml-auto shrink-0 rounded-full bg-teal-100 px-2 py-1 font-bold text-teal-800">✓ Çözüldü</span>}
                     </div>
                     <h3 className="mt-2 line-clamp-2 min-h-[2.75rem] text-base font-extrabold leading-snug group-hover:text-indigo-700">{c.title}</h3>
                     <p className="mt-1.5 line-clamp-3 text-sm text-slate-600">{excerpt(c.body, 120)}</p>
+                    {c.isSample && <p className="mt-1 text-[10px] text-slate-400">Yapay zekâ tarafından oluşturulmuş temsili içeriktir; gerçek tüketici deneyimi değildir.</p>}
                     <div className="mt-3 text-xs text-slate-400">{timeAgo(c.createdAt)} · 👁 {c.views} · 💬 {c._count.comments}</div>
                   </div>
                 </Link>
