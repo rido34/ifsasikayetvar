@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
   };
 }
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#a90012" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
