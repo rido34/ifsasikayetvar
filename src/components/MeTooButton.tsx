@@ -57,7 +57,7 @@ export default function MeTooButton({
         onClick={go}
         disabled={busy || isAuthor}
         aria-pressed={s.mine}
-        aria-label={`Bana da oldu, ${s.count} kişi`}
+        aria-label="Bana da oldu"
         title={isAuthor ? "Kendi şikayetine “Bana da oldu” diyemezsin." : loggedIn ? (s.mine ? "Geri al" : "Bana da oldu") : "Giriş yap, “Bana da oldu” de"}
         data-testid="metoo"
         data-count={s.count}
@@ -68,7 +68,6 @@ export default function MeTooButton({
       >
         <span aria-hidden className="text-base leading-none">{s.mine ? "🙌" : "🙋"}</span>
         <span>Bana da oldu</span>
-        <span className="tabular-nums opacity-80">· {s.count}</span>
       </button>
       {err && <span className="text-xs text-rose-600" data-testid="metoo-error">{err}</span>}
     </div>
