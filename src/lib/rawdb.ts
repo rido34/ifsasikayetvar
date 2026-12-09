@@ -245,8 +245,8 @@ export async function nabizData(n = 8): Promise<NabizData> {
         'COALESCE(SUM(CASE WHEN "approvedAt" >= ?1 THEN 1 ELSE 0 END), 0) AS newToday ' +
         'FROM "Complaint" WHERE "status" = \'APPROVED\' AND "isSample" = 0',
     ).bind(dayStart),
-    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 ORDER BY c."approvedAt" DESC LIMIT 20'),
-    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."resolved" = 1 ORDER BY c."resolvedAt" DESC LIMIT 20'),
+    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' ORDER BY c."approvedAt" DESC LIMIT 20'),
+    db.prepare(NABIZ_ITEM_SQL + 'WHERE c."status" = \'APPROVED\' AND c."resolved" = 1 ORDER BY c."resolvedAt" DESC LIMIT 20'),
     db.prepare(
       'SELECT co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, COUNT(*) AS n, COALESCE(SUM(c."meTooCount"), 0) AS meToo FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" ' +
         'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."approvedAt" >= ?1 GROUP BY co."id" ORDER BY meToo DESC, n DESC, co."name" ASC LIMIT 5',
