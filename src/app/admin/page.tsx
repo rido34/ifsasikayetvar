@@ -11,6 +11,7 @@ import { KIND_ICON, KIND_LABEL, STATUS_LABEL_SCAM, displayScam } from "@/lib/sca
 import { decideObjection, decideScam, setScamStatus } from "@/app/actions/dikkat";
 import { formatTrMobile } from "@/lib/phone";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import samplePack from "../../../data/sample-complaints-300.json";
 import Attachments from "@/components/Attachments";
 import { db } from "@/lib/db";
@@ -49,7 +50,9 @@ const TABS = [
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ sekme?: string; q?: string; hata?: string; gonderildi?: string; mesaj?: string }> }) {
   await requireAdmin();
-  const { sekme = "bekleyen", q = "", hata, gonderildi, mesaj } = await searchParams;
+  const params = await searchParams;
+  if (!params.sekme) redirect("/admin/ozet");
+  const { sekme, q = "", hata, gonderildi, mesaj } = params;
   const back = `/admin?sekme=${sekme}`;
   const counts = await Promise.all([
     Promise.all([db.complaint.count({ where: { status: "PENDING" } }), db.comment.count({ where: { status: "PENDING" } })]).then(([a, b]) => a + b),
