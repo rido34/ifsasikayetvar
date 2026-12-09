@@ -304,10 +304,10 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
     const anonymous = r.authorType === "ANONYMOUS";
     return {
       id: r.id, title: r.title, body: r.body, searchText: normalizeTr(r.title + " " + r.body),
-      status: "PENDING", approvedAt: null, createdAt: now, updatedAt: now,
+      status: "APPROVED", approvedAt: now, createdAt: now, updatedAt: now,
       ip: "0.0.0.0", userAgent: "clearly-labeled-sample-content",
       views: 0, meTooCount: 0, resolved: false, anonymous, isSample: true, guestName: anonymous ? null : r.displayAuthor,
-      promotionUntil: null, userId: anonymousUser.id,
+      promotionUntil: until, userId: anonymousUser.id,
       companyId: company.id, categoryId: category.id,
     };
   };
@@ -320,7 +320,7 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
     importedCount += inserted.reduce((sum, item) => sum + item.count, 0);
   }
   const result = { count: importedCount };
-  await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik inceleme ve onay kuyruğuna gönderildi; gerçek kullanıcı deneyimi değildir.");
+  await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik otomatik olarak yayımlandı; gerçek kullanıcı deneyimi değildir.");
   revalidatePath("/", "layout");
   redirect("/admin?sekme=ornekler&mesaj=" + result.count);
 }
