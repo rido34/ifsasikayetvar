@@ -77,6 +77,34 @@ export async function promoteExistingComplaints(fd: FormData) {
   redirect(`/admin?sekme=tanitim&mesaj=${result.count}`);
 }
 
+/** Tek bir şikâyetin otomatik tanıtımını yönetici panelinden kaldırır. */
+export async function removeComplaintPromotion(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const complaint = await db.complaint.findUnique({ where: { id }, select: { id: true, promotionUntil: true } });
+  if (!complaint) redirect("/admin?sekme=tanitim&hata=sikayet-bulunamadi");
+  if (complaint.promotionUntil) {
+    await db.complaint.update({ where: { id }, data: { promotionUntil: null } });
+    await log(admin.id, "REMOVE_COMPLAINT_PROMOTION", "Complaint", id);
+  }
+  revalidatePath("/", "layout");
+  const to = String(fd.get("back") || "/admin?sekme=tanitim");
+  redirect(to.startsWith("/admin") ? to : "/admin?sekme=tanitim");
+}
+
+/** Onay kutusuyla tüm aktif otomatik tanıtımları topluca kapatır. */
+export async function removeAllComplaintPromotions(fd: FormData) {
+  const admin = await requireAdmin();
+  if (fd.get("confirm") !== "yes") redirect("/admin?sekme=tanitim&hata=kaldirma-onay");
+  const result = await db.complaint.updateMany({
+    where: { status: "APPROVED", promotionUntil: { gt: new Date() } },
+    data: { promotionUntil: null },
+  });
+  await log(admin.id, "REMOVE_ALL_COMPLAINT_PROMOTIONS", "Complaint", "ALL_ACTIVE", `${result.count} aktif tanıtım kaldırıldı`);
+  revalidatePath("/", "layout");
+  redirect("/admin?sekme=tanitim&kaldirildi=" + result.count);
+}
+
 export async function rejectComplaint(fd: FormData) {
   const a = await requireAdmin();
   const id = String(fd.get("id"));
