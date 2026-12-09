@@ -41,7 +41,7 @@ function Card({ e, now, fresh, delay }: { e: Entry; now: number; fresh: boolean;
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
             {e.resolved ? <span className="rounded-full bg-teal-100 px-2 py-0.5 text-teal-800">✓ Mutlu son{i.days != null ? (i.days === 0 ? " · aynı gün" : ` · ${i.days} günde`) : ""}</span>
               : i.answered ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">Firma cevapladı</span>
-              : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Cevap bekliyor</span>}
+              : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Yanıt süreci açık</span>}
             <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{i.category}</span>
             {i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">🙋 {i.meTooCount}</span>}
           </span>
@@ -71,7 +71,7 @@ function Stage() {
 
 /** Yaz → Firma cevaplasın → Mutlu son: sırayla yanan üç adım. */
 function Steps() {
-  const steps = [["✍️", "Yaz", "Derdini anlat"], ["🏢", "Firma cevaplasın", "Ulaşır, yanıt verir"], ["🎉", "Mutlu son", "Çözülünce herkes görür"]] as const;
+  const steps = [["✍️", "Yaz", "Derdini anlat"], ["🏢", "Yanıt gelsin", "Firma dönüş yapar"], ["🎉", "Mutlu son", "Çözülünce herkes görür"]] as const;
   return (
     <ol className="relative mt-4 grid grid-cols-3 gap-2" data-testid="hero-steps">
       <span className="absolute left-[16%] right-[16%] top-5 h-0.5 overflow-hidden rounded bg-white/15" aria-hidden><span className="hero-flow block h-full w-1/3 rounded bg-gradient-to-r from-transparent via-amber-300 to-transparent" /></span>
