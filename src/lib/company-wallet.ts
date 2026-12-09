@@ -65,7 +65,7 @@ export async function decideWalletTopUp(input: { id: string; adminId: string; ap
   }
   const ledger = db.prepare(`INSERT INTO "CompanyWalletTransaction" ("id","companyId","type","amountKurus","description","referenceId","createdById","createdAt")
     SELECT ?2,"companyId",'TOPUP',"amountKurus",'Onaylı cüzdan yüklemesi: ' || "paymentReference",?1,?3,?4
-    FROM "CompanyWalletTopUpRequest" WHERE "id"=?1 AND "status"='APPROVED' AND "decidedById"=?3`)
+    FROM "CompanyWalletTopUpRequest" WHERE "id"=?1 AND "status"='APPROVED' AND "decidedById"=?3 AND NOT EXISTS (SELECT 1 FROM "CompanyWalletTransaction" WHERE "type"='TOPUP' AND "referenceId"=?1)`)
     .bind(input.id, "wtx" + crypto.randomUUID().replace(/-/g, ""), input.adminId, now);
   await db.batch([update, ledger]);
   const check = await db.prepare('SELECT 1 AS ok FROM "CompanyWalletTransaction" WHERE "type"=\'TOPUP\' AND "referenceId"=?1').bind(input.id).first<Row>();
