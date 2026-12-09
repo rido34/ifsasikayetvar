@@ -5,12 +5,16 @@ type AdSlotName = "home-top" | "home-middle" | "home-bottom" | "home-footer" | "
 
 export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   const setting = await db.setting.findUnique({ where: { key: `ad:${slot}` } });
-  let ad: { title?: string; imageUrl?: string; targetUrl?: string; enabled?: boolean } = {};
+  let ad: { title?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; frameColor?: string; frameStyle?: string; animation?: string } = {};
   try { ad = JSON.parse(setting?.value || "{}"); } catch {}
-  const active = Boolean(ad.enabled && ad.imageUrl && ad.targetUrl);
+  const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
+  const active = Boolean(ad.enabled && mediaUrl && ad.targetUrl);
+  const color = ["gold","red","blue","violet","teal"].includes(ad.frameColor || "") ? ad.frameColor : "gold";
+  const style = ["glow","solid","double"].includes(ad.frameStyle || "") ? ad.frameStyle : "glow";
+  const animation = ["soft","shine","pulse","none"].includes(ad.animation || "") ? ad.animation : "soft";
 
   return (
-    <aside className={`ad-slot-frame ad-slot-frame--${slot} mx-auto my-5 w-full max-w-7xl px-1 sm:my-7 sm:px-4`} aria-label="Sponsorlu reklam alanı">
+    <aside className={`ad-slot-frame ad-slot-frame--${slot} ad-frame-color--${color} ad-frame-style--${style} ad-frame-motion--${animation} mx-auto my-5 w-full max-w-7xl px-1 sm:my-7 sm:px-4`} aria-label="Sponsorlu reklam alanı">
       <div className="ad-slot-card overflow-hidden rounded-[calc(1rem-2px)] bg-white p-2 sm:p-3">
         <div className="flex items-center justify-between gap-2 px-2 pb-2">
           <p className="text-[10px] font-black uppercase tracking-[.18em] text-slate-500 sm:text-xs">Reklam · Sponsorlu</p>
@@ -18,8 +22,7 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
         </div>
         {active ? (
           <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="ad-slot-link block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} className="ad-slot-image w-full rounded-xl object-contain" loading="lazy" />
+            {ad.mediaType === "video" ? <video src={ad.videoUrl} title={ad.title || "Sponsorlu video reklam"} className="ad-slot-image w-full rounded-xl object-contain" controls muted playsInline preload="metadata" /> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} className="ad-slot-image w-full rounded-xl object-contain" loading="lazy" />}
           </a>
         ) : (
           <Link href="/reklam-verin" className="ad-slot-placeholder flex flex-col items-center justify-center gap-2 rounded-xl px-4 text-center transition hover:brightness-[1.03]">
