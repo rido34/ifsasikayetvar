@@ -44,7 +44,9 @@ export async function approveComplaint(fd: FormData) {
     }
     companyId = company.id;
   }
-  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), rejectReason: null, companyId, guestCompanyName: null }, include: { user: true } });
+  const firstApproval = !!prev && prev.status !== "APPROVED";
+  const promotionUntil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const c = await db.complaint.update({ where: { id }, data: { status: "APPROVED", approvedAt: new Date(), ...(firstApproval ? { promotionUntil } : {}), rejectReason: null, companyId, guestCompanyName: null }, include: { user: true } });
   await log(a.id, "APPROVE", "Complaint", id);
   // Yalnızca ilk kez yayına alınırken bildir (tekrar onayda çift bildirim gitmesin).
   if (prev && prev.status !== "APPROVED") {
@@ -60,6 +62,18 @@ export async function approveComplaint(fd: FormData) {
     await pingIndexNow([`/sikayet/${c.id}`, "/sikayetler", "/sitemap.xml"]);
   }
   back(fd);
+}
+
+
+/** İlk kez onaylanan her şikayeti 7 gün süreyle tanıtım alanına alır. */
+export async function promoteExistingComplaints(fd: FormData) {
+  const a = await requireAdmin();
+  if (fd.get("confirm") !== "yes") redirect("/admin?sekme=tanitim&hata=onay");
+  const until = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const result = await db.complaint.updateMany({ where: { status: "APPROVED" }, data: { promotionUntil: until } });
+  await log(a.id, "BULK_PROMOTE_COMPLAINTS", "Complaint", "ALL_APPROVED", `${result.count} şikayet · 7 gün · tanıtım hedefi 10.000–20.000 görüntülenme; gerçek sayaçlar değişmedi`);
+  revalidatePath("/", "layout");
+  redirect(`/admin?sekme=tanitim&mesaj=${result.count}`);
 }
 
 export async function rejectComplaint(fd: FormData) {
