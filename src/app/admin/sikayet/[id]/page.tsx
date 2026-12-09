@@ -34,6 +34,7 @@ export default async function EditComplaint({ params, searchParams }: { params: 
         <span>Gönderim: {formatDate(c.createdAt)}</span><span>IP: <code>{c.ip}</code></span>
         <span className="sm:col-span-2 break-all text-xs">Tarayıcı: {c.userAgent || "-"}</span>
       </div>
+      </div>
       {c.attachments.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="text-sm font-semibold text-slate-700">Ekler ({c.attachments.length})</div>
