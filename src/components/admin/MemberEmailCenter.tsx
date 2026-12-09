@@ -19,7 +19,6 @@ export default function MemberEmailCenter({ members, error, result }: {
   }, [members, query]);
   const eligibleFiltered = filtered.filter((m) => m.emailVerified && m.announceEmail && !m.company);
   const toggle = (id: string) => setSelected((old) => old.includes(id) ? old.filter((x) => x !== id) : [...old, id]);
-  const allVisibleSelected = eligibleFiltered.length > 0 && eligibleFiltered.every((m) => selected.includes(m.id));
 
   return <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
     <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 p-5 text-white shadow-xl sm:p-7">
