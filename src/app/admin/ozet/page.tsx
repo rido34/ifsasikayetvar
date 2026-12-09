@@ -56,11 +56,11 @@ export default async function AdminOverview() {
   const queueTotal = pendingComplaints + pendingComments + openReports + pendingRemoval + newContacts + pendingClaims + pendingScams;
   const resolutionRate = approvedComplaints ? Math.round((resolvedComplaints / approvedComplaints) * 100) : 0;
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-7xl space-y-7 px-4 py-5 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Yönetim merkezi</p>
-          <h1 className="mt-1 text-3xl font-black">Kontrol kokpiti</h1>
+          <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Kontrol kokpiti</h1>
           <p className="mt-2 text-sm text-slate-500">Operasyon, moderasyon ve platform sağlığı tek ekranda.</p>
         </div>
         <div className="flex flex-wrap gap-2"><Link href="/admin/istatistik" className="btn-primary">📈 Gizli istatistikler</Link><Link href="/admin" className="btn-outline">← Klasik yönetim paneli</Link></div>
@@ -71,7 +71,7 @@ export default async function AdminOverview() {
           <h2 className="text-lg font-extrabold">Acil işlem kuyruğu</h2>
           <span className={queueTotal ? "rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800" : "rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800"}>{queueTotal} bekleyen işlem</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric label="Şikayet onayı" value={pendingComplaints} detail="Yayın öncesi moderasyon" href="/admin?sekme=bekleyen" />
           <Metric label="Yorum onayı" value={pendingComments} detail="Bekleyen kullanıcı yorumları" href="/admin?sekme=bekleyen" />
           <Metric label="İhlal bildirimleri" value={openReports} detail="Açık şikayet bildirimleri" href="/admin?sekme=bildirimler" />

@@ -1,31 +1,24 @@
 "use client";
-
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
-const groups = [
-  { title: "Genel bakış", items: [
-    ["▦","Kontrol kokpiti","/admin/ozet"],["◷","Günlük rapor","/admin?sekme=rapor"]
-  ]},
-  { title: "Moderasyon", items: [
-    ["◉","Onay bekleyen","/admin?sekme=bekleyen"],["⚑","Bildirimler","/admin?sekme=bildirimler"],["⊖","Kaldırma talepleri","/admin?sekme=kaldirma"],["⚠","Dikkat listesi","/admin?sekme=dikkat"],["☷","Tüm şikâyetler","/admin?sekme=tumu"],["≡","İşlem kayıtları","/admin?sekme=kayitlar"]
-  ]},
-  { title: "Firma yönetimi", items: [["▣","Firma yönetimi","/admin/firmalar"],["₺","Firma cüzdanları","/admin/cuzdan"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik","/admin?sekme=mavitik"],["♡","Öncelikli destek","/admin?sekme=destek"]
-  ]},
-  { title: "İletişim ve yayın", items: [
-    ["✉","İletişim mesajları","/admin?sekme=iletisim"],["↗","Firma e-postaları","/admin?sekme=firmaeposta"],["▤","Toplu duyuru","/admin?sekme=duyuru"],["▣","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▣","Firma reklam talepleri","/admin/reklam/firma-basvurulari"],["▶","İFŞA TV önizleme","/tv"],["◉","Otomatik gündem","/gundem"]
-  ]}
-] as const;
+type NavGroups = readonly { title: string; items: readonly (readonly [string,string,string])[] }[];
 
-export default function AdminMobileNav() {
+export default function AdminMobileNav({ groups }: { groups: NavGroups }) {
   const [open,setOpen] = useState(false);
+  const menuRef = useRef<HTMLElement>(null);
+  const scrollBy = (amount:number) => menuRef.current?.scrollBy({top:amount,behavior:"smooth"});
   return <div className="lg:hidden">
-    {open && <button aria-label="Menüyü kapat" onClick={()=>setOpen(false)} className="fixed inset-0 z-[60] bg-slate-950/45 backdrop-blur-[2px]" />}
-    {open && <section className="fixed bottom-[5.25rem] left-3 right-3 z-[70] max-h-[72dvh] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl">
-      <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">İFŞA yönetim</p><h2 className="text-lg font-black">Hızlı menü</h2></div><button onClick={()=>setOpen(false)} className="rounded-full bg-slate-100 px-3 py-2 text-sm font-bold">Kapat ✕</button></div>
-      {groups.map(g=><div key={g.title} className="mb-4"><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-widest text-slate-400">{g.title}</h3><div className="grid grid-cols-2 gap-2">{g.items.map(([icon,label,href])=><Link key={href} href={href} onClick={()=>setOpen(false)} className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-indigo-200 hover:bg-indigo-50"><span className="text-lg text-indigo-600">{icon}</span><span>{label}</span></Link>)}</div></div>)}
-      <Link href="/" target="_blank" className="mt-1 flex items-center justify-center rounded-xl bg-slate-100 p-3 text-sm font-bold text-slate-700">Siteyi görüntüle ↗</Link>
+    {open && <button aria-label="Menüyü kapat" onClick={()=>setOpen(false)} className="fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-sm" />}
+    <button onClick={()=>setOpen(v=>!v)} aria-expanded={open} className="fixed left-0 top-1/2 z-[80] -translate-y-1/2 rounded-r-2xl bg-[#10172a] px-3 py-5 text-xs font-black text-white shadow-xl ring-1 ring-white/20 [writing-mode:vertical-rl]">
+      {open ? "MENÜYÜ KAPAT ×" : "☰ YÖNETİM"}
+    </button>
+    {open && <section className="fixed inset-y-3 left-3 z-[70] flex w-[min(340px,calc(100vw-3.5rem))] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#10172a] shadow-2xl">
+      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-indigo-300">İFŞA ADMIN</p><h2 className="text-lg font-black text-white">Yönetim menüsü</h2></div><div className="flex gap-1"><button onClick={()=>scrollBy(-420)} aria-label="Yukarı kaydır" className="rounded-lg bg-white/10 px-3 py-2 text-white">↑</button><button onClick={()=>scrollBy(420)} aria-label="Aşağı kaydır" className="rounded-lg bg-white/10 px-3 py-2 text-white">↓</button><button onClick={()=>setOpen(false)} aria-label="Kapat" className="rounded-lg bg-white/10 px-3 py-2 text-white">✕</button></div></div>
+      <nav ref={menuRef} className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 py-5">
+        {groups.map(group=><section key={group.title}><p className="mb-2 px-3 text-[10px] font-extrabold tracking-[.18em] text-slate-500">{group.title}</p><div className="space-y-1">{group.items.map(([icon,label,href])=><Link key={href} href={href} onClick={()=>setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-indigo-300">{icon}</span>{label}<span className="ml-auto text-slate-600">›</span></Link>)}</div></section>)}
+      </nav>
+      <Link href="/" target="_blank" className="m-3 rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-bold text-white">Canlı siteyi aç ↗</Link>
     </section>}
-    <button onClick={()=>setOpen(v=>!v)} aria-expanded={open} className="fixed bottom-4 left-4 z-[80] flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_8px_30px_rgba(15,23,42,.35)] ring-1 ring-white/20"><span className="text-lg">☷</span>{open?"Menüyü kapat":"Yönetim menüsü"}</button>
   </div>;
 }
