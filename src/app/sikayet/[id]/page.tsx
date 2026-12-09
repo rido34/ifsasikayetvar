@@ -137,10 +137,12 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{c.company.name}</Link>
           {firmTier && <PremiumFirmBadge small tier={firmTier} />}
           {c.resolved && <span className="rounded-full bg-brand-100 px-3 py-1 font-bold text-brand-700">✓ Çözüldü</span>}
+          {c.promotionUntil && c.promotionUntil > new Date() && <span className="rounded-full bg-indigo-100 px-3 py-1 font-bold text-indigo-800">🚀 Tanıtımda</span>}
           {!c.resolved && hasCompanyReply && <span className="rounded-full bg-sky-100 px-3 py-1 font-bold text-sky-700">Firma Yanıtladı</span>}
           {!c.resolved && !hasCompanyReply && <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-700">Takipte</span>}
         </div>
         <h1 className="mt-4 text-2xl font-extrabold leading-tight md:text-3xl">{c.title}</h1>
+        {c.promotionUntil && c.promotionUntil > new Date() && <p className="mt-2 text-xs text-indigo-700">Tanıtım hedefi: 10.000–20.000 görüntülenme. Bu bir erişim hedefidir; görüntülenme sayacı gerçek ziyaretlerle güncellenir.</p>}
         <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-400">
           <Author user={c.user} anonymous={c.anonymous} size="h-7 w-7" nameClass="font-semibold text-slate-600" />
           <span title={formatDate(c.createdAt)}>{timeAgo(c.createdAt)}</span>
