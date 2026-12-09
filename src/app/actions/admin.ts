@@ -331,11 +331,20 @@ export async function setComplaintResolvedAdmin(fd: FormData) {
   const admin = await requireAdmin();
   const id = String(fd.get("id") || "");
   const next = String(fd.get("resolved") || "") === "true";
-  const complaint = await db.complaint.findUnique({ where: { id }, select: { id: true, isSample: true, resolved: true } });
+  const complaint = await db.complaint.findUnique({ where: { id }, select: { id: true, isSample: true, resolved: true, resolvedAt: true } });
   if (!complaint) redirect("/admin?sekme=tumu&hata=sikayet-bulunamadi");
   if (complaint.isSample) redirect("/admin/sikayet/" + id + "?hata=ornek-cozum");
-  await db.complaint.update({ where: { id }, data: { resolved: next } });
-  await log(admin.id, next ? "MARK_COMPLAINT_RESOLVED" : "MARK_COMPLAINT_UNRESOLVED", "Complaint", id);
+  // Nabız akışındaki çözüm süresi resolvedAt üzerinden hesaplanır. Aynı duruma tekrar basmak tarihi sıfırlamaz.
+  const needsUpdate = next
+    ? !complaint.resolved || !complaint.resolvedAt
+    : complaint.resolved || !!complaint.resolvedAt;
+  if (needsUpdate) {
+    await db.complaint.update({
+      where: { id },
+      data: { resolved: next, resolvedAt: next ? new Date() : null },
+    });
+    await log(admin.id, next ? "MARK_COMPLAINT_RESOLVED" : "MARK_COMPLAINT_UNRESOLVED", "Complaint", id);
+  }
   revalidatePath("/", "layout");
   redirect("/admin/sikayet/" + id + (next ? "?cozuldu=1" : "?cozulmedi=1"));
 }

@@ -97,8 +97,8 @@ export type VoteSummary = { likes: number; dislikes: number; mine: 0 | 1 | -1 };
 export async function votableTarget(type: VoteTarget, id: string): Promise<boolean> {
   const sql =
     type === "COMPLAINT"
-      ? 'SELECT 1 AS ok FROM "Complaint" WHERE "id" = ?1 AND "status" = \'APPROVED\''
-      : 'SELECT 1 AS ok FROM "Comment" m JOIN "Complaint" c ON c."id" = m."complaintId" WHERE m."id" = ?1 AND m."status" = \'APPROVED\' AND c."status" = \'APPROVED\'';
+      ? 'SELECT 1 AS ok FROM "Complaint" WHERE "id" = ?1 AND "status" = \'APPROVED\' AND "isSample" = 0'
+      : 'SELECT 1 AS ok FROM "Comment" m JOIN "Complaint" c ON c."id" = m."complaintId" WHERE m."id" = ?1 AND m."status" = \'APPROVED\' AND c."status" = \'APPROVED\' AND c."isSample" = 0';
   return !!(await d1().prepare(sql).bind(id).first<Row>());
 }
 
@@ -537,10 +537,10 @@ export async function myMeToos(userId: string, ids: string[]): Promise<Set<strin
 
 export async function meTooState(complaintId: string, userId?: string | null): Promise<MeTooState | null> {
   const r = await d1()
-    .prepare('SELECT "userId" AS author, "status" AS status, "meTooCount" AS n FROM "Complaint" WHERE "id" = ?1')
+    .prepare('SELECT "userId" AS author, "status" AS status, "meTooCount" AS n, "isSample" AS isSample FROM "Complaint" WHERE "id" = ?1')
     .bind(complaintId)
     .first<Row>();
-  if (!r || String(r.status) !== "APPROVED") return null;
+  if (!r || String(r.status) !== "APPROVED" || Number(r.isSample) === 1) return null;
   let mine = false;
   if (userId) {
     mine = !!(await d1().prepare('SELECT 1 AS ok FROM "MeToo" WHERE "userId" = ?1 AND "complaintId" = ?2').bind(userId, complaintId).first<Row>());
@@ -551,10 +551,10 @@ export async function meTooState(complaintId: string, userId?: string | null): P
 /** Aç/kapa. Benzersiz (userId, complaintId). Sayaç COUNT(*) ile yeniden yazılır (yarışlara dayanıklı). Yazar oy veremez. */
 export async function toggleMeToo(userId: string, complaintId: string): Promise<MeTooState | { error: string; status: number }> {
   const c = await d1()
-    .prepare('SELECT "userId" AS author, "status" AS status, "title" AS title, "meTooCount" AS n, "meTooNotifiedAt" AS notifiedAt, "meTooNotifiedCount" AS notifiedCount FROM "Complaint" WHERE "id" = ?1')
+    .prepare('SELECT "userId" AS author, "status" AS status, "title" AS title, "meTooCount" AS n, "meTooNotifiedAt" AS notifiedAt, "meTooNotifiedCount" AS notifiedCount, "isSample" AS isSample FROM "Complaint" WHERE "id" = ?1')
     .bind(complaintId)
     .first<Row>();
-  if (!c || String(c.status) !== "APPROVED") return { error: "Bu şikayete “Bana da oldu” denilemez.", status: 404 };
+  if (!c || String(c.status) !== "APPROVED" || Number(c.isSample) === 1) return { error: "Bu şikayete “Bana da oldu” denilemez.", status: 404 };
   if (String(c.author) === userId) return { error: "Kendi şikayetine “Bana da oldu” diyemezsin.", status: 403 };
 
   const ins = await d1()
