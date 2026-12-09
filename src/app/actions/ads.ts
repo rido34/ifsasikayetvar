@@ -5,19 +5,28 @@ import { requireAdmin } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+const ALLOWED_SLOTS = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right", ...["contact", "help", "legal", "packages"].flatMap(page => [`${page}-top`, `${page}-bottom`])];
+const FRAME_COLORS = ["gold", "red", "blue", "violet", "teal"];
+const FRAME_STYLES = ["glow", "solid", "double"];
+const ANIMATIONS = ["soft", "shine", "pulse", "none"];
+
 export async function saveAdSlot(formData: FormData) {
   await requireAdmin();
   const slot = String(formData.get("slot") || "");
   const title = String(formData.get("title") || "").trim().slice(0, 80);
   const imageUrl = String(formData.get("imageUrl") || "").trim().slice(0, 1000);
+  const videoUrl = String(formData.get("videoUrl") || "").trim().slice(0, 1000);
   const targetUrl = String(formData.get("targetUrl") || "").trim().slice(0, 1000);
+  const mediaType = formData.get("mediaType") === "video" ? "video" : "image";
+  const frameColor = String(formData.get("frameColor") || "gold");
+  const frameStyle = String(formData.get("frameStyle") || "glow");
+  const animation = String(formData.get("animation") || "soft");
   const enabled = formData.get("enabled") === "on";
-  const allowed = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right", ...["contact", "help", "legal", "packages"].flatMap(page => [`${page}-top`, `${page}-bottom`])];
-  if (!allowed.includes(slot)) redirect("/admin/reklam?error=slot");
-  for (const value of [imageUrl, targetUrl]) {
-    if (value && !/^https:\/\//i.test(value)) redirect("/admin/reklam?error=url");
-  }
-  const value = JSON.stringify({ title, imageUrl, targetUrl, enabled });
+  if (!ALLOWED_SLOTS.includes(slot)) redirect("/admin/reklam?error=slot");
+  if (![imageUrl, videoUrl, targetUrl].every(value => !value || /^https:\/\//i.test(value) || value.startsWith("/api/reklam-"))) redirect("/admin/reklam?error=url");
+  if (!FRAME_COLORS.includes(frameColor) || !FRAME_STYLES.includes(frameStyle) || !ANIMATIONS.includes(animation)) redirect("/admin/reklam?error=design");
+  if (enabled && (!targetUrl || (mediaType === "video" ? !videoUrl : !imageUrl))) redirect("/admin/reklam?error=media");
+  const value = JSON.stringify({ title, imageUrl, videoUrl, targetUrl, mediaType, frameColor, frameStyle, animation, enabled });
   await db.setting.upsert({ where: { key: `ad:${slot}` }, create: { key: `ad:${slot}`, value }, update: { value } });
   revalidatePath("/");
   for (const page of ["iletisim", "yardim", "yasal/kullanim-kosullari", "paketler"]) revalidatePath(`/${page}`);
