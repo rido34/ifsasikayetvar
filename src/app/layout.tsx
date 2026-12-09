@@ -4,6 +4,7 @@ import { SITE_NAME, SITE_TAGLINE, appUrl, bingSiteVerification, googleSiteVerifi
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
+import ComplaintQuickLaunchServer from "@/components/ComplaintQuickLaunchServer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = `${SITE_NAME}: firmalar hakkındaki şikayetlerini paylaş, firmalar cevap versin.`;
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1">{children}</main>
         <Footer />
         <CookieBanner />
+        <ComplaintQuickLaunchServer />
       </body>
     </html>
   );
