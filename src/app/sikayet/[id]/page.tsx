@@ -137,7 +137,8 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           <Link href={`/firma/${c.company.slug}`} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-bold">{c.company.name}</Link>
           {firmTier && <PremiumFirmBadge small tier={firmTier} />}
           {c.resolved && <span className="rounded-full bg-brand-100 px-3 py-1 font-bold text-brand-700">✓ Çözüldü</span>}
-          {!c.resolved && hasCompanyReply && <span className="rounded-full bg-sky-100 px-3 py-1 font-bold text-sky-700">Firma cevapladı</span>}
+          {!c.resolved && hasCompanyReply && <span className="rounded-full bg-sky-100 px-3 py-1 font-bold text-sky-700">Firma Yanıtladı</span>}
+          {!c.resolved && !hasCompanyReply && <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-700">Yanıt Yok</span>}
         </div>
         <h1 className="mt-4 text-2xl font-extrabold leading-tight md:text-3xl">{c.title}</h1>
         <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-400">
