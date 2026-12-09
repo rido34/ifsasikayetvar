@@ -15,6 +15,7 @@ type C = {
   featuredUntil?: Date | string | null;
   promotionUntil?: Date | string | null;
   isSample?: boolean;
+  guestName?: string | null;
 };
 
 export type MeTooView = { count: number; mine: boolean; isAuthor: boolean; loggedIn: boolean };
@@ -25,6 +26,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
   const answered = (c.replies?.length ?? 0) > 0;
   const featured = !!c.featuredUntil && new Date(c.featuredUntil).getTime() > Date.now();
   const promoted = !!c.promotionUntil && new Date(c.promotionUntil).getTime() > Date.now();
+  const displayUser = c.isSample && c.guestName ? { ...c.user, name: c.guestName } : c.user;
   return (
     <article className={`card p-5 transition hover:shadow-md ${featured ? "border-amber-300 ring-1 ring-amber-200" : ""}`} data-featured={featured ? "1" : undefined}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
@@ -46,7 +48,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
         <p className="mt-1.5 text-sm text-slate-600">{excerpt(c.body)}</p>
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-        <Author user={c.user} anonymous={c.anonymous} nameClass="" />·<span>{timeAgo(c.createdAt)}</span>·<span>👁 {c.views}</span>{c._count?.comments !== undefined && <>·<span data-testid="comment-count">💬 {c._count.comments} yorum</span></>}
+        <Author user={displayUser} anonymous={c.anonymous} nameClass="" />·<span>{timeAgo(c.createdAt)}</span>·<span>👁 {c.views}</span>{c._count?.comments !== undefined && <>·<span data-testid="comment-count">💬 {c._count.comments} yorum</span></>}
         <span className="ml-auto">
           <MeTooButton id={c.id} initial={{ count: meToo?.count ?? c.meTooCount ?? 0, mine: !!meToo?.mine }} loggedIn={!!meToo?.loggedIn} isAuthor={!!meToo?.isAuthor} size="sm" />
         </span>
