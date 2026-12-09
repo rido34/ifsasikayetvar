@@ -71,6 +71,7 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
   const parsed = complaintSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
+  if (!user && !d.guestEmail) return { error: "Üyeliksiz şikâyet göndermek için e-posta adresi zorunludur." };
 
   if (!(await db.category.findUnique({ where: { id: d.categoryId } }))) return { error: "Geçersiz kategori." };
 
