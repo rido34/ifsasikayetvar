@@ -6,12 +6,14 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Reklam Yönetimi" };
 
 const slots = [
-  { id: "home-top", title: "Ana sayfa üst banner", note: "Gündem alanının altında geniş reklam" },
+  { id: "home-top", title: "Ana sayfa üst banner", note: "Gündem alanının altında büyük yatay banner · önerilen 1200×300" },
   { id: "home-middle", title: "İçerik arası sponsorlu alan", note: "İFŞA TV ve içerik bölümleri arasında" },
   { id: "home-bottom", title: "Ana sayfa alt banner", note: "Kategoriler ve firma alanlarının öncesinde" },
-  { id: "home-footer", title: "Ana sayfa kapanış reklamı", note: "Ana sayfanın alt bölümünde, footer öncesinde" },
-  { id: "global-left", title: "Site geneli · Sol dikey reklam", note: "Geniş masaüstü ekranlarda sol kenarda sabit dikey reklam panosu (önerilen görsel: 300×600)" },
-  { id: "global-right", title: "Site geneli · Sağ dikey reklam", note: "Geniş masaüstü ekranlarda sağ kenarda sabit dikey reklam panosu (önerilen görsel: 300×600)" },
+  { id: "home-footer", title: "Ana sayfa kapanış reklamı", note: "Ana sayfanın alt bölümünde, footer öncesinde · önerilen 1200×300" },
+  { id: "global-top", title: "Tüm sayfalar · Üst geniş banner", note: "Her sayfada başlığın hemen altında görünür · önerilen 1200×300" },
+  { id: "global-bottom", title: "Tüm sayfalar · Alt geniş banner", note: "Her sayfada içerik bitiminde görünür · önerilen 1200×300" },
+  { id: "global-left", title: "Site geneli · Sol dikey reklam", note: "Masaüstünde sol dikey pano, telefonda reklam şeridi · önerilen görsel: 300×600" },
+  { id: "global-right", title: "Site geneli · Sağ dikey reklam", note: "Masaüstünde sağ dikey pano, telefonda reklam şeridi · önerilen görsel: 300×600" },
   ...(["contact","help","legal","packages"] as const).flatMap(page => [
     { id: `${page}-top`, title: `${page === "contact" ? "İletişim" : page === "help" ? "Yardım" : page === "legal" ? "Yasal" : "Paketler"} · Üst banner`, note: "Sayfanın ana içeriğinden önce; masaüstü ve mobil uyumlu" },
     { id: `${page}-bottom`, title: `${page === "contact" ? "İletişim" : page === "help" ? "Yardım" : page === "legal" ? "Yasal" : "Paketler"} · Alt banner`, note: "Sayfa içeriğinin sonunda; mobilde içerik akışına uyumlu" },
