@@ -18,7 +18,8 @@ export async function saveAdSlot(formData: FormData) {
   const imageUrl = String(formData.get("imageUrl") || "").trim().slice(0, 1000);
   const videoUrl = String(formData.get("videoUrl") || "").trim().slice(0, 1000);
   const targetUrl = String(formData.get("targetUrl") || "").trim().slice(0, 1000);
-  const mediaType = formData.get("mediaType") === "video" ? "video" : "image";
+  const mediaRaw = String(formData.get("mediaType") || "image");
+  const mediaType = ["image","video","text","combined"].includes(mediaRaw) ? mediaRaw : "image";
   const frameColor = String(formData.get("frameColor") || "gold");
   const frameStyle = String(formData.get("frameStyle") || "glow");
   const animation = String(formData.get("animation") || "soft");
@@ -40,7 +41,7 @@ export async function saveAdSlot(formData: FormData) {
   if (![imageUrl, videoUrl, targetUrl].every(value => !value || /^https:\/\//i.test(value) || value.startsWith("/api/reklam-"))) redirect("/admin/reklam?error=url");
   if (!FRAME_COLORS.includes(frameColor) || !FRAME_STYLES.includes(frameStyle) || !ANIMATIONS.includes(animation)) redirect("/admin/reklam?error=design");
   if (!["system","sans","serif","mono"].includes(fontFamily) || !["none","fade","slide","type"].includes(textAnimation) || !["dark","light","red","gold","transparent"].includes(background) || !["left","center","right"].includes(alignment) || !["contain","cover"].includes(fit) || ![3,5,10].includes(duration) || ![8,12,16,24].includes(cornerRadius) || !["970x120","728x90","300x600","300x250"].includes(desktopSize) || !["320x100","300x250"].includes(mobileSize)) redirect("/admin/reklam?error=design");
-  if (enabled && (!targetUrl || (mediaType === "video" ? !videoUrl : !imageUrl))) redirect("/admin/reklam?error=media");
+  if (enabled && (!targetUrl || (mediaType === "video" ? !videoUrl : mediaType === "image" ? !imageUrl : mediaType === "combined" ? !imageUrl : !(title || bodyText)))) redirect("/admin/reklam?error=media");
   if ((startAt && Number.isNaN(Date.parse(startAt))) || (endAt && Number.isNaN(Date.parse(endAt))) || (startAt && endAt && Date.parse(endAt) <= Date.parse(startAt))) redirect("/admin/reklam?error=schedule");
   const value = JSON.stringify({ title, bodyText, buttonText, fontFamily, textAnimation, background, cornerRadius, duration, alignment, fit, desktopSize, mobileSize, imageUrl, videoUrl, targetUrl, mediaType, frameColor, frameStyle, animation, startAt: startAt ? new Date(startAt).toISOString() : null, endAt: endAt ? new Date(endAt).toISOString() : null, enabled });
   await db.setting.upsert({ where: { key: `ad:${slot}` }, create: { key: `ad:${slot}`, value }, update: { value } });
