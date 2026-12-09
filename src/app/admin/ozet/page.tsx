@@ -33,7 +33,7 @@ export default async function AdminOverview() {
     db.contactMessage.count({ where: { status: "NEW" } }),
     db.claimRequest.count({ where: { status: "PENDING" } }),
     db.scamReport.count({ where: { status: "PENDING" } }),
-    db.user.count({ where: { createdAt: { gte: since24 } } }),
+    db.user.count({ where: { createdAt: { gte: since24 }, email: { not: "sample-anonymous@ornek.ifsasikayetvar.invalid" } } }),
     db.complaint.count({ where: { createdAt: { gte: since24 }, isSample: false } }),
     db.complaint.count({ where: { createdAt: { gte: since7 }, isSample: false } }),
     db.user.count({ where: { email: { not: "sample-anonymous@ornek.ifsasikayetvar.invalid" } } }),
