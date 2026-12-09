@@ -103,3 +103,9 @@ export async function saveAdPlacementPrice(input: { placement: string; pricePerD
     ON CONFLICT("placement") DO UPDATE SET "pricePerDayKurus"=excluded."pricePerDayKurus","updatedById"=excluded."updatedById","updatedAt"=excluded."updatedAt"`)
     .bind(input.placement, input.pricePerDayKurus, input.adminId, new Date().toISOString()).run();
 }
+
+export async function refundCompanyWalletDebit(input: { companyId: string; amountKurus: number; referenceId: string; actorId: string; description: string }) {
+  await database().prepare(`INSERT INTO "CompanyWalletTransaction" ("id","companyId","type","amountKurus","description","referenceId","createdById","createdAt")
+    VALUES (?1,?2,'REFUND',?3,?4,?5,?6,?7) ON CONFLICT("type","referenceId") DO NOTHING`)
+    .bind("wtx" + crypto.randomUUID().replace(/-/g, ""), input.companyId, input.amountKurus, input.description, input.referenceId, input.actorId, new Date().toISOString()).run();
+}
