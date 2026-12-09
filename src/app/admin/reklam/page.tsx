@@ -25,17 +25,17 @@ export default async function AdminAds({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const rows = await db.setting.findMany({ where: { key: { in: slots.map(s => `ad:${s.id}`) } } });
   const values = new Map(rows.map(r => [r.key, r.value]));
-  const prepared = slots.map(slot => { let data: {title?:string;imageUrl?:string;targetUrl?:string;enabled?:boolean} = {}; try { data=JSON.parse(values.get(`ad:${slot.id}`)||"{}"); } catch {} return {...slot,data}; });
+  const prepared = slots.map(slot => { let data: {title?:string;imageUrl?:string;videoUrl?:string;targetUrl?:string;mediaType?:string;frameColor?:string;frameStyle?:string;animation?:string;enabled?:boolean;startAt?:string|null;endAt?:string|null} = {}; try { data=JSON.parse(values.get(`ad:${slot.id}`)||"{}"); } catch {} return {...slot,data}; });
   return (
     <main className="mx-auto max-w-6xl px-4 py-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Yönetim / Gelir</p><h1 className="mt-1 text-3xl font-black">Reklam yönetimi</h1><p className="mt-2 text-sm text-slate-500">Reklam görselini yükle, hedef bağlantıyı ekle ve istediğin alanı yayına al. Boş alanlar da sitede görünür; reklam yüklenince görsel otomatik yerleşir.</p></div>
-        <a href="/admin/ozet" className="btn-outline">← Kokpite dön</a>
+        <div className="flex flex-wrap gap-2"><a href="/admin/reklam/istatistik" className="btn-outline">İstatistikler</a><a href="/admin/reklam/basvurular" className="btn-outline">Başvurular</a><a href="/admin/ozet" className="btn-outline">← Kokpite dön</a></div>
       </div>
       {params.saved && <p className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">Reklam alanı kaydedildi.</p>}
       {params.error && <p className="mt-5 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">Geçersiz alan veya bağlantı. Görsel ve hedef adres https:// ile başlamalı.</p>}
       <AdminAdsForm slots={prepared} />
-      <p className="mt-5 text-xs leading-5 text-slate-500">Reklamlar “Reklam / Sponsorlu” etiketiyle gösterilir. Bu alanlar organik şikâyet sıralamasını, firma puanlarını veya çözüm oranlarını değiştirmez. Gösterim/tıklama raporu için ayrıca analitik altyapısı gerekir.</p>
+      <p className="mt-5 text-xs leading-5 text-slate-500">Reklamlar “Reklam / Sponsorlu” etiketiyle gösterilir. Bu alanlar organik şikâyet sıralamasını, firma puanlarını veya çözüm oranlarını değiştirmez. Gösterim ve tıklamalar otomatik sayılır. Yayın tarihleri geldiğinde reklam otomatik açılır, bitiş tarihi geçince kapanır.</p>
     </main>
   );
 }
