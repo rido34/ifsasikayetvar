@@ -32,10 +32,12 @@
     // Değiştirin: sitenin gerçek adresi (doğrulama linkleri için)
     "APP_URL": "https://ifsasikayetvar.com",
     "CONTACT_EMAIL": "iletisim@ifsasikayetvar.com",
+    "MAIL_FROM": "İfşa Şikayetvar Destek <destek@ifsasikayetvar.com>",
     "ADMIN_NOTIFY_EMAIL": "ifsadolandiricisayfalar@gmail.com",
     // E-posta ana şalteri. "false" iken HİÇBİR e-posta gönderilmez: şifre sıfırlama kapalı, kayıtta e-posta doğrulaması istenmez,
     // bildirimler yalnızca sitede görünür. Alan adı + gönderim servisi bağlanınca "true" yapın (DEPLOY.md bölüm 10).
     "EMAIL_ENABLED": "false",
+    "MAIL_PROVIDER": "brevo",
     "UPLOADS_ENABLED": "true",
     "PBKDF2_ITERATIONS": "100000"
   },

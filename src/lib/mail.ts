@@ -2,15 +2,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { env } from "@/lib/env";
 import { mailFrom } from "@/config/site";
 
-// E-posta soyutlaması. Dosya sistemine HİÇBİR ŞEY yazılmaz (Workers'ta dosya sistemi yoktur).
-//
-// Tek ana şalter: EMAIL_ENABLED="true". Kapalıyken (varsayılan) HİÇBİR e-posta gönderilmez:
-//   - şifre sıfırlama kapalıdır, e-posta doğrulama istenmez (eski davranış), bildirimler yalnızca sitede görünür.
-// Açıkken sağlayıcı sırası:
-//   1) "EMAIL" send_email bağlaması (Cloudflare Email Service; kendi alan adınız + Workers Paid gerekir, bkz. DEPLOY.md)
-//   2) RESEND_API_KEY (Resend; kendi alan adınızın doğrulanması gerekir)
-//   3) MAIL_PROVIDER="log": yalnızca test/yerel geliştirme. Metni konsola yazar (üretimde ASLA kullanmayın).
-export type MailProvider = "binding" | "resend" | "log";
+// E-posta sağlayıcıları: Cloudflare Email Binding, Brevo, Resend veya yalnızca test için log.
+export type MailProvider = "binding" | "brevo" | "resend" | "log";
 
 type EmailBinding = { send(m: { to: string; from: string; subject: string; text: string }): Promise<unknown> };
 
@@ -27,6 +20,7 @@ export function mailProvider(): MailProvider | null {
   if (env("EMAIL_ENABLED") !== "true") return null;
   if (env("MAIL_PROVIDER") === "log") return "log";
   if (emailBinding()) return "binding";
+  if (env("BREVO_API_KEY")) return "brevo";
   if (env("RESEND_API_KEY")) return "resend";
   return null;
 }
@@ -34,7 +28,7 @@ export function mailProvider(): MailProvider | null {
 /** E-posta gerçekten gönderilebiliyor mu? (şalter açık VE bir sağlayıcı bağlı) */
 export const mailEnabled = () => mailProvider() !== null;
 
-/** Gönderildiyse true. Kapalıysa veya hata olursa false (hata asla istek akışını bozmaz). */
+/** Gönderildiyse true. Kapalıysa veya hata olursa false (hata istek akışını bozmaz). */
 export async function sendMail(to: string, subject: string, text: string): Promise<boolean> {
   const provider = mailProvider();
   if (!provider) {
@@ -49,6 +43,18 @@ export async function sendMail(to: string, subject: string, text: string): Promi
     if (provider === "binding") {
       await emailBinding()!.send({ to, from: mailFrom(), subject, text });
       return true;
+    }
+    if (provider === "brevo") {
+      const from = mailFrom();
+      const match = /^(.*?)\s*<([^<>]+)>$/.exec(from);
+      const sender = match ? { name: match[1].trim(), email: match[2].trim() } : { email: from.trim() };
+      const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": env("BREVO_API_KEY")!, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ sender, to: [{ email: to }], subject, textContent: text }),
+      });
+      if (!r.ok) console.error(`[mail] Brevo hata ${r.status}: ${(await r.text()).slice(0, 300)}`);
+      return r.ok;
     }
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

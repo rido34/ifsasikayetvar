@@ -10,7 +10,7 @@ export const CONTACT_PUBLIC_EMAIL = "iletisim@ifsasikayetvar.com";
 // Site iletişim adresi (yasal sayfalar, içerik kaldırma). Varsayılan: genel iletişim kutusu.
 export const contactEmail = () => env("CONTACT_EMAIL") || CONTACT_PUBLIC_EMAIL;
 // E-posta gönderimi için varsayılan gönderen adres
-export const mailFrom = () => env("MAIL_FROM") || `${SITE_NAME} <bildirim@ifsasikayetvar.com>`;
+export const mailFrom = () => env("MAIL_FROM") || `${SITE_NAME} Destek <destek@ifsasikayetvar.com>`;
 // Yeni şikayet / başvuru / kaldırma talebi bildirimlerinin gideceği yönetici adresi
 export const adminNotifyEmail = () => env("ADMIN_NOTIFY_EMAIL") || "ifsadolandiricisayfalar@gmail.com";
 export const appUrl = () => env("APP_URL") || "http://localhost:3210";
