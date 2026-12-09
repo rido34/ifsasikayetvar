@@ -558,3 +558,37 @@ body.complaint-focus-mode > main {
     animation: none !important;
   }
 }
+
+
+/* Reklam hiyerarşisi: ana sayfa vitrin, diğer sayfalar kompakt */
+.ad-slot-frame {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  border-width: 1px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(36 29 84 / .07), 0 0 0 1px rgb(255 255 255 / .8);
+  animation: ad-frame-flow 12s ease-in-out infinite;
+}
+.ad-slot-frame::after { inset: -2px; filter: blur(7px); opacity: .28; }
+.ad-slot-card { padding: 7px !important; border-radius: 12px !important; }
+.ad-slot-frame .ad-slot-image { height: clamp(88px, 12vw, 148px); max-height: 148px; }
+.ad-slot-placeholder { min-height: 76px; gap: 5px; padding: 9px 12px; }
+.ad-slot-placeholder > span:first-child { font-size: 18px; }
+.ad-slot-placeholder strong { font-size: 12px; line-height: 1.2; }
+.ad-slot-placeholder > span:nth-of-type(2) { font-size: 10px; line-height: 1.3; }
+.ad-slot-placeholder > span:last-child { padding: 6px 11px; font-size: 9px; }
+.ad-slot-frame--home { margin-top: 18px; margin-bottom: 18px; border-width: 2px; box-shadow: 0 6px 18px rgb(36 29 84 / .1), 0 0 14px rgb(139 120 255 / .1); }
+.ad-slot-frame--home::after { inset: -4px; filter: blur(10px); opacity: .4; }
+.ad-slot-frame--home .ad-slot-image { height: clamp(118px, 16vw, 205px); max-height: 205px; }
+.ad-slot-frame--home .ad-slot-placeholder { min-height: clamp(112px, 13vw, 156px); }
+.ad-slot-frame--home .ad-slot-placeholder strong { font-size: clamp(13px, 1.5vw, 17px); }
+.ad-slot-frame--compact .ad-slot-placeholder { min-height: 68px; }
+@media (max-width: 640px) {
+  .ad-slot-frame { margin: 9px auto; padding-left: 3px; padding-right: 3px; }
+  .ad-slot-frame--home { margin: 12px auto; }
+  .ad-slot-frame .ad-slot-image { height: 94px; max-height: 94px; }
+  .ad-slot-frame--home .ad-slot-image { height: 128px; max-height: 128px; }
+  .ad-slot-frame--compact .ad-slot-placeholder { min-height: 62px; }
+  .ad-slot-frame--home .ad-slot-placeholder { min-height: 108px; }
+  .ad-slot-card > div:first-child { padding-bottom: 4px; }
+}
