@@ -33,7 +33,7 @@ export default function ComplaintCard({ c, meToo }: { c: C; meToo?: MeTooView })
         ) : answered ? (
           <span className="ml-auto rounded-full bg-sky-100 px-2.5 py-1 font-semibold text-sky-700">Firma Yanıtladı</span>
         ) : (
-          <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">Yanıt Yok</span>
+          <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">Takipte</span>
         )}
       </div>
       <Link href={`/sikayet/${c.id}`}>
