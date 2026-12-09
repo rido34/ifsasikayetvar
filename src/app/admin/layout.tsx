@@ -29,6 +29,7 @@ const groups = [
     items: [
       { href: "/admin/uyeler", label: "Üye yönetimi", icon: "♙", detail: "Üye arama ve hesap inceleme" },
       { href: "/admin/firmalar", label: "Firma yönetimi", icon: "▣", detail: "Firma profilleri ve performans" },
+      { href: "/admin/cuzdan", label: "Firma cüzdanları", icon: "₺", detail: "Bakiye, ödeme onayı ve reklam fiyatları" },
       { href: "/admin?sekme=sahiplenme", label: "Firma başvuruları", icon: "◇", detail: "Firma sahiplenme" },
       { href: "/admin?sekme=firmapremium", label: "Firma paketleri", icon: "✧", detail: "Paket ve abonelikler" },
       { href: "/admin?sekme=mavitik", label: "Mavi tik", icon: "✓", detail: "Doğrulama başvuruları" },
