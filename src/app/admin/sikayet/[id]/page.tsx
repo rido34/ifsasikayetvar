@@ -66,5 +66,6 @@ export default async function EditComplaint({ params, searchParams }: { params: 
         {c.status !== "REMOVED" && <form action={removeComplaint}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="back" value={back} /><button className="btn-outline">Yayından kaldır</button></form>}
       </div>
     </div>
+    </div>
   );
 }
