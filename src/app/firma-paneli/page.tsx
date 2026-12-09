@@ -33,20 +33,20 @@ export default async function CompanyPanel({ searchParams }: { searchParams: Pro
   const waiting = complaints.filter((c) => !c.replies.length);
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold">Firma Paneli: {user.company.name}</h1>
+      <h1 id="genel" className="text-2xl font-extrabold">Firma Paneli: {user.company.name}</h1>
       <p className="text-sm text-slate-500"><Link href={`/firma/${user.company.slug}`} className="text-brand-700">Herkese açık firma sayfası →</Link></p>
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["Toplam", stats.total], ["Cevap bekleyen", waiting.length], ["Cevaplama oranı", `%${stats.responseRate}`], ["Çözülen", stats.resolved]].map(([k, v]) => (
           <div key={k as string} className="card p-4 text-center"><div className="text-2xl font-extrabold">{v}</div><div className="text-xs text-slate-500">{k}</div></div>
         ))}
       </div>
-      <FirmPremiumPanel company={user.company} ok={sp.sablon} err={sp.sablonHata} />
-      <CompanyWalletPanel wallet={wallet} ok={sp.cuzdanOk} error={sp.cuzdanHata} />
-      <CompanyAdRequestForm />
-      <CompanyAdHistory items={adRequests} />
-      <LogoUpload name={user.company.name} logoKey={user.company.logoKey} />
-      <CompanyEmailForm current={user.company.contactEmail} />
-      <h2 className="mb-3 mt-8 text-lg font-bold">Şikayetler</h2>
+      <div id="paket"><FirmPremiumPanel company={user.company} ok={sp.sablon} err={sp.sablonHata} /></div>
+      <div id="cuzdan"><CompanyWalletPanel wallet={wallet} ok={sp.cuzdanOk} error={sp.cuzdanHata} /></div>
+      <div id="reklam"><CompanyAdRequestForm /></div>
+      <div id="reklam-gecmisi"><CompanyAdHistory items={adRequests} /></div>
+      <div id="firma-bilgileri"><LogoUpload name={user.company.name} logoKey={user.company.logoKey} />
+      <CompanyEmailForm current={user.company.contactEmail} /></div>
+      <h2 id="firmama-gelen" className="mb-3 mt-8 text-lg font-bold">Firmama Gelen Şikâyetler</h2>
       <div className="card divide-y divide-slate-100">
         {complaints.map((c) => (
           <Link key={c.id} href={`/sikayet/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-slate-50">

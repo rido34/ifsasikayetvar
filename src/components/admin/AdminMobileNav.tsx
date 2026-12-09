@@ -11,10 +11,10 @@ const groups = [
     ["◉","Onay bekleyen","/admin?sekme=bekleyen"],["⚑","Bildirimler","/admin?sekme=bildirimler"],["⊖","Kaldırma talepleri","/admin?sekme=kaldirma"],["⚠","Dikkat listesi","/admin?sekme=dikkat"],["☷","Tüm şikâyetler","/admin?sekme=tumu"],["≡","İşlem kayıtları","/admin?sekme=kayitlar"]
   ]},
   { title: "Üye ve firma", items: [
-    ["♙","Üye yönetimi","/admin/uyeler"],["▣","Firma yönetimi","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik","/admin?sekme=mavitik"],["♡","Öncelikli destek","/admin?sekme=destek"]
+    ["♙","Üye yönetimi","/admin/uyeler"],["▣","Firma yönetimi","/admin/firmalar"],["₺","Firma cüzdanları","/admin/cuzdan"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik","/admin?sekme=mavitik"],["♡","Öncelikli destek","/admin?sekme=destek"]
   ]},
   { title: "İletişim ve yayın", items: [
-    ["✉","İletişim mesajları","/admin?sekme=iletisim"],["↗","Firma e-postaları","/admin?sekme=firmaeposta"],["▤","Toplu duyuru","/admin?sekme=duyuru"],["▣","Reklam yönetimi","/admin/reklam"],["▶","İFŞA TV önizleme","/tv"]
+    ["✉","İletişim mesajları","/admin?sekme=iletisim"],["↗","Firma e-postaları","/admin?sekme=firmaeposta"],["▤","Toplu duyuru","/admin?sekme=duyuru"],["▣","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▶","İFŞA TV önizleme","/tv"]
   ]}
 ] as const;
 
