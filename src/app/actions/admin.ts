@@ -102,8 +102,7 @@ export async function sendComplaintMessage(fd: FormData) {
   if (!c) redirect("/admin");
   if (subject.length < 3) fail("konu");
   if (message.length < 5) fail("mesaj");
-  const to = c.guestSubmission ? c.guestEmail : c.user.email;
-  if (!to) fail("adres");
+  const to = (c.guestSubmission ? c.guestEmail : c.user.email) || fail("adres");
   if (!mailEnabled()) fail("kapali");
   const sent = await sendMail(
     to,
