@@ -60,7 +60,6 @@ export default function MeTooButton({
         aria-label="Bana da oldu"
         title={isAuthor ? "Kendi şikayetine “Bana da oldu” diyemezsin." : loggedIn ? (s.mine ? "Geri al" : "Bana da oldu") : "Giriş yap, “Bana da oldu” de"}
         data-testid="metoo"
-        data-count={s.count}
         data-mine={s.mine ? "1" : "0"}
         className={`metoo-btn ${pop ? "metoo-pop" : ""} inline-flex items-center gap-1.5 rounded-full border font-bold transition disabled:opacity-60 ${sm ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-1.5 text-sm"} ${
           s.mine ? "border-amber-400 bg-amber-100 text-amber-950" : "border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:bg-amber-50"
