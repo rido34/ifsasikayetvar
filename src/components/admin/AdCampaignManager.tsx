@@ -5,15 +5,15 @@ import { saveAdCampaign, deleteAdCampaign } from "@/app/actions/ads";
 type Campaign = { id:string; slot:string; title:string; mediaType:string; priority:number; startAt:string|null; endAt:string|null; enabled:boolean };
 
 const slots = [
-  ["global-top","Tüm sayfalar · Üst"],["global-bottom","Tüm sayfalar · Alt"],["global-left","Sol dikey"],["global-right","Sağ dikey"],
-  ["home-top","Ana sayfa · Üst"],["home-middle","Ana sayfa · Orta"],["home-bottom","Ana sayfa · Alt"],["home-footer","Ana sayfa · Footer"],
-  ["packages-top","Paketler · Üst"],["packages-bottom","Paketler · Alt"],["contact-top","İletişim · Üst"],["contact-bottom","İletişim · Alt"],
-  ["help-top","Yardım · Üst"],["help-bottom","Yardım · Alt"],["legal-top","Yasal · Üst"],["legal-bottom","Yasal · Alt"],
+  ["home-top","Ana sayfa · Üst"],["home-middle","Ana sayfa · Orta"],["home-bottom","Ana sayfa · Alt"],
+  ["global-left","Ana sayfa · Sol yan"],["global-right","Ana sayfa · Sağ yan"],
+  ["packages-top","Paketler · Üst"],["packages-bottom","Paketler · Alt"],
+  ["contact-bottom","İletişim · Tek alan"],["help-bottom","Yardım · Tek alan"],["legal-bottom","Yasal · Tek alan"],
 ];
 
 export default function AdCampaignManager({ campaigns }: { campaigns:Campaign[] }) {
  return <section className="card mt-8 p-5">
-  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">VIP kampanyalar</p><h2 className="mt-1 text-xl font-black">Reklam rotasyonu ve zamanlama</h2><p className="mt-1 text-sm text-slate-500">Aynı alandaki aktif kampanyalar önceliğe göre sıralanır; eşit öncelikliler dakika bazında sırayla gösterilir.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{campaigns.length} kampanya</span></div>
+  <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">VIP kampanyalar</p><h2 className="mt-1 text-xl font-black">Reklam rotasyonu ve zamanlama</h2><p className="mt-1 text-sm text-slate-500">Sadece sitede kullanılan reklam alanlarını seçin. Aynı alandaki kampanyalar önceliğe göre sırayla yayınlanır.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{campaigns.length} kampanya</span></div>
   <form action={saveAdCampaign} className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
    <label className="text-sm font-semibold">Yayın alanı<select className="input mt-1" name="slot">{slots.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
    <label className="text-sm font-semibold">Reklam türü<select className="input mt-1" name="mediaType"><option value="image">Görsel</option><option value="video">Video</option><option value="text">Metin</option></select></label>
