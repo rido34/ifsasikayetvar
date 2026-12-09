@@ -60,6 +60,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const [c, user] = await Promise.all([load(id), currentUser()]);
   if (!c) notFound();
   const isOwner = user?.id === c.userId;
+  const authorUser = c.isSample && c.guestName ? { ...c.user, name: c.guestName } : c.user;
   const isAdmin = user?.role === "ADMIN";
   if (c.status !== "APPROVED" && !isOwner && !isAdmin) notFound();
   if (c.status === "APPROVED") await db.complaint.update({ where: { id }, data: { views: { increment: 1 } } });
@@ -147,7 +148,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         {c.isSample && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-950">Bu sayfa, platformun işleyişini göstermek için hazırlanmış tamamen kurgusal bir örnektir. Gerçek bir tüketici deneyimi veya gerçek firma bildirimi değildir.</p>}
         {c.promotionUntil && c.promotionUntil > new Date() && <p className="mt-2 text-xs text-indigo-700">Tanıtım hedefi: 10.000–20.000 görüntülenme. Bu bir erişim hedefidir; görüntülenme sayacı gerçek ziyaretlerle güncellenir.</p>}
         <div className="mt-2 flex flex-wrap gap-x-3 text-sm text-slate-400">
-          <Author user={c.user} anonymous={c.anonymous} size="h-7 w-7" nameClass="font-semibold text-slate-600" />
+          <Author user={authorUser} anonymous={c.anonymous} size="h-7 w-7" nameClass="font-semibold text-slate-600" />
           <span title={formatDate(c.createdAt)}>{timeAgo(c.createdAt)}</span>
           <span>👁 {c.views + (c.status === "APPROVED" ? 1 : 0)} görüntülenme</span>
         </div>
