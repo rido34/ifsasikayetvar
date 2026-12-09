@@ -2,17 +2,45 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import AdTracker from "@/components/AdTracker";
 
+type Campaign = {
+  id: string; slot: string; title?: string; imageUrl?: string; videoUrl?: string;
+  targetUrl?: string; mediaType?: string; priority?: number; startAt?: string | null;
+  endAt?: string | null; enabled?: boolean;
+};
+
 export default async function GlobalAdRails() {
-  const rows = await db.setting.findMany({ where: { key: { in: ["ad:global-left", "ad:global-right"] } } });
+  const [rows, campaignSetting] = await Promise.all([
+    db.setting.findMany({ where: { key: { in: ["ad:global-left", "ad:global-right"] } } }),
+    db.setting.findUnique({ where: { key: "ad:campaigns" } }),
+  ]);
   const ads = new Map(rows.map((row) => [row.key, row.value]));
+  let campaigns: Campaign[] = [];
+  try {
+    const parsed: unknown = JSON.parse(campaignSetting?.value || "[]");
+    if (Array.isArray(parsed)) campaigns = parsed as Campaign[];
+  } catch { campaigns = []; }
+
+  const now = Date.now();
   return (
     <div className="global-ad-rails" aria-label="Site geneli reklam alanları">
       {(["global-left", "global-right"] as const).map((slot) => {
-        let ad: { title?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; startAt?: string | null; endAt?: string | null } = {};
-        try { ad = JSON.parse(ads.get(`ad:${slot}`) || "{}"); } catch {}
+        let ad: Campaign = { id: slot, slot };
+        try { ad = { ...ad, ...JSON.parse(ads.get(`ad:${slot}`) || "{}") }; } catch {}
+        const eligible = campaigns.filter((item) =>
+          item.slot === slot && item.enabled &&
+          (!item.startAt || Date.parse(item.startAt) <= now) &&
+          (!item.endAt || Date.parse(item.endAt) >= now)
+        ).sort((a, b) => (b.priority || 0) - (a.priority || 0));
+        if (eligible.length) {
+          const priority = eligible[0].priority || 0;
+          const highest = eligible.filter((item) => (item.priority || 0) === priority);
+          const selected = highest[Math.floor(now / 60000) % highest.length];
+          ad = { ...ad, ...selected };
+        }
         const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
-        const now = Date.now();
-        const active = Boolean(ad.enabled && (!ad.startAt || Date.parse(ad.startAt) <= now) && (!ad.endAt || Date.parse(ad.endAt) >= now) && mediaUrl && ad.targetUrl);
+        const active = Boolean(ad.enabled &&
+          (!ad.startAt || Date.parse(ad.startAt) <= now) &&
+          (!ad.endAt || Date.parse(ad.endAt) >= now) && mediaUrl && ad.targetUrl);
         return (
           <aside key={slot} className={`global-ad-rail global-ad-rail-${slot === "global-left" ? "left" : "right"}`} aria-label={slot === "global-left" ? "Sol sponsorlu reklam alanı" : "Sağ sponsorlu reklam alanı"}>
             <span className="global-ad-rail-label">{slot === "global-left" ? "SOL REKLAM" : "SAĞ REKLAM"} · SPONSORLU</span>
