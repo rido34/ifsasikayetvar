@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { saveAdSlot } from "@/app/actions/ads";
 
-type Slot = { id: string; title: string; note: string; data: { title?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; frameColor?: string; frameStyle?: string; animation?: string; enabled?: boolean } };
+type Slot = { id: string; title: string; note: string; data: { title?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; frameColor?: string; frameStyle?: string; animation?: string; enabled?: boolean; startAt?: string | null; endAt?: string | null } };
 
 export default function AdminAdsForm({ slots }: { slots: Slot[] }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -57,6 +57,10 @@ export default function AdminAdsForm({ slots }: { slots: Slot[] }) {
         <label className="block text-sm font-semibold">Çerçeve rengi<select className="input mt-1" name="frameColor" defaultValue={slot.data.frameColor || "gold"}><option value="gold">Altın</option><option value="red">Kırmızı</option><option value="blue">Mavi</option><option value="violet">Mor</option><option value="teal">Turkuaz</option></select></label>
         <label className="block text-sm font-semibold">Çerçeve<select className="input mt-1" name="frameStyle" defaultValue={slot.data.frameStyle || "glow"}><option value="glow">Işıklı</option><option value="solid">Düz</option><option value="double">Çift çizgi</option></select></label>
         <label className="block text-sm font-semibold">Animasyon<select className="input mt-1" name="animation" defaultValue={slot.data.animation || "soft"}><option value="soft">Yumuşak ışık</option><option value="shine">Parlama</option><option value="pulse">Nefes efekti</option><option value="none">Kapalı</option></select></label>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm font-semibold">Yayın başlangıcı<input className="input mt-1" type="datetime-local" name="startAt" defaultValue={slot.data.startAt ? new Date(slot.data.startAt).toISOString().slice(0,16) : ""} /><span className="text-xs font-normal text-slate-400">Boş bırakılırsa hemen başlar.</span></label>
+        <label className="block text-sm font-semibold">Yayın bitişi<input className="input mt-1" type="datetime-local" name="endAt" defaultValue={slot.data.endAt ? new Date(slot.data.endAt).toISOString().slice(0,16) : ""} /><span className="text-xs font-normal text-slate-400">Boş bırakılırsa süresiz yayınlanır.</span></label>
       </div>
       <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="enabled" defaultChecked={!!slot.data.enabled} /> Bu reklamı yayınla</label>
       <button className="btn-primary w-full" disabled={busy === slot.id}>{busy === slot.id ? "Dosya yükleniyor…" : "Reklamı kaydet ve yayınla"}</button>
