@@ -146,6 +146,8 @@ model Complaint {
   featuredUntil DateTime?
   // Yönetici tanıtımı: gerçek etkileşim sayaçlarından ayrı, süreli tanıtım alanı.
   promotionUntil DateTime?
+  // Demo/örnek içerik; gerçek kullanıcı şikayetlerinden ayrı ve herkese açık biçimde etiketlenir.
+  isSample Boolean @default(false)
   firmReminders FirmReminder[]
 
   @@index([status, createdAt])
