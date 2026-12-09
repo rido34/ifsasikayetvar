@@ -3,6 +3,7 @@ import ContactForm from "@/components/forms/ContactForm";
 import SocialLinks from "@/components/SocialLinks";
 import { currentUser } from "@/lib/session";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import PageFrame from "@/components/PageFrame";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "İletişim", description: "İfşa Şikayetvar ile iletişime geçin: soru, öneri, şikayet ve destek talepleriniz için mesaj gönderin." };
@@ -10,7 +11,7 @@ export const metadata = { title: "İletişim", description: "İfşa Şikayetvar 
 export default async function Contact() {
   const user = await currentUser();
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <PageFrame page="contact">
       <h1 className="text-3xl font-extrabold">İletişim</h1>
       <p className="mt-2 text-sm text-slate-600">
         Soru, öneri veya sorunlarınız için formu doldurun. Mesajınız yöneticilere iletilir. Doğrudan yazmak isterseniz:{" "}
@@ -24,6 +25,6 @@ export default async function Contact() {
         <SocialLinks />
       </div>
       <div className="mt-6"><ContactForm siteKey={turnstileSiteKey()} defaultName={user?.name} defaultEmail={user?.email} /></div>
-    </div>
+    </PageFrame>
   );
 }

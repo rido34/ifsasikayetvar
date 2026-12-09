@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE_NAME, appUrl } from "@/config/site";
 import JsonLd from "@/components/JsonLd";
+import PageFrame from "@/components/PageFrame";
 
 export const metadata = {
   title: "Sıkça Sorulan Sorular: Şikayet Nasıl Yazılır?",
@@ -45,7 +46,7 @@ export default function Help() {
   };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Ana sayfa", item: appUrl() }, { "@type": "ListItem", position: 2, name: "Yardım", item: `${appUrl()}/yardim` }] };
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <PageFrame page="help">
       <JsonLd data={faqLd} />
       <JsonLd data={crumbs} />
       <h1 className="text-3xl font-extrabold">Yardım / Sıkça Sorulan Sorular</h1>
@@ -59,6 +60,6 @@ export default function Help() {
           </section>
         ))}
       </div>
-    </div>
+    </PageFrame>
   );
 }
