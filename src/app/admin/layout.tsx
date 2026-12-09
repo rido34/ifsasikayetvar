@@ -44,6 +44,7 @@ const groups = [
       { href: "/admin/reklam", label: "Reklam yönetimi", icon: "▣", detail: "Banner ve sponsorlu alanlar" },
       { href: "/admin/reklam/istatistik", label: "Reklam istatistikleri", icon: "▥", detail: "Gösterim, tıklama ve performans" },
       { href: "/admin/reklam/basvurular", label: "Reklam başvuruları", icon: "✉", detail: "Reklam veren onay kuyruğu" },
+      { href: "/admin/reklam/firma-basvurulari", label: "Firma reklam talepleri", icon: "▣", detail: "Yüklenen reklamları incele ve onayla" },
       { href: "/tv", label: "İFŞA TV önizleme", icon: "▶", detail: "Yayın merkezini görüntüle" },
       { href: "/gundem", label: "Otomatik gündem", icon: "◉", detail: "Kaynaklı resmî duyurular ve haberler" },
     ],
