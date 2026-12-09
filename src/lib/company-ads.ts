@@ -25,3 +25,8 @@ export async function changeCompanyAdStatus(id:string,status:"APPROVED"|"REJECTE
  const result=await db.prepare(`UPDATE "CompanyAdRequest" SET "status"=?2,"adminNote"=?3,"updatedAt"=?4 WHERE "id"=?1 AND "status"='PENDING'`).bind(id,status,note||null,now).run();
  return Number(result.meta.changes||0)>0;
 }
+
+export async function listCompanyOwnAds(companyId:string) {
+ const rows=await database().prepare(`SELECT "id","platform","placement","title","status","createdAt","adminNote" FROM "CompanyAdRequest" WHERE "companyId"=?1 ORDER BY "createdAt" DESC LIMIT 50`).bind(companyId).all<Row>();
+ return rows.results.map(r=>({id:String(r.id),platform:String(r.platform),placement:String(r.placement),title:String(r.title),status:String(r.status),createdAt:String(r.createdAt),adminNote:r.adminNote?String(r.adminNote):""}));
+}
