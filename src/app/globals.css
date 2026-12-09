@@ -414,3 +414,20 @@ body.complaint-focus-mode > main {
 @media(prefers-reduced-motion:reduce) {
   .global-ad-rail { animation:none!important; }
 }
+
+
+/* VIP reklam kreatif editörü seçenekleri */
+.ad-frame-color--gold { --ad-frame-a:#d4a64a; --ad-frame-b:#fff0b3; --ad-frame-glow:rgb(212 166 74 / .34); }
+.ad-frame-color--red { --ad-frame-a:#dc2626; --ad-frame-b:#fda4af; --ad-frame-glow:rgb(220 38 38 / .32); }
+.ad-frame-color--blue { --ad-frame-a:#2563eb; --ad-frame-b:#93c5fd; --ad-frame-glow:rgb(37 99 235 / .3); }
+.ad-frame-color--violet { --ad-frame-a:#7c3aed; --ad-frame-b:#c4b5fd; --ad-frame-glow:rgb(124 58 237 / .32); }
+.ad-frame-color--teal { --ad-frame-a:#0f766e; --ad-frame-b:#99f6e4; --ad-frame-glow:rgb(15 118 110 / .3); }
+.ad-frame-style--solid { background:linear-gradient(#fff,#fff) padding-box, var(--ad-frame-a) border-box; box-shadow:0 8px 24px var(--ad-frame-glow); }
+.ad-frame-style--double { border:4px double var(--ad-frame-a); background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--ad-frame-a),var(--ad-frame-b),var(--ad-frame-a)) border-box; }
+.ad-frame-style--glow { background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,var(--ad-frame-a),var(--ad-frame-b),var(--ad-frame-a)) border-box; box-shadow:0 10px 30px var(--ad-frame-glow),0 0 24px var(--ad-frame-glow); }
+.ad-frame-motion--none,.ad-frame-motion--none::after { animation:none!important; }
+.ad-frame-motion--shine { animation:ad-frame-flow 3.8s linear infinite,ad-frame-pulse 4s ease-in-out infinite; }
+.ad-frame-motion--pulse { animation:ad-frame-pulse 2.8s ease-in-out infinite; }
+.ad-slot-image { object-fit:contain; }
+.global-ad-rail video { display:block;width:100%;height:100%;border-radius:11px;object-fit:contain;background:#0f172a; }
+@media(prefers-reduced-motion:reduce){.ad-frame-motion--shine,.ad-frame-motion--pulse{animation:none!important}}
