@@ -6,6 +6,7 @@ const VALID_SLOTS = new Set([
   "global-top","global-bottom","global-left","global-right",
   "home-top","home-middle","home-bottom","home-footer",
   "packages-top","packages-bottom",
+  "contact-top","contact-bottom","help-top","help-bottom","legal-top","legal-bottom",
 ]);
 
 function database() {
