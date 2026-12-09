@@ -34,7 +34,6 @@ export default async function PageFrame({ page, children }: { page: PageKey; chi
   const data = content[page];
   return (
     <div className="mx-auto w-full max-w-[1440px] px-3 py-5 sm:px-5 sm:py-8">
-      <AdSlot slot={`${page}-top` as "contact-top" | "help-top" | "legal-top" | "packages-top"} />
       <div className="grid items-start gap-5 xl:grid-cols-[210px_minmax(0,760px)_250px] xl:justify-center xl:gap-7">
         <aside className="hidden xl:block">
           <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -57,7 +56,7 @@ export default async function PageFrame({ page, children }: { page: PageKey; chi
         <section className="rounded-2xl border border-slate-200 bg-white p-4"><h2 className="text-sm font-extrabold">{data.leftTitle}</h2><nav className="mt-2 flex flex-wrap gap-2">{data.left.map(([label,href])=><Link key={href} href={href} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">{label}</Link>)}</nav></section>
         <section className="rounded-2xl border border-slate-200 bg-white p-4"><h2 className="text-sm font-extrabold">{data.rightTitle}</h2><div className="mt-2 space-y-2">{data.right.map(([title,body])=><p key={title} className="text-xs leading-5 text-slate-600"><b className="text-slate-800">{title}:</b> {body}</p>)}</div></section>
       </div>
-      <AdSlot slot={`${page}-bottom` as "contact-bottom" | "help-bottom" | "legal-bottom" | "packages-bottom"} />
+      {page !== "packages" && <AdSlot slot={`${page}-bottom` as "contact-bottom" | "help-bottom" | "legal-bottom"} />}
     </div>
   );
 }
