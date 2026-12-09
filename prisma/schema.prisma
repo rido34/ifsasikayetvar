@@ -144,6 +144,8 @@ model Complaint {
   meTooNotifiedCount Int?
   // Öne çıkan (mavi tikli üye, ayda 1, 3 gün): bu andan önce ana sayfada/listelerde "Öne çıkan".
   featuredUntil DateTime?
+  // Yönetici tanıtımı: gerçek etkileşim sayaçlarından ayrı, süreli tanıtım alanı.
+  promotionUntil DateTime?
   firmReminders FirmReminder[]
 
   @@index([status, createdAt])
