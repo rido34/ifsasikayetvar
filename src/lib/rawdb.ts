@@ -175,9 +175,10 @@ function card(r: Row) {
 export async function homeData() {
   const db = d1();
   const nowIso = new Date().toISOString();
-  const [featured, popular, cats, cos, totals] = await Promise.all([
+  const [featured, popular, samples, cats, cos, totals] = await Promise.all([
     db.prepare(CARD_SQL + 'AND (datetime(c."featuredUntil") > datetime(?1) OR datetime(c."promotionUntil") > datetime(?1)) ORDER BY CASE WHEN datetime(c."promotionUntil") > datetime(?1) THEN datetime(c."promotionUntil") ELSE c."featuredUntil" END DESC LIMIT 3').bind(nowIso).all<Row>(),
     db.prepare(CARD_SQL + 'ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
+    db.prepare(CARD_SQL + 'AND c."isSample" = 1 ORDER BY c."approvedAt" DESC, c."id" ASC LIMIT 8').all<Row>(),
     db.prepare('SELECT ca."id" AS id, ca."name" AS name, ca."slug" AS slug, ca."icon" AS icon, ca."sortOrder" AS sortOrder, ca."groupName" AS groupName, (SELECT COUNT(*) FROM "Complaint" c WHERE c."categoryId" = ca."id" AND c."status" = \'APPROVED\' AND c."isSample" = 0) AS n FROM "Category" ca ORDER BY ca."sortOrder" ASC, ca."name" ASC').all<Row>(),
     db.prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = 'APPROVED' AND c."isSample" = 0) AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' AND co."slug" NOT LIKE 'ornek-demo-%' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."isSample" = 0) DESC, co."name" ASC LIMIT 8`).all<Row>(),
     db.prepare(`SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0) AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0 AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company" WHERE "slug" != 'misafir-firma-onay-bekliyor' AND "slug" NOT LIKE 'ornek-demo-%') AS companies`).first<Row>(),
@@ -185,6 +186,7 @@ export async function homeData() {
   return {
     featured: featured.results.map(card),
     popular: popular.results.map(card),
+    samples: samples.results.map(card),
     categories: cats.results.map((r) => ({ id: String(r.id), name: String(r.name), slug: String(r.slug), icon: String(r.icon), sortOrder: Number(r.sortOrder ?? 100), groupName: String(r.groupName ?? "Diğer"), count: Number(r.n) })),
     companies: cos.results.map((r) => ({ id: String(r.id), name: String(r.name), slug: String(r.slug), claimed: !!Number(r.claimed), count: Number(r.n) })),
     totals: [Number(totals?.total ?? 0), Number(totals?.resolved ?? 0), Number(totals?.companies ?? 0)] as [number, number, number],
