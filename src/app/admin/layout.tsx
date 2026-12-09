@@ -42,6 +42,8 @@ const groups = [
       { href: "/admin?sekme=firmaeposta", label: "Firma e-postaları", icon: "↗", detail: "Gönderim kayıtları" },
       { href: "/admin?sekme=duyuru", label: "Toplu duyuru", icon: "▤", detail: "Üyelere duyurular" },
       { href: "/admin/reklam", label: "Reklam yönetimi", icon: "▣", detail: "Banner ve sponsorlu alanlar" },
+      { href: "/admin/reklam/istatistik", label: "Reklam istatistikleri", icon: "▥", detail: "Gösterim, tıklama ve performans" },
+      { href: "/admin/reklam/basvurular", label: "Reklam başvuruları", icon: "✉", detail: "Reklam veren onay kuyruğu" },
       { href: "/tv", label: "İFŞA TV önizleme", icon: "▶", detail: "Yayın merkezini görüntüle" },
       { href: "/gundem", label: "Otomatik gündem", icon: "◉", detail: "Kaynaklı resmî duyurular ve haberler" },
     ],
