@@ -389,7 +389,7 @@ export async function weeklyData(start: Date, end: Date, limit = 10): Promise<We
 }
 /** Türkiye saatine göre gün başına yayınlanan şikayet sayısı ("YYYY-MM-DD" → adet) */
 export async function approvedPerLocalDay(): Promise<{ day: string; n: number }[]> {
-  const rs = await d1().prepare(`SELECT date(${TS('"approvedAt"')}, '+3 hours') AS d, COUNT(*) AS n FROM "Complaint" WHERE "status" = 'APPROVED' AND "approvedAt" IS NOT NULL GROUP BY d ORDER BY d`).all<Row>();
+  const rs = await d1().prepare(`SELECT date(${TS('"approvedAt"')}, '+3 hours') AS d, COUNT(*) AS n FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0 AND "approvedAt" IS NOT NULL GROUP BY d ORDER BY d`).all<Row>();
   return rs.results.filter((r) => r.d).map((r) => ({ day: String(r.d), n: Number(r.n) }));
 }
 
