@@ -294,7 +294,7 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
 
   const now = new Date();
   const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const existingComplaints = await db.complaint.findMany({ where: { id: { in: records.map((r) => r.id) } }, select: { id: true } });
+  const existingComplaints = await db.complaint.findMany({ where: { isSample: true }, select: { id: true } });
   const existingComplaintIds = new Set(existingComplaints.map((c) => c.id));
   const missingRecords = records.filter((r) => !existingComplaintIds.has(r.id));
   const toComplaint = (r: (typeof records)[number]) => {
