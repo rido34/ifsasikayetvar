@@ -818,10 +818,10 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">109</b><span className="text-xs text-slate-500">Görsel arama alanı (dosya değil)</span></div>
         </div>
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "İçe aktarmayı onaylamak için kutuyu işaretleyin." : error === "kategori" ? "Gerekli kategoriler veritabanında bulunamadı. Önce kategori tohumlamasını çalıştırın." : error}</p>}
-        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {message} yeni örnek içerik onaylandı. Tekrar çalıştırmak mevcut kayıtları çoğaltmaz.</p>}
+        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {message} yeni örnek içerik onay kuyruğuna gönderildi. Tekrar çalıştırmak mevcut kayıtları çoğaltmaz.</p>}
         <form action={importAndApproveSampleComplaints} className="space-y-3 border-t border-slate-100 pt-4">
-          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
-          <button className="btn-primary">Örneklerin tamamını panele aktar ve onayla</button>
+          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle inceleme kuyruğuna gönderilmesini onaylıyorum.</label>
+          <button className="btn-primary">300 örneği onay bekleyenlere gönder</button>
         </form>
       </section>
       <section className="card space-y-3 p-4">
