@@ -91,6 +91,29 @@ export async function rejectComplaint(fd: FormData) {
   back(fd);
 }
 
+/** Yalnızca yönetici yetkisiyle, şikayet sahibine kayıtla ilgili doğrudan e-posta gönderir. */
+export async function sendComplaintMessage(fd: FormData) {
+  const a = await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const subject = sanitizePlain(String(fd.get("subject") || ""), 120);
+  const message = sanitizePlain(String(fd.get("message") || ""), 4000);
+  const c = await db.complaint.findUnique({ where: { id }, include: { user: { select: { email: true, name: true } } } });
+  const fail = (reason: string): never => redirect(`/admin/sikayet/${id}?epostahata=${reason}`);
+  if (!c) redirect("/admin");
+  if (subject.length < 3) fail("konu");
+  if (message.length < 5) fail("mesaj");
+  const to = c.guestSubmission ? c.guestEmail : c.user.email;
+  if (!to) fail("adres");
+  if (!mailEnabled()) fail("kapali");
+  const sent = await sendMail(
+    to,
+    `${SITE_NAME} - ${subject}`,
+    `Merhaba${c.guestSubmission ? (c.guestName ? " " + c.guestName : "") : " " + c.user.name},\n\n${message}\n\nŞikayet referansı: ${c.id}\n${appUrl()}/sikayet/${c.id}\n`,
+  );
+  await log(a.id, "SEND_COMPLAINT_EMAIL", "Complaint", id, `${to} · ${sent ? "SENT" : "FAILED"} · ${subject}`);
+  redirect(`/admin/sikayet/${id}?epostagonderildi=${sent ? "1" : "0"}`);
+}
+
 export async function removeComplaint(fd: FormData) {
   const a = await requireAdmin();
   const id = String(fd.get("id"));
