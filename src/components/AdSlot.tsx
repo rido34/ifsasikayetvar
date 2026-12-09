@@ -57,7 +57,7 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
             )}
           </AdTracker>
         ) : (
-          <Link href="/reklam-verin" className="ad-slot-placeholder flex flex-col items-center justify-center gap-2 rounded-xl px-4 text-center transition hover:brightness-[1.03]">
+          <Link href="/reklam-verin" className="ad-slot-placeholder ad-placeholder-neon flex flex-col items-center justify-center gap-2 rounded-xl px-4 text-center transition hover:brightness-[1.08]">
             <span className="text-2xl sm:text-3xl" aria-hidden>✦</span>
             <strong className="text-sm font-black tracking-wide sm:text-lg">MARKANIZI BURADA TANITIN</strong>
             <span className="max-w-xl text-[11px] leading-relaxed text-slate-600 sm:text-sm">Bu reklam alanı telefon, tablet ve masaüstünde görüntülenir. Reklam vermek için tıklayın.</span>
