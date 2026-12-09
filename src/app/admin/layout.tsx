@@ -5,16 +5,15 @@ import AdminMobileNav from "@/components/admin/AdminMobileNav";
 
 export const dynamic = "force-dynamic";
 
-// Ana menü yalnızca günlük iş akışlarını gösterir. Ayrıntılı alt işlemler
-// ilgili yönetim ekranlarının kendi içinden açılır.
+// Yedi merkez; her yönetim işlemi tek bir menü konumunda bulunur.
 const groups = [
   { title: "01 · KONTROL MERKEZİ", items: [["▦","Genel bakış","/admin/ozet"]] },
-  { title: "02 · ŞİKÂYET MERKEZİ", items: [["◉","Onay ve inceleme","/admin?sekme=bekleyen"],["▤","Tüm şikâyetler","/admin?sekme=tumu"],["⚠","Güvenlik ve kaldırma","/admin?sekme=dikkat"],["≡","İtiraz ve bildirimler","/admin?sekme=bildirimler"]] },
+  { title: "02 · ŞİKÂYET MERKEZİ", items: [["◉","Onay kuyruğu","/admin?sekme=bekleyen"],["▤","Tüm şikâyetler","/admin?sekme=tumu"],["⚑","Bildirimler ve itirazlar","/admin?sekme=bildirimler"],["⊖","Kaldırma talepleri","/admin?sekme=kaldirma"],["⚠","Dikkat ve güvenlik","/admin?sekme=dikkat"]] },
   { title: "03 · ÜYE MERKEZİ", items: [["♙","Üyeler ve e-posta","/admin/uyeler"]] },
-  { title: "04 · FİRMA & GELİR", items: [["▣","Firma hesapları","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["₺","Cüzdan ve ödemeler","/admin/cuzdan"],["✓","Paketler ve mavi tik","/admin?sekme=firmapremium"]] },
-  { title: "05 · REKLAM MERKEZİ", items: [["▧","Reklam yönetimi","/admin/reklam"],["✦","Şikâyet tanıtımı","/admin?sekme=tanitim"]] },
-  { title: "06 · İLETİŞİM MERKEZİ", items: [["✉","Gelen mesajlar","/admin?sekme=iletisim"],["◉","Toplu duyurular","/admin?sekme=duyuru"],["♡","Öncelikli destek","/admin?sekme=destek"]] },
-  { title: "07 · SİSTEM & GÜVENLİK", items: [["▤","İşlem geçmişi","/admin?sekme=kayitlar"],["⌁","Günlük sistem raporu","/admin?sekme=rapor"]] }
+  { title: "04 · FİRMA & GELİR", items: [["▣","Firma hesapları","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["₺","Cüzdan ve ödemeler","/admin/cuzdan"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik başvuruları","/admin?sekme=mavitik"]] },
+  { title: "05 · REKLAM MERKEZİ", items: [["▧","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▣","Firma reklam talepleri","/admin/reklam/firma-basvurulari"],["✦","Şikâyet tanıtımı","/admin?sekme=tanitim"]] },
+  { title: "06 · İLETİŞİM MERKEZİ", items: [["✉","Gelen mesajlar","/admin?sekme=iletisim"],["↗","Firma e-posta kayıtları","/admin?sekme=firmaeposta"],["◉","Toplu duyurular","/admin?sekme=duyuru"],["♡","Öncelikli destek","/admin?sekme=destek"]] },
+  { title: "07 · SİSTEM & GÜVENLİK", items: [["≡","İşlem geçmişi","/admin?sekme=kayitlar"],["⌁","Günlük sistem raporu","/admin?sekme=rapor"],["▧","Örnek içerik yönetimi","/admin?sekme=ornekler"]] }
 ] as const;
 
 function Brand() {
