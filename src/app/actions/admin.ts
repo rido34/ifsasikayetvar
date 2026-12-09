@@ -281,7 +281,10 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
     const name = "Örnek " + categoryNames.get(slug) + " İşletmesi";
     return { id: "sample-company-" + slug.replace(/[^a-z0-9]/gi, ""), name, nameNorm: normalizeTr(name), slug: "ornek-demo-" + slug, claimed: false, description: "Yalnızca kurgu örnek içerikleri göstermek için oluşturulmuş demo firma kaydıdır." };
   });
-  await db.company.createMany({ data: companyRows, skipDuplicates: true });
+  const existingCompanies = await db.company.findMany({ where: { slug: { in: companyRows.map((c) => c.slug) } }, select: { slug: true } });
+  const existingCompanySlugs = new Set(existingCompanies.map((c) => c.slug));
+  const missingCompanies = companyRows.filter((c) => !existingCompanySlugs.has(c.slug));
+  if (missingCompanies.length) await db.company.createMany({ data: missingCompanies });
   const companies = await db.company.findMany({ where: { slug: { in: companyRows.map((c) => c.slug) } } });
   const companyBySlug = new Map(companies.map((c) => [c.slug.replace("ornek-demo-", ""), c]));
 
@@ -289,12 +292,19 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
   const namedUsers = records.filter((r) => r.authorType !== "ANONYMOUS").map((r) => ({
     id: "sample-author-" + r.id, email: r.id + "@ornek.ifsasikayetvar.invalid", passwordHash: "!DISABLED_SAMPLE_ACCOUNT!", name: r.displayAuthor, role: "USER",
   }));
-  await db.user.createMany({ data: [anonymousUser, ...namedUsers], skipDuplicates: true });
+  const userRows = [anonymousUser, ...namedUsers];
+  const existingUsers = await db.user.findMany({ where: { id: { in: userRows.map((u) => u.id) } }, select: { id: true } });
+  const existingUserIds = new Set(existingUsers.map((u) => u.id));
+  const missingUsers = userRows.filter((u) => !existingUserIds.has(u.id));
+  if (missingUsers.length) await db.user.createMany({ data: missingUsers });
 
   const now = new Date();
   const until = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const result = await db.complaint.createMany({
-    data: records.map((r) => {
+  const existingComplaints = await db.complaint.findMany({ where: { id: { in: records.map((r) => r.id) } }, select: { id: true } });
+  const existingComplaintIds = new Set(existingComplaints.map((c) => c.id));
+  const missingRecords = records.filter((r) => !existingComplaintIds.has(r.id));
+  const result = missingRecords.length ? await db.complaint.createMany({
+    data: missingRecords.map((r) => {
       const categorySlug = categoryMap[r.categorySlug] ?? r.categorySlug;
       const category = categoryBySlug.get(categorySlug)!;
       const company = companyBySlug.get(categorySlug)!;
@@ -308,8 +318,7 @@ export async function importAndApproveSampleComplaints(fd: FormData) {
         companyId: company.id, categoryId: category.id,
       };
     }),
-    skipDuplicates: true,
-  });
+  }) : { count: 0 };
   await log(admin.id, "IMPORT_APPROVED_SAMPLE_COMPLAINTS", "Complaint", "SAMPLE_PACK_300", result.count + " kurgu örnek içerik içe aktarıldı; gerçek kullanıcı deneyimi değildir.");
   revalidatePath("/", "layout");
   redirect("/admin?sekme=ornekler&mesaj=" + result.count);
