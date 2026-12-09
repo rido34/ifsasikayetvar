@@ -26,11 +26,11 @@ export default function VoteButtons({ type, id, initial, loggedIn, size = "md" }
     <div className="flex flex-wrap items-center gap-2" data-testid={`vote-${type.toLowerCase()}-${id}`}>
       <button type="button" disabled={busy} onClick={() => vote(1)} aria-pressed={s.mine === 1} data-testid="like"
         className={`${base} ${s.mine === 1 ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 text-slate-600 hover:border-brand-500"}`}>
-        👍 Beğen <span data-testid="likes">{s.likes}</span>
+        👍 Beğen
       </button>
       <button type="button" disabled={busy} onClick={() => vote(-1)} aria-pressed={s.mine === -1} data-testid="dislike"
         className={`${base} ${s.mine === -1 ? "border-rose-400 bg-rose-50 text-rose-700" : "border-slate-200 text-slate-600 hover:border-rose-400"}`}>
-        👎 Beğenme <span data-testid="dislikes">{s.dislikes}</span>
+        👎 Beğenme
       </button>
       {err && <span className="text-xs text-rose-600">{err}</span>}
     </div>
