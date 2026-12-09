@@ -85,7 +85,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const base = appUrl();
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      {approved && (
+      {approved && !c.isSample && (
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -109,7 +109,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           }}
         />
       )}
-      {approved && (
+      {approved && !c.isSample && (
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -191,7 +191,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         </div>
       </section>
 
-      {approved && (
+      {approved && !c.isSample && (
         <section id="yorumlar" className="mt-10">
           <h2 className="mb-4 text-lg font-bold">Yorumlar ({comments.filter((m) => m.status === "APPROVED").length})</h2>
           <div className="space-y-3">
