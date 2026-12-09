@@ -12,7 +12,7 @@ export async function saveAdSlot(formData: FormData) {
   const imageUrl = String(formData.get("imageUrl") || "").trim().slice(0, 1000);
   const targetUrl = String(formData.get("targetUrl") || "").trim().slice(0, 1000);
   const enabled = formData.get("enabled") === "on";
-  const allowed = ["home-top", "home-middle", "home-bottom", "home-footer", "global-left", "global-right", ...["contact", "help", "legal", "packages"].flatMap(page => [`${page}-top`, `${page}-bottom`])];
+  const allowed = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right", ...["contact", "help", "legal", "packages"].flatMap(page => [`${page}-top`, `${page}-bottom`])];
   if (!allowed.includes(slot)) redirect("/admin/reklam?error=slot");
   for (const value of [imageUrl, targetUrl]) {
     if (value && !/^https:\/\//i.test(value)) redirect("/admin/reklam?error=url");
