@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import ComplaintQuickLaunchServer from "@/components/ComplaintQuickLaunchServer";
+import GlobalAdRails from "@/components/GlobalAdRails";
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = `${SITE_NAME}: firmalar hakkındaki şikayetlerini paylaş, firmalar cevap versin.`;
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
   };
 }
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#a90012" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1">{children}</main>
         <Footer />
         <CookieBanner />
+        <GlobalAdRails />
         <ComplaintQuickLaunchServer />
       </body>
     </html>

@@ -10,6 +10,8 @@ const slots = [
   { id: "home-middle", title: "İçerik arası sponsorlu alan", note: "İFŞA TV ve içerik bölümleri arasında" },
   { id: "home-bottom", title: "Ana sayfa alt banner", note: "Kategoriler ve firma alanlarının öncesinde" },
   { id: "home-footer", title: "Ana sayfa kapanış reklamı", note: "Ana sayfanın alt bölümünde, footer öncesinde" },
+  { id: "global-left", title: "Site geneli · Sol dikey reklam", note: "Geniş masaüstü ekranlarda sol kenarda sabit dikey reklam panosu (önerilen görsel: 300×600)" },
+  { id: "global-right", title: "Site geneli · Sağ dikey reklam", note: "Geniş masaüstü ekranlarda sağ kenarda sabit dikey reklam panosu (önerilen görsel: 300×600)" },
   ...(["contact","help","legal","packages"] as const).flatMap(page => [
     { id: `${page}-top`, title: `${page === "contact" ? "İletişim" : page === "help" ? "Yardım" : page === "legal" ? "Yasal" : "Paketler"} · Üst banner`, note: "Sayfanın ana içeriğinden önce; masaüstü ve mobil uyumlu" },
     { id: `${page}-bottom`, title: `${page === "contact" ? "İletişim" : page === "help" ? "Yardım" : page === "legal" ? "Yasal" : "Paketler"} · Alt banner`, note: "Sayfa içeriğinin sonunda; mobilde içerik akışına uyumlu" },
