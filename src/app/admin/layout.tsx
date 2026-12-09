@@ -8,10 +8,13 @@ export const dynamic = "force-dynamic";
 // Ana menü yalnızca günlük iş akışlarını gösterir. Ayrıntılı alt işlemler
 // ilgili yönetim ekranlarının kendi içinden açılır.
 const groups = [
-  { title: "BAŞLANGIÇ", items: [["▦","Kontrol paneli","/admin/ozet"],["♙","Üye yönetimi","/admin/uyeler"]] },
-  { title: "ŞİKÂYETLER", items: [["◉","Şikâyet ve onaylar","/admin?sekme=bekleyen"],["⚠","Güvenlik ve itirazlar","/admin?sekme=dikkat"],["≡","İşlem geçmişi","/admin?sekme=kayitlar"]] },
-  { title: "FİRMALAR & GELİR", items: [["▣","Firma yönetimi","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["₺","Cüzdan ve paketler","/admin/cuzdan"]] },
-  { title: "İLETİŞİM & REKLAM", items: [["✉","Gelen mesajlar","/admin?sekme=iletisim"],["▣","Reklam yönetimi","/admin/reklam"]] }
+  { title: "01 · KONTROL MERKEZİ", items: [["▦","Genel bakış","/admin/ozet"]] },
+  { title: "02 · ŞİKÂYET MERKEZİ", items: [["◉","Onay ve inceleme","/admin?sekme=bekleyen"],["▤","Tüm şikâyetler","/admin?sekme=tumu"],["⚠","Güvenlik ve kaldırma","/admin?sekme=dikkat"],["≡","İtiraz ve bildirimler","/admin?sekme=bildirimler"]] },
+  { title: "03 · ÜYE MERKEZİ", items: [["♙","Üyeler ve e-posta","/admin/uyeler"]] },
+  { title: "04 · FİRMA & GELİR", items: [["▣","Firma hesapları","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["₺","Cüzdan ve ödemeler","/admin/cuzdan"],["✓","Paketler ve mavi tik","/admin?sekme=firmapremium"]] },
+  { title: "05 · REKLAM MERKEZİ", items: [["▧","Reklam yönetimi","/admin/reklam"],["✦","Şikâyet tanıtımı","/admin?sekme=tanitim"]] },
+  { title: "06 · İLETİŞİM MERKEZİ", items: [["✉","Gelen mesajlar","/admin?sekme=iletisim"],["◉","Toplu duyurular","/admin?sekme=duyuru"],["♡","Öncelikli destek","/admin?sekme=destek"]] },
+  { title: "07 · SİSTEM & GÜVENLİK", items: [["▤","İşlem geçmişi","/admin?sekme=kayitlar"],["⌁","Günlük sistem raporu","/admin?sekme=rapor"]] }
 ] as const;
 
 function Brand() {
