@@ -24,8 +24,8 @@ function trDateTime(d: Date): string {
 
 // Yalnızca SELECT. Pencere: son 24 saat (UTC; tarih kolonları ISO metin).
 export const REPORT_SQL = `SELECT
- (SELECT COUNT(*) FROM "User" WHERE datetime("createdAt") >= datetime('now','-1 day')) AS uye24,
- (SELECT COUNT(*) FROM "User") AS uyeT,
+ (SELECT COUNT(*) FROM "User" WHERE "email" != 'sample-anonymous@ornek.ifsasikayetvar.invalid' AND datetime("createdAt") >= datetime('now','-1 day')) AS uye24,
+ (SELECT COUNT(*) FROM "User" WHERE "email" != 'sample-anonymous@ornek.ifsasikayetvar.invalid') AS uyeT,
  (SELECT COUNT(*) FROM "User" WHERE "companyId" IS NOT NULL) AS firmaTemsilciT,
  (SELECT COUNT(*) FROM "Complaint" WHERE "isSample" = 0 AND datetime("createdAt") >= datetime('now','-1 day')) AS sikayet24,
  (SELECT COUNT(*) FROM "Complaint" WHERE "isSample" = 0) AS sikayetT,
