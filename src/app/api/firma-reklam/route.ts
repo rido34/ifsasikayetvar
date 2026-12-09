@@ -43,11 +43,13 @@ export async function POST(req: Request) {
     const title = String(form.get("title") || "").trim();
     const bodyText = String(form.get("bodyText") || "").trim();
     const targetUrl = String(form.get("targetUrl") || "").trim();
+    const durationDays = Number(String(form.get("durationDays") || "1"));
     const file = form.get("media");
 
     if (
       !["WEBSITE", "INSTAGRAM", "FACEBOOK", "TIKTOK", "YOUTUBE"].includes(platform) ||
       !allowedSlots.includes(placement) ||
+      !Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365 ||
       title.length < 2 || title.length > 100 ||
       bodyText.length < 2 || bodyText.length > 500 ||
       !isSafeTargetUrl(targetUrl) ||
@@ -74,10 +76,10 @@ export async function POST(req: Request) {
     const now = new Date().toISOString();
     const id = "ca" + crypto.randomUUID().replace(/-/g, "");
     await db.prepare(
-      `INSERT INTO "CompanyAdRequest" ("id","companyId","userId","platform","placement","title","bodyText","targetUrl","mediaType","mediaKey","status","createdAt","updatedAt") VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'PENDING',?11,?11)`,
+      `INSERT INTO "CompanyAdRequest" ("id","companyId","userId","platform","placement","title","bodyText","targetUrl","mediaType","mediaKey","durationDays","status","createdAt","updatedAt") VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,'PENDING',?12,?12)`,
     ).bind(
       id, companyId, user.id, platform, placement, title.slice(0, 100), bodyText.slice(0, 500),
-      targetUrl, file.type.startsWith("image/") ? "IMAGE" : "VIDEO", uploadedName, now,
+      targetUrl, file.type.startsWith("image/") ? "IMAGE" : "VIDEO", uploadedName, durationDays, now,
     ).run();
 
     return json({ ok: true, id }, 201);
