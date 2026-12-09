@@ -36,8 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr">
       <body className="antialiased min-h-screen flex flex-col">
-        <SiteChrome header={<Header />} footer={<Footer />} quickLaunch={<ComplaintQuickLaunchServer />} />
+        <SiteChrome area="header" header={<Header />} />
         <main className="flex-1">{children}</main>
+        <SiteChrome area="footer" footer={<Footer />} quickLaunch={<ComplaintQuickLaunchServer />} />
         <CookieBanner />
       </body>
     </html>
