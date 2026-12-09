@@ -12,7 +12,7 @@ import { groupCategories } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditComplaint({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string; hata?: string; epostakaydedildi?: string; epostahata?: string; epostagonderildi?: string; cozuldu?: string; cozulmedi?: string; hata?: string }> }) {
+export default async function EditComplaint({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string; hata?: string; epostakaydedildi?: string; epostahata?: string; epostagonderildi?: string; cozuldu?: string; cozulmedi?: string }> }) {
   await requireAdmin();
   const { id } = await params;
   const sp = await searchParams;
