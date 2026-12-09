@@ -5,7 +5,7 @@ export type ShareStatus = { key: "resolved" | "replied" | "waiting"; label: stri
 export function complaintShareStatus(resolved: boolean, hasCompanyReply: boolean): ShareStatus {
   if (resolved) return { key: "resolved", label: "Çözüldü", pill: { text: "Çözüldü", bg: [209, 250, 229], fg: [4, 120, 87] } };
   if (hasCompanyReply) return { key: "replied", label: "Firma Yanıtladı", pill: { text: "Firma Yanıtladı", bg: [204, 251, 241], fg: [17, 94, 89] } };
-  return { key: "waiting", label: "Yanıt Yok", pill: { text: "Yanıt Yok", bg: [254, 243, 199], fg: [146, 64, 14] } };
+  return { key: "waiting", label: "Takipte", pill: { text: "Takipte", bg: [254, 243, 199], fg: [146, 64, 14] } };
 }
 /** Paylaşım metni: başlık + firma + durum (yazar adı yok) */
 export function complaintShareText(title: string, company: string, status: string) {
