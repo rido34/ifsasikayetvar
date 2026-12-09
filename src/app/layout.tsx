@@ -5,7 +5,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import ComplaintQuickLaunchServer from "@/components/ComplaintQuickLaunchServer";
-import AdSlot from "@/components/AdSlot";
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = `${SITE_NAME}: firmalar hakkındaki şikayetlerini paylaş, firmalar cevap versin.`;
