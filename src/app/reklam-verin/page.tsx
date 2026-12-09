@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdvertiserApplicationForm from "@/components/AdvertiserApplicationForm";
 import { SUPPORT_EMAIL, CONTACT_PUBLIC_EMAIL } from "@/config/site";
 
 export const metadata={title:"Reklam Verin",description:"İFŞA Şikayetvar reklam alanlarında markanızı ve hizmetlerinizi tanıtın."};
@@ -19,6 +20,6 @@ export default function AdvertisePage(){
    <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("İFŞA Şikayetvar reklam başvurusu")}`} className="mt-6 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-slate-950">Reklam başvurusu yap ↗</a>
   </section>
   <section className="mt-9"><h2 className="text-2xl font-black">Reklam alanları</h2><p className="mt-2 text-sm text-slate-500">Yayın alanları ana sayfada aşağıdaki konumlarda sunulur.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{areas.map(([title,note],i)=><article key={title} className="card p-5"><span className="text-xs font-bold text-indigo-600">ALAN 0{i+1}</span><h3 className="mt-2 font-extrabold">{title}</h3><p className="mt-1 text-sm text-slate-500">{note}</p></article>)}</div></section>
-  <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-extrabold">Başvuru ve bilgi</h2><p className="mt-2 text-sm text-slate-600">Reklam formatı, yayın süresi ve uygunluk için bize ulaşın.</p><div className="mt-3 flex flex-wrap gap-3 text-sm font-bold"><a className="text-indigo-700 underline" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Reklam başvurusu")}`}>{SUPPORT_EMAIL}</a><a className="text-indigo-700 underline" href={`mailto:${CONTACT_PUBLIC_EMAIL}`}>{CONTACT_PUBLIC_EMAIL}</a><Link className="text-indigo-700 underline" href="/iletisim">İletişim formu</Link></div></section>
+  <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-xl font-black">Reklam başvuru formu</h2><p className="mt-2 text-sm text-slate-600">Bilgilerinizi gönderin; başvurunuz yönetim ekibimizin onay kuyruğuna düşsün.</p><AdvertiserApplicationForm /><div className="mt-6 border-t border-slate-100 pt-5"><h3 className="font-extrabold">Diğer iletişim kanalları</h3><p className="mt-2 text-sm text-slate-600">Reklam formatı, yayın süresi ve uygunluk için bize ulaşın.</p><div className="mt-3 flex flex-wrap gap-3 text-sm font-bold"><a className="text-indigo-700 underline" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Reklam başvurusu")}`}>{SUPPORT_EMAIL}</a><a className="text-indigo-700 underline" href={`mailto:${CONTACT_PUBLIC_EMAIL}`}>{CONTACT_PUBLIC_EMAIL}</a><Link className="text-indigo-700 underline" href="/iletisim">İletişim formu</Link></div></section>
  </main>
 }
