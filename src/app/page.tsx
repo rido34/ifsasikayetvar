@@ -32,11 +32,11 @@ const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi 
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
 export default async function Home() {
-  const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(8), showcaseCompanies(8).catch(() => [])]);
+  const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => [])]);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
   const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
-    <NabizProvider initial={nabiz} interval={25000} limit={8}>
+    <NabizProvider initial={nabiz} interval={15000} limit={20}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
