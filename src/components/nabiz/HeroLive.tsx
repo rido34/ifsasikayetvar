@@ -43,7 +43,7 @@ function Card({ e, now, fresh, delay }: { e: Entry; now: number; fresh: boolean;
               : i.answered ? <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">Firma Yanıtladı</span>
               : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Takipte</span>}
             <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{i.category}</span>
-            {i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">🙋 {i.meTooCount}</span>}
+            {!i.isSample && i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">🙋 {i.meTooCount}</span>}
           </span>
         </span>
       </Link>
