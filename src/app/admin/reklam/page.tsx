@@ -29,7 +29,7 @@ export default async function AdminAds({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-6xl px-4 py-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Yönetim / Gelir</p><h1 className="mt-1 text-3xl font-black">Reklam yönetimi</h1><p className="mt-2 text-sm text-slate-500">Reklam görselini yükle, hedef bağlantıyı ekle ve istediğin alanı yayına al. Yalnızca aktif reklam alanlarını yönetin. Boş reklam alanları ziyaretçiye gösterilmez.</p></div>
+        <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Yönetim / Gelir</p><h1 className="mt-1 text-3xl font-black">Reklam yönetimi</h1><p className="mt-2 text-sm text-slate-500">Reklam görselini yükle, hedef bağlantıyı ekle ve istediğin alanı yayına al. Yalnızca aktif reklam alanlarını yönetin. Boş alanlar, reklam yayında değilken reklam vermeye yönlendiren yer tutucu olarak görünür.</p></div>
         <div className="flex flex-wrap gap-2"><a href="/admin/reklam/istatistik" className="btn-outline">İstatistikler</a><a href="/admin/reklam/basvurular" className="btn-outline">Başvurular</a><a href="/admin/ozet" className="btn-outline">← Kokpite dön</a></div>
       </div>
       {params.saved && <p className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">Reklam alanı kaydedildi.</p>}
