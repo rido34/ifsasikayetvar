@@ -71,15 +71,22 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold">Yönetim Paneli</h1>
-      <div className="mt-3"><Link href="/admin/ozet" className="inline-flex items-center gap-2 rounded-xl bg-indigo-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-800">📊 Yönetim kokpiti <span aria-hidden>→</span></Link></div>
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
+      <div className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#111a31] via-[#1b2850] to-indigo-800 p-5 text-white shadow-xl sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.22em] text-indigo-200">OPERASYON MERKEZİ</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">Yönetim paneli</h1><p className="mt-2 max-w-xl text-sm text-indigo-100/80">Şikâyetleri, üyeleri, firmaları ve yayın süreçlerini tek merkezden yönet.</p></div>
+          <Link href="/admin/ozet" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-extrabold text-indigo-950 shadow-sm hover:bg-indigo-50">📊 Kontrol kokpitini aç <span aria-hidden>→</span></Link>
+        </div>
+      </div>
+      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <p className="mb-2 px-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-slate-400">Yönetim modülleri</p>
+        <div className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([k, label], i) => (
           <Link key={k} href={`/admin?sekme=${k}`} className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${sekme === k ? "bg-indigo-700 text-white shadow-md shadow-indigo-200" : "bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"}`}>
             {label} <span className={`ml-1 rounded-full px-1.5 text-xs ${(i < 5 || k === "mavitik" || k === "destek" || k === "dikkat" || k === "firmapremium") && counts[i] ? "bg-rose-500 text-white" : "bg-slate-200 text-slate-600"}`}>{counts[i]}</span>
           </Link>
         ))}
+        </div>
       </div>
       <div className="mt-6">
         {sekme === "bekleyen" && <Pending back={back} />}
