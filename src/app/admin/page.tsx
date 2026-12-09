@@ -76,7 +76,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="mt-3"><Link href="/admin/ozet" className="inline-flex items-center gap-2 rounded-xl bg-indigo-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-800">📊 Yönetim kokpiti <span aria-hidden>→</span></Link></div>
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([k, label], i) => (
-          <Link key={k} href={`/admin?sekme=${k}`} className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${sekme === k ? "bg-slate-900 text-white" : "bg-white ring-1 ring-slate-200"}`}>
+          <Link key={k} href={`/admin?sekme=${k}`} className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${sekme === k ? "bg-indigo-700 text-white shadow-md shadow-indigo-200" : "bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"}`}>
             {label} <span className={`ml-1 rounded-full px-1.5 text-xs ${(i < 5 || k === "mavitik" || k === "destek" || k === "dikkat" || k === "firmapremium") && counts[i] ? "bg-rose-500 text-white" : "bg-slate-200 text-slate-600"}`}>{counts[i]}</span>
           </Link>
         ))}
