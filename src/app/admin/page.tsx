@@ -811,7 +811,7 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
     <div className="space-y-5" data-testid="sample-content-admin">
       <section className="card space-y-3 p-5">
         <h2 className="text-lg font-extrabold">🧪 300 örnek şikâyet içeriği</h2>
-        <p className="text-sm leading-6 text-slate-600">Bu paket gerçek müşteri bildirimlerinden oluşmaz. Kurgusal adlar ve yalnızca demo amacıyla oluşturulmuş örnek firma kayıtları kullanılır. Yayında her kayıtta “Örnek içerik · Kurgu” etiketi görünür; örnek sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
+        <p className="text-sm leading-6 text-slate-600">Bu paket gerçek müşteri bildirimlerinden oluşmaz. Kurgusal adlar ve yalnızca demo amacıyla oluşturulmuş örnek firma kayıtları kullanılır. Yayında her kayıtta “ifşa şikayet var ceo için atanan şikayetler” etiketi ve küçük temsili içerik açıklaması görünür; örnek sayfalar arama motorlarına kapalıdır. Görüntülenme ve etkileşim sayaçları sıfırdan başlar.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">300</b><span className="text-xs text-slate-500">Hazır örnek kayıt</span></div>
           <div className="rounded-xl bg-slate-50 p-3"><b className="block text-2xl tabular-nums">{total}</b><span className="text-xs text-slate-500">Panele aktarılmış</span></div>
@@ -820,7 +820,7 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "İçe aktarmayı onaylamak için kutuyu işaretleyin." : error === "kategori" ? "Gerekli kategoriler veritabanında bulunamadı. Önce kategori tohumlamasını çalıştırın." : error}</p>}
         {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {message} yeni örnek içerik onaylandı. Tekrar çalıştırmak mevcut kayıtları çoğaltmaz.</p>}
         <form action={importAndApproveSampleComplaints} className="space-y-3 border-t border-slate-100 pt-4">
-          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
+          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “ifşa şikayet var ceo için atanan şikayetler” etiketi ve temsili içerik açıklamasıyla onaylanıp demo firmalara bağlanmasını onaylıyorum.</label>
           <button className="btn-primary">Örneklerin tamamını panele aktar ve onayla</button>
         </form>
       </section>
@@ -836,7 +836,7 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
       </section>
       <section className="card divide-y divide-slate-100">
         <div className="p-4 font-bold">Son eklenen örnekler</div>
-        {!samples.length ? <p className="p-4 text-sm text-slate-500">Henüz örnek içerik aktarılmadı.</p> : samples.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={"/sikayet/" + c.id} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · {c.category.name}</p></div><span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">Örnek içerik · Kurgu</span></div>)}
+        {!samples.length ? <p className="p-4 text-sm text-slate-500">Henüz örnek içerik aktarılmadı.</p> : samples.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><Link href={"/sikayet/" + c.id} className="font-semibold text-indigo-700 hover:underline">{c.title}</Link><p className="text-xs text-slate-500">{c.company.name} · {c.category.name}</p></div><span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">ifşa şikayet var ceo için atanan şikayetler</span></div>)}
       </section>
     </div>
   );
