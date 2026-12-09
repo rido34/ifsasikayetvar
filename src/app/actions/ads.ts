@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { updateAdInquiryStatus } from "@/lib/ad-analytics";
 
 const ALLOWED_SLOTS = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right", ...["contact", "help", "legal", "packages"].flatMap(page => [`${page}-top`, `${page}-bottom`])];
 const FRAME_COLORS = ["gold", "red", "blue", "violet", "teal"];
@@ -35,4 +36,15 @@ export async function saveAdSlot(formData: FormData) {
   for (const page of ["iletisim", "yardim", "yasal/kullanim-kosullari", "paketler"]) revalidatePath(`/${page}`);
   revalidatePath("/admin/reklam");
   redirect("/admin/reklam?saved=1");
+}
+
+
+export async function setAdInquiryStatus(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const status = String(formData.get("status") || "");
+  if (!/^ai[a-f0-9]{32}$/i.test(id) || !["CONTACTED", "APPROVED", "REJECTED"].includes(status)) redirect("/admin/reklam/basvurular?error=invalid");
+  await updateAdInquiryStatus(id, status as "CONTACTED" | "APPROVED" | "REJECTED");
+  revalidatePath("/admin/reklam/basvurular");
+  redirect("/admin/reklam/basvurular?saved=1");
 }
