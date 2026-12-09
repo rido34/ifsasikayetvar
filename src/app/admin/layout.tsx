@@ -34,8 +34,6 @@ const groups = [
     { href: "/admin/reklam/istatistik", label: "Reklam istatistikleri", icon: "▥", detail: "Gösterim, tıklama ve performans" },
     { href: "/admin/reklam/basvurular", label: "Reklam başvuruları", icon: "✉", detail: "Reklam veren onay kuyruğu" },
     { href: "/admin/reklam/firma-basvurulari", label: "Firma reklam talepleri", icon: "▣", detail: "Yüklenen reklamları incele ve onayla" },
-    { href: "/tv", label: "İFŞA TV önizleme", icon: "▶", detail: "Yayın merkezini görüntüle" },
-    { href: "/gundem", label: "Otomatik gündem", icon: "◉", detail: "Kaynaklı resmî duyurular ve haberler" },
   ]},
 ];
 
@@ -45,10 +43,10 @@ function BrandMark() {
 }
 
 function Navigation() {
-  return <nav className="space-y-6 px-3 py-5">
+  return <nav className="space-y-4 px-3 py-4">
     {groups.map(group => <div key={group.title}>
-      <p className="mb-2 px-3 text-[10px] font-extrabold tracking-[0.16em] text-slate-400">{group.title}</p>
-      <div className="space-y-1">{group.items.map(item => <Link key={item.href} href={item.href} title={item.detail} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">
+      <p className="mb-1.5 px-3 text-[10px] font-extrabold tracking-[0.16em] text-slate-400">{group.title}</p>
+      <div className="space-y-1">{group.items.map(item => <Link key={item.href} href={item.href} title={item.detail} className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-base text-slate-600 transition group-hover:bg-indigo-100 group-hover:text-indigo-700" aria-hidden>{item.icon}</span>
         <span className="whitespace-nowrap">{item.label}</span><span className="ml-auto text-[10px] text-slate-300 transition group-hover:text-indigo-400">›</span>
       </Link>)}</div>
@@ -60,14 +58,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   await requireAdmin();
   return <div className="min-h-screen bg-slate-50 text-slate-900">
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-slate-200 bg-white lg:flex">
-      <Link href="/admin/ozet" className="flex items-center gap-3 border-b border-slate-100 px-5 py-5"><BrandMark /><span className="min-w-0"><span className="block text-sm font-black tracking-tight text-slate-950">İFŞA ŞİKAYET VAR</span><span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Yönetim merkezi</span></span></Link>
+      <Link href="/" aria-label="Ana sayfaya git" title="Ana sayfaya git" className="flex items-center gap-3 border-b border-slate-100 px-5 py-4"><BrandMark /><span className="min-w-0"><span className="block text-sm font-black tracking-tight text-slate-950">İFŞA ŞİKAYET VAR</span><span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Yönetim merkezi</span></span></Link>
       <div className="flex-1 overflow-y-auto"><Navigation /></div>
       <div className="border-t border-slate-100 p-4"><Link href="/" target="_blank" className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-3 text-xs font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"><span>Siteyi görüntüle</span><span aria-hidden>↗</span></Link><p className="mt-3 px-1 text-[10px] text-slate-400">Yönetici çalışma alanı</p></div>
     </aside>
     <div className="lg:pl-[264px]">
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-        <div className="flex min-h-[68px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3"><div className="lg:hidden"><BrandMark /></div><div><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-600">İFŞA · ADMIN</p><p className="text-sm font-extrabold text-slate-900">Yönetim çalışma alanı</p></div></div>
+        <div className="flex min-h-[64px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3"><Link href="/" aria-label="Ana sayfaya git" title="Ana sayfaya git" className="lg:hidden"><BrandMark /></Link><div><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-indigo-600">İFŞA · ADMIN</p><p className="text-sm font-extrabold text-slate-900">Yönetim çalışma alanı</p></div></div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/admin/ozet" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-200 hover:bg-indigo-50">▦ Kokpit</Link>
             <Link href="/admin?sekme=bekleyen" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-200 hover:bg-indigo-50">◉ Şikâyet kuyruğu</Link>
