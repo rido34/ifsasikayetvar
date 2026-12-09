@@ -820,8 +820,8 @@ async function SampleContentAdmin({ error, message }: { error?: string; message?
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error === "onay" ? "İçe aktarmayı onaylamak için kutuyu işaretleyin." : error === "kategori" ? "Gerekli kategoriler veritabanında bulunamadı. Önce kategori tohumlamasını çalıştırın." : error}</p>}
         {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">✓ {message} yeni örnek içerik onay kuyruğuna gönderildi. Tekrar çalıştırmak mevcut kayıtları çoğaltmaz.</p>}
         <form action={importAndApproveSampleComplaints} className="space-y-3 border-t border-slate-100 pt-4">
-          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 kurgusal örnek içeriğin “Örnek içerik · Kurgu” etiketiyle inceleme kuyruğuna gönderilmesini onaylıyorum.</label>
-          <button className="btn-primary">300 örneği onay bekleyenlere gönder</button>
+          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /> 300 temsili içeriğin otomatik olarak yayımlanmasını onaylıyorum.</label>
+          <button className="btn-primary">300 temsili içeriği otomatik yayımla</button>
         </form>
       </section>
       <section className="card space-y-3 p-4">
