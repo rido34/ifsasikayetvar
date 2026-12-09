@@ -15,7 +15,8 @@ export async function POST(req:Request) {
   const platform=String(form.get("platform")||""); const placement=String(form.get("placement")||"").trim().slice(0,80);
   const title=String(form.get("title")||"").trim().slice(0,100); const bodyText=String(form.get("bodyText")||"").trim().slice(0,500);
   const targetUrl=String(form.get("targetUrl")||"").trim().slice(0,500); const file=form.get("media");
-  if(!["WEBSITE","INSTAGRAM","FACEBOOK","TIKTOK","YOUTUBE"].includes(platform)||!placement||!title||!bodyText||!/^https:\/\//i.test(targetUrl)||!(file instanceof File)) return json({error:"Tüm alanları doldurun, https bağlantısı ve görsel/video ekleyin."},400);
+  const allowedSlots=["global-left","global-right","home-top","home-middle","home-bottom","packages-top","packages-bottom","contact-bottom","help-bottom","legal-bottom"];
+  if(!["WEBSITE","INSTAGRAM","FACEBOOK","TIKTOK","YOUTUBE"].includes(platform)||!allowedSlots.includes(placement)||!title||!bodyText||!/^https:\/\//i.test(targetUrl)||!(file instanceof File)) return json({error:"Tüm alanları doldurun, https bağlantısı ve görsel/video ekleyin."},400);
   if(file.size<1||file.size>20*1024*1024) return json({error:"Dosya en fazla 20 MB olabilir."},413);
   const imageTypes=["image/jpeg","image/png","image/webp"]; const videoTypes=["video/mp4","video/webm","video/quicktime"];
   if(!imageTypes.includes(file.type)&&!videoTypes.includes(file.type)) return json({error:"JPG, PNG, WEBP, MP4, MOV veya WEBM yükleyin."},415);
