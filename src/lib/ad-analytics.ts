@@ -5,7 +5,6 @@ type Row = Record<string, unknown>;
 const VALID_SLOTS = new Set([
   "global-top","global-bottom","global-left","global-right",
   "home-top","home-middle","home-bottom","home-footer",
-  ...["contact","help","legal","packages"].flatMap((p) => [`${p}-top`,`${p}-bottom`]),
 ]);
 
 function database() {
