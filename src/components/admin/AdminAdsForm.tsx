@@ -22,7 +22,7 @@ export default function AdminAdsForm({ slots }: { slots: Slot[] }) {
       if (!response.ok || !result.url) throw new Error(result.error || "Dosya yüklenemedi.");
       const field = form.elements.namedItem(kind === "video" ? "videoUrl" : "imageUrl") as HTMLInputElement;
       field.value = result.url;
-      const typeField = form.querySelector<HTMLSelectElement>('select[name="mediaType"]');
+      const typeField = form.querySelector('select[name="mediaType"]') as HTMLSelectElement | null;
       if (typeField) typeField.value = kind;
       const preview = form.querySelector(kind === "video" ? "video[data-ad-preview]" : "img[data-ad-preview]") as HTMLVideoElement | HTMLImageElement | null;
       if (preview) {
