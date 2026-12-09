@@ -1,4 +1,4 @@
-import { getCloudflareContext } from "@/opennextjs/cloudflare";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 type Row = Record<string, unknown>;
 function database() { return (getCloudflareContext().env as unknown as { DB: D1Database }).DB; }
 export async function listCompanyAdRequests() {
