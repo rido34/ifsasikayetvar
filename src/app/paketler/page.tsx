@@ -6,7 +6,7 @@ import { activeTier, fmtTl, parsePeriod } from "@/lib/plans";
 import { toCards } from "@/lib/plan-cards";
 import { loadPlans } from "@/lib/plans-server";
 import PlanCards from "@/components/PlanCards";
-import PageFrame from "@/components/PageFrame";
+import AdSlot from "@/components/AdSlot";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -23,7 +23,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
   const [plans, user, blueTick] = await Promise.all([loadPlans(), currentUser(), getPriceTl()]);
   const current = user?.company ? activeTier(user.company) : null;
   return (
-    <PageFrame page="packages"><div className="-mt-px bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] text-white" data-testid="packages-page">
+    <AdSlot slot="packages-top" /><div className="-mt-px bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] text-white" data-testid="packages-page">
       <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-rose-500/25 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-indigo-400/20 blur-3xl" />
@@ -55,6 +55,6 @@ export default async function Packages({ searchParams }: { searchParams: Promise
           <p className="mt-8 text-center text-xs text-slate-300">Sorunuz mu var? <Link href="/iletisim" className="font-semibold text-rose-300 underline">Bize ulaşın</Link> · Firmanızı henüz sahiplenmediyseniz önce <Link href="/firmalar" className="font-semibold text-rose-300 underline">firma sayfanızı bulup sahiplenin</Link>.</p>
         </div>
       </div>
-    </div></PageFrame>
+    </div><AdSlot slot="packages-bottom" />
   );
 }
