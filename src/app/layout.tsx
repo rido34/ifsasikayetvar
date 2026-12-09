@@ -5,7 +5,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import ComplaintQuickLaunchServer from "@/components/ComplaintQuickLaunchServer";
-import GlobalAdRails from "@/components/GlobalAdRails";
 import AdSlot from "@/components/AdSlot";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,10 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="tr">
       <body className="antialiased min-h-screen flex flex-col">
         <Header />
-        <GlobalAdRails />
-        <AdSlot slot="global-top" />
         <main className="flex-1">{children}</main>
-        <AdSlot slot="global-bottom" />
         <Footer />
         <CookieBanner />
         <ComplaintQuickLaunchServer />
