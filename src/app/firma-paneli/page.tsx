@@ -7,6 +7,7 @@ import { timeAgo } from "@/lib/util";
 import LogoUpload from "@/components/forms/LogoUpload";
 import CompanyEmailForm from "@/components/forms/CompanyEmailForm";
 import FirmPremiumPanel from "@/components/FirmPremiumPanel";
+import CompanyAdRequestForm from "@/components/company/CompanyAdRequestForm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Firma Paneli" };
@@ -34,6 +35,7 @@ export default async function CompanyPanel({ searchParams }: { searchParams: Pro
         ))}
       </div>
       <FirmPremiumPanel company={user.company} ok={sp.sablon} err={sp.sablonHata} />
+      <CompanyAdRequestForm />
       <LogoUpload name={user.company.name} logoKey={user.company.logoKey} />
       <CompanyEmailForm current={user.company.contactEmail} />
       <h2 className="mb-3 mt-8 text-lg font-bold">Şikayetler</h2>
