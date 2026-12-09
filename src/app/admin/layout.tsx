@@ -9,7 +9,7 @@ const groups = [
   { title: "GENEL", items: [["▦","Kontrol kokpiti","/admin/ozet"],["◷","Günlük rapor","/admin?sekme=rapor"]] },
   { title: "ŞİKÂYET & GÜVENLİK", items: [["◉","Onay kuyruğu","/admin?sekme=bekleyen"],["☷","Tüm şikâyetler","/admin?sekme=tumu"],["⚑","Bildirimler","/admin?sekme=bildirimler"],["⊖","Kaldırma talepleri","/admin?sekme=kaldirma"],["⚠","Dikkat listesi","/admin?sekme=dikkat"],["≡","İşlem kayıtları","/admin?sekme=kayitlar"]] },
   { title: "FİRMA & GELİR", items: [["▣","Firma yönetimi","/admin/firmalar"],["₺","Firma cüzdanları","/admin/cuzdan"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik","/admin?sekme=mavitik"],["♡","Öncelikli destek","/admin?sekme=destek"]] },
-  { title: "İLETİŞİM & YAYIN", items: [["✉","İletişim mesajları","/admin?sekme=iletisim"],["↗","Firma e-postaları","/admin?sekme=firmaeposta"],["▤","Toplu duyuru","/admin?sekme=duyuru"],["▣","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▣","Firma reklam talepleri","/admin/reklam/firma-basvurulari"],["▶","İFŞA TV","/tv"],["◉","Otomatik gündem","/gundem"]] }
+  { title: "İLETİŞİM & YAYIN", items: [["✉","İletişim mesajları","/admin?sekme=iletisim"],["↗","Firma e-postaları","/admin?sekme=firmaeposta"],["▤","Toplu duyuru","/admin?sekme=duyuru"],["▣","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▣","Firma reklam talepleri","/admin/reklam/firma-basvurulari"]] }
 ] as const;
 
 function Brand() {
