@@ -179,8 +179,8 @@ export async function homeData() {
     db.prepare(CARD_SQL + 'AND (datetime(c."featuredUntil") > datetime(?1) OR datetime(c."promotionUntil") > datetime(?1)) ORDER BY CASE WHEN datetime(c."promotionUntil") > datetime(?1) THEN datetime(c."promotionUntil") ELSE c."featuredUntil" END DESC LIMIT 3').bind(nowIso).all<Row>(),
     db.prepare(CARD_SQL + 'AND c."isSample" = 0 ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 8').all<Row>(),
     db.prepare('SELECT ca."id" AS id, ca."name" AS name, ca."slug" AS slug, ca."icon" AS icon, ca."sortOrder" AS sortOrder, ca."groupName" AS groupName, (SELECT COUNT(*) FROM "Complaint" c WHERE c."categoryId" = ca."id" AND c."status" = \'APPROVED\' AND c."isSample" = 0) AS n FROM "Category" ca ORDER BY ca."sortOrder" ASC, ca."name" ASC').all<Row>(),
-    db.prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = 'APPROVED') AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id") DESC, co."name" ASC LIMIT 8`).all<Row>(),
-    db.prepare(`SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED') AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company" WHERE "slug" != 'misafir-firma-onay-bekliyor') AS companies`).first<Row>(),
+    db.prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, co."claimed" AS claimed, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = 'APPROVED' AND c."isSample" = 0) AS n FROM "Company" co WHERE co."slug" != 'misafir-firma-onay-bekliyor' AND co."slug" NOT LIKE 'ornek-demo-%' ORDER BY (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."isSample" = 0) DESC, co."name" ASC LIMIT 8`).all<Row>(),
+    db.prepare(`SELECT (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0) AS total, (SELECT COUNT(*) FROM "Complaint" WHERE "status" = 'APPROVED' AND "isSample" = 0 AND "resolved" = 1) AS resolved, (SELECT COUNT(*) FROM "Company" WHERE "slug" != 'misafir-firma-onay-bekliyor' AND "slug" NOT LIKE 'ornek-demo-%') AS companies`).first<Row>(),
   ]);
   return {
     featured: featured.results.map(card),
@@ -273,9 +273,9 @@ export async function nabizData(n = 8): Promise<NabizData> {
 export async function sitemapData(): Promise<{ complaints: { id: string; at: string | null }[]; companies: { slug: string; at: string | null }[]; categories: { slug: string; at: string | null }[]; legal: string[] }> {
   const db = d1();
   const [c, f, k] = await db.batch<Row>([
-    db.prepare("SELECT id, COALESCE(approvedAt, createdAt) AS at FROM Complaint WHERE status='APPROVED' ORDER BY createdAt DESC LIMIT 40000"),
-    db.prepare("SELECT co.slug AS slug, COALESCE((SELECT MAX(COALESCE(c.approvedAt, c.createdAt)) FROM Complaint c WHERE c.companyId = co.id AND c.status='APPROVED'), co.createdAt) AS at FROM Company co ORDER BY co.name LIMIT 5000"),
-    db.prepare("SELECT ca.slug AS slug, MAX(COALESCE(c.approvedAt, c.createdAt)) AS at FROM Category ca JOIN Complaint c ON c.categoryId = ca.id AND c.status='APPROVED' GROUP BY ca.id ORDER BY ca.sortOrder LIMIT 500"),
+    db.prepare("SELECT id, COALESCE(approvedAt, createdAt) AS at FROM Complaint WHERE status='APPROVED' AND isSample=0 ORDER BY createdAt DESC LIMIT 40000"),
+    db.prepare("SELECT co.slug AS slug, COALESCE((SELECT MAX(COALESCE(c.approvedAt, c.createdAt)) FROM Complaint c WHERE c.companyId = co.id AND c.status='APPROVED' AND c.isSample=0), co.createdAt) AS at FROM Company co WHERE co.slug NOT LIKE 'ornek-demo-%' ORDER BY co.name LIMIT 5000"),
+    db.prepare("SELECT ca.slug AS slug, MAX(COALESCE(c.approvedAt, c.createdAt)) AS at FROM Category ca JOIN Complaint c ON c.categoryId = ca.id AND c.status='APPROVED' AND c.isSample=0 GROUP BY ca.id ORDER BY ca.sortOrder LIMIT 500"),
   ]);
   return {
     complaints: (c.results || []).map((r) => ({ id: String(r.id), at: r.at ? String(r.at) : null })),
