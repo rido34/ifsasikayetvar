@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const { env } = getCloudflareContext();
   const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(
-    'INSERT INTO "SessionActivity" ("sessionKey","userId","startedAt","lastSeenAt","activeSeconds","lastPath") VALUES (?1,?2,?3,?3,0,?4) ON CONFLICT("sessionKey") DO UPDATE SET "activeSeconds"="SessionActivity"."activeSeconds" + MIN(60, MAX(0, ?3 - "SessionActivity"."lastSeenAt")), "lastSeenAt"=?3, "lastPath"=?4, "userId"=COALESCE(?2,"SessionActivity"."userId")'
+    'INSERT INTO "SessionActivity" ("sessionKey","userId","startedAt","lastSeenAt","activeSeconds","lastPath") VALUES (?1,?2,?3,?3,0,?4) ON CONFLICT("sessionKey") DO UPDATE SET "activeSeconds"="SessionActivity"."activeSeconds" + MIN(60, MAX(0, ?3 - "SessionActivity"."lastSeenAt")), "lastSeenAt"=?3, "lastPath"=?4, "userId"=?2'
   ).bind(sessionKey, user?.id ?? null, now, path).run();
   return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
