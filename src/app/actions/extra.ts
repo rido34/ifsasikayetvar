@@ -13,6 +13,7 @@ import { sendMail } from "@/lib/mail";
 import { canInteract } from "@/lib/access";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { adminNotifyEmail, COMMENT_MAX, REPORT_REASONS, SITE_NAME } from "@/config/site";
+import { canInteractWithComplaint } from "@/lib/sample-content";
 import type { FormState } from "./auth";
 
 const NEED_VERIFY = "Önce e-posta adresinizi doğrulamalısınız.";
@@ -25,8 +26,8 @@ export async function addComment(_: FormState, fd: FormData): Promise<FormState>
   const bodyRaw = String(fd.get("body") || "").trim();
   if (bodyRaw.length < 2) return { error: "Yorum en az 2 karakter olmalı." };
   if (bodyRaw.length > COMMENT_MAX) return { error: `Yorum en fazla ${COMMENT_MAX.toLocaleString("tr-TR")} karakter olabilir.` };
-  const c = await db.complaint.findUnique({ where: { id: complaintId }, select: { id: true, status: true, userId: true, companyId: true, title: true } });
-  if (!c || c.status !== "APPROVED") return { error: "Şikayet bulunamadı." };
+  const c = await db.complaint.findUnique({ where: { id: complaintId }, select: { id: true, status: true, userId: true, companyId: true, title: true, isSample: true } });
+  if (!c || c.status !== "APPROVED" || !canInteractWithComplaint(c.isSample)) return { error: "Şikayet bulunamadı." };
   const { ip } = await clientInfo();
   const limited = (await checkRate("comment", `u:${user.id}`)) || (await checkRate("commentIp", `ip:${ip}`));
   if (limited) return { error: limited };
@@ -47,8 +48,8 @@ export async function reportComment(_: FormState, fd: FormData): Promise<FormSta
   const reason = String(fd.get("reason") || "");
   const details = String(fd.get("details") || "").slice(0, 1000);
   if (!REPORT_REASONS.includes(reason)) return { error: "Bir bildirim sebebi seçin." };
-  const cm = await db.comment.findUnique({ where: { id: commentId }, select: { status: true } });
-  if (!cm || cm.status !== "APPROVED") return { error: "Yorum bulunamadı." };
+  const cm = await db.comment.findUnique({ where: { id: commentId }, select: { status: true, complaint: { select: { isSample: true } } } });
+  if (!cm || cm.status !== "APPROVED" || !canInteractWithComplaint(cm.complaint.isSample)) return { error: "Yorum bulunamadı." };
   const user = await currentUser();
   const { ip } = await clientInfo();
   const limited = await checkRate("report", `ip:${ip}`);
