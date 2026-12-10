@@ -35,7 +35,7 @@ async function resolveChannelId(): Promise<string | null> {
       /"channelId":"(UC[a-zA-Z0-9_-]{22})"/,
       /"externalId":"(UC[a-zA-Z0-9_-]{22})"/,
       /itemprop="channelId" content="(UC[a-zA-Z0-9_-]{22})"/,
-      /feeds\/videos\.xml\?channel_id=(UC[a-zA-Z0-9_-]{22})/,
+      /channel_id=(UC[a-zA-Z0-9_-]{22})/,
     ];
     for (const pattern of patterns) {
       const match = html.match(pattern);
@@ -52,12 +52,12 @@ export async function getYouTubeChannelVideos(): Promise<YouTubeChannelVideo[]> 
   if (!channelId) return [];
   try {
     const response = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`,
+      "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId),
       { next: { revalidate: 900 } },
     );
     if (!response.ok) return [];
     const xml = await response.text();
-    const entries = [...xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)];
+    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)];
     return entries.slice(0, 15).flatMap((match) => {
       const entry = match[1];
       const id = tag(entry, "yt:videoId");
