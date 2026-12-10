@@ -23,8 +23,8 @@ import SocialLinks from "@/components/SocialLinks";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: { absolute: `${SITE_NAME} | Firma Şikayetleri, Dolandırıcılık ve Mağduriyet Bildirimleri` },
-  description: "Firma şikayetini yaz, dolandırıcılık ve mağduriyet deneyimini paylaş. Firmaların cevaplarını, çözülen şikayetleri ve firma sıralamalarını takip et. Üyelik ücretsiz.",
+  title: { absolute: `${SITE_NAME} | Şikayet Sitesi, Firma Şikayetleri ve Tüketici Deneyimleri` },
+  description: "İFŞA Şikayetvar’da firma şikayetlerini paylaş, müşteri deneyimlerini incele, firma yanıtlarını ve çözülen şikayetleri takip et. Şikayet sitesi ve tüketici platformu.",
 };
 
 const HERO_WORDS = ["yaz.", "anlat.", "haykır.", "paylaş."];
@@ -41,7 +41,7 @@ export default async function Home() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${appUrl()}/#org`, name: SITE_NAME, url: appUrl(), logo: `${appUrl()}/logo.svg`, description: SITE_TAGLINE, sameAs: SOCIAL_LINKS.map((l) => l.href) },
+            { "@type": "Organization", "@id": `${appUrl()}/#org`, name: SITE_NAME, alternateName: ["İfşa Şikayet Var", "ifsasikayetvar"], url: appUrl(), logo: `${appUrl()}/logo.svg`, description: "Tüketici şikayetlerini, firma yanıtlarını ve müşteri deneyimlerini paylaşma platformu.", slogan: SITE_TAGLINE, sameAs: SOCIAL_LINKS.map((l) => l.href) },
             {
               "@type": "WebSite", "@id": `${appUrl()}/#site`, name: SITE_NAME, url: appUrl(), inLanguage: "tr-TR", publisher: { "@id": `${appUrl()}/#org` },
               potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${appUrl()}/sikayetler?q={search_term_string}` }, "query-input": "required name=search_term_string" },
@@ -207,6 +207,28 @@ export default async function Home() {
           )}
         </section>
       </div>
+      <section className="mx-auto mt-12 max-w-6xl px-4" aria-labelledby="ifsa-seo-baslik">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">İFŞA Şikayetvar</p>
+          <h2 id="ifsa-seo-baslik" className="mt-2 text-2xl font-black text-slate-900">İFŞA Şikayetvar – Firma şikayetlerini paylaş, yanıtları takip et</h2>
+          <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600">
+            İFŞA Şikayetvar, tüketicilerin alışveriş ve hizmet deneyimlerini paylaşabildiği çevrim içi bir şikayet platformudur.
+            Kargo, e-ticaret, bankacılık, telekomünikasyon, abonelik, ulaşım ve farklı sektörlerde yaşadığın müşteri sorunlarını
+            ilgili firma ve kategori altında anlatabilirsin. Yayınlanan firma şikayetlerini inceleyebilir, şirketlerin verdiği
+            yanıtları okuyabilir ve kullanıcıların çözüldü olarak işaretlediği şikayetleri takip edebilirsin.
+          </p>
+          <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600">
+            Bir firma hakkında şikayet arıyorsan İFŞA Şikayetvar firma rehberini ve şikayet arama sayfasını kullan.
+            Amacımız; tüketici deneyimlerinin görünür olmasına, firmalarla iletişimin kolaylaşmasına ve çözüm süreçlerinin
+            şeffaf biçimde takip edilmesine yardımcı olmaktır.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold">
+            <Link href="/sikayetler" className="text-indigo-700 hover:underline">Firma şikayetlerini incele →</Link>
+            <Link href="/firmalar" className="text-indigo-700 hover:underline">Firma rehberine git →</Link>
+            <Link href="/sikayet-yaz" className="text-indigo-700 hover:underline">Şikayetini paylaş →</Link>
+          </div>
+        </div>
+      </section>
       <section className="mx-auto mt-12 max-w-6xl px-4 pb-10" aria-labelledby="sss-baslik" data-testid="home-faq">
         <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
           <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Yardım ve bilgilendirme</p>
