@@ -13,14 +13,14 @@ export default async function Header() {
   if (user?.verifiedUntil) await remindIfExpiring({ id: user.id, verifiedUntil: user.verifiedUntil, verifiedNoticeFor: user.verifiedNoticeFor });
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center"><SiteWordmark className="text-[1.05rem] font-extrabold sm:text-xl" /></Link>
         <nav className="ml-4 hidden items-center gap-4 text-sm font-medium text-slate-600 xl:flex">
           <Link href="/sikayetler" className="hover:text-slate-900">Şikayetler</Link>
           <Link href="/canli" className="font-semibold text-rose-600 hover:text-rose-700">● Canlı</Link>
           <Link href="/gundem" className="hover:text-slate-900">Tüketici Gündemi</Link>
-          <Link href="/tv" className="hover:text-slate-900">İFŞA TV</Link>
+          <Link href="/tv" aria-label="İFŞA TV yayın merkezi" className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-gradient-to-r from-rose-50 to-red-50 px-3 py-2 font-black text-rose-700 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-400 hover:shadow-md"><span className="grid h-5 w-5 place-items-center rounded-md bg-gradient-to-br from-red-600 to-rose-700 text-[10px] text-white">▶</span>İFŞA TV</Link>
           <Link href="/firmalar" className="hover:text-slate-900">Firmalar</Link>
           <Link href="/karsilastir" className="hover:text-slate-900">Karşılaştır</Link>
           <Link href="/asistan" className="hover:text-slate-900">Tüketici Asistanı</Link>
