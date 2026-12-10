@@ -3,6 +3,7 @@ import { pageAlternates } from "@/config/site";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
 import { normalizeTr } from "@/lib/search";
+import { parseApprovedDateRange } from "@/lib/date-range";
 import { db } from "@/lib/db";
 import { cardInclude } from "@/lib/queries";
 import ComplaintCard from "@/components/ComplaintCard";
@@ -15,10 +16,12 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
   const sp = await searchParams;
   const q = (sp.q || "").trim();
+  const dateRange = parseApprovedDateRange(sp.baslangic, sp.bitis);
+  const hasDateFilter = !!(sp.baslangic || sp.bitis);
   const page = Math.max(1, Number(sp.sayfa) || 1);
   const cat = sp.kategori ? await db.category.findUnique({ where: { slug: sp.kategori }, select: { name: true } }) : null;
   const suffix = page > 1 ? ` - Sayfa ${page}` : "";
-  if (q) return { title: `"${q}" şikayetleri${suffix}`, robots: { index: false, follow: true } }; // iç arama sonuçları dizine alınmaz
+  if (q || hasDateFilter) return { title: q ? `"${q}" şikayetleri${suffix}` : `Tarih filtreli şikayetler${suffix}`, robots: { index: false, follow: true } }; // filtreli sonuçlar dizine alınmaz
   if (cat) {
     return {
       title: `${cat.name} Şikayetleri${suffix}`,
@@ -40,6 +43,9 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
   const kategori = sp.kategori || "";
   const sirala = sp.sirala === "populer" ? "populer" : sp.sirala === "banada" ? "banada" : "yeni";
   const durum = sp.durum || "";
+  const dateRange = parseApprovedDateRange(sp.baslangic, sp.bitis);
+  const baslangic = dateRange ? (sp.baslangic || "") : "";
+  const bitis = dateRange ? (sp.bitis || "") : "";
   const page = Math.max(1, Number(sp.sayfa) || 1);
 
   const where: Prisma.ComplaintWhereInput = { status: "APPROVED", isSample: false };
@@ -48,9 +54,15 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
   if (kategori) where.category = { slug: kategori };
   if (durum === "cozuldu") where.resolved = true;
   if (durum === "bekliyor") where.resolved = false;
+  if (dateRange && (dateRange.start || dateRange.endExclusive)) {
+    where.approvedAt = {
+      ...(dateRange.start ? { gte: dateRange.start } : {}),
+      ...(dateRange.endExclusive ? { lt: dateRange.endExclusive } : {}),
+    };
+  }
 
-  // Öne çıkan (mavi tikli üyenin 3 günlük) şikayetler, arama yokken ilk sayfanın başında (kategori/durum filtresine uyanlar) sabitlenir.
-  const pinned = page === 1 && !qn ? await db.complaint.findMany({ where: { ...where, OR: [{ featuredUntil: { gt: new Date() } }, { promotionUntil: { gt: new Date() } }] }, include: cardInclude, orderBy: [{ promotionUntil: "desc" }, { featuredUntil: "desc" }], take: 3 }) : [];
+  // Öne çıkanlar yalnızca tarih filtresi yokken sabitlenir; tarih araması gerçek yayın tarihine göre sıralanır.
+  const pinned = page === 1 && !qn && !baslangic && !bitis ? await db.complaint.findMany({ where: { ...where, OR: [{ featuredUntil: { gt: new Date() } }, { promotionUntil: { gt: new Date() } }] }, include: cardInclude, orderBy: [{ promotionUntil: "desc" }, { featuredUntil: "desc" }], take: 3 }) : [];
   const [items, total, categories, companies] = await Promise.all([
     db.complaint.findMany({ where: pinned.length ? { ...where, id: { notIn: pinned.map((p) => p.id) } } : where, include: cardInclude, orderBy: sirala === "populer" ? { views: "desc" } : sirala === "banada" ? [{ meTooCount: "desc" }, { approvedAt: "desc" }] : { approvedAt: "desc" }, skip: (page - 1) * PER, take: PER }),
     db.complaint.count({ where }),
@@ -60,7 +72,7 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
   const { user, mine } = await meTooViewer([...pinned, ...items].map((c) => c.id));
   const pages = Math.max(1, Math.ceil(total / PER));
   const qs = (o: Record<string, string | number>) => {
-    const p = new URLSearchParams({ ...(q && { q }), ...(kategori && { kategori }), ...(durum && { durum }), sirala, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])) });
+    const p = new URLSearchParams({ ...(q && { q }), ...(kategori && { kategori }), ...(durum && { durum }), ...(baslangic && { baslangic }), ...(bitis && { bitis }), sirala, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v)])) });
     return `/sikayetler?${p}`;
   };
   const catName = categories.find((c) => c.slug === kategori)?.name;
@@ -75,6 +87,8 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
           <option value="">Tüm kategoriler</option>
           {groupCategories(categories).map(([g, list]) => <optgroup key={g} label={g}>{list.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</optgroup>)}
         </select>
+        <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">Başlangıç <input aria-label="Başlangıç tarihi" type="date" name="baslangic" defaultValue={baslangic} className="input w-auto" /></label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">Bitiş <input aria-label="Bitiş tarihi" type="date" name="bitis" defaultValue={bitis} min={baslangic || undefined} className="input w-auto" /></label>
         <select name="durum" defaultValue={durum} className="input w-auto">
           <option value="">Tüm durumlar</option>
           <option value="cozuldu">Çözülenler</option>
@@ -98,7 +112,7 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
       <div className="mt-6 grid gap-8 lg:grid-cols-4">
         <div className="grid content-start gap-4 lg:col-span-3">
           {pinned.map((c) => <ComplaintCard key={c.id} c={c} meToo={{ count: c.meTooCount, mine: mine.has(c.id), isAuthor: user?.id === c.userId, loggedIn: !!user }} />)}
-          {items.length || pinned.length ? items.map((c) => <ComplaintCard key={c.id} c={c} meToo={{ count: c.meTooCount, mine: mine.has(c.id), isAuthor: user?.id === c.userId, loggedIn: !!user }} />) : q || kategori || durum ? (
+          {items.length || pinned.length ? items.map((c) => <ComplaintCard key={c.id} c={c} meToo={{ count: c.meTooCount, mine: mine.has(c.id), isAuthor: user?.id === c.userId, loggedIn: !!user }} />) : q || kategori || durum || baslangic || bitis ? (
             <EmptyState icon="🔍" title={q ? `"${q}" için şikayet bulunamadı` : "Bu filtrelere uygun şikayet yok"} secondary={{ href: "/sikayetler", label: "Filtreleri temizle" }}>
               Yazımı kontrol edebilir, daha kısa bir arama deneyebilirsiniz. Aradığınız sorunu yaşadıysanız ilk şikayeti siz yazın; başkalarına da yol göstermiş olursunuz.
             </EmptyState>
