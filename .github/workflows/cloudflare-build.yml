@@ -158,3 +158,64 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "0b96262268f0abb76c21cf92026ce376"
+
+  upload-ifsa-tv-films:
+    name: Download licensed films and upload to R2
+    if: github.ref == 'refs/heads/feature/ifsa-tv-movies-engagement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check required secrets
+        env:
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+        run: |
+          test -n "$ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "$ACCESS_KEY_ID" || { echo "::error::Missing CLOUDFLARE_R2_ACCESS_KEY_ID"; exit 1; }
+          test -n "$SECRET_ACCESS_KEY" || { echo "::error::Missing CLOUDFLARE_R2_SECRET_ACCESS_KEY"; exit 1; }
+          test "$BUCKET" = "sikayet-uploads" || { echo "::error::CLOUDFLARE_R2_BUCKET must be sikayet-uploads"; exit 1; }
+
+      - name: Download five open-license films
+        run: |
+          set -euo pipefail
+          mkdir -p films
+          download() {
+            local name="$1" url="$2" min_bytes="$3"
+            echo "Downloading $name"
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 3600 "$url" -o "films/$name"
+            local size
+            size=$(stat -c%s "films/$name")
+            if [ "$size" -lt "$min_bytes" ]; then
+              echo "::error::$name is unexpectedly small ($size bytes)"
+              exit 1
+            fi
+            echo "$name downloaded: $size bytes"
+          }
+          download big-buck-bunny.webm "https://upload.wikimedia.org/wikipedia/commons/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.720p.vp9.webm" 50000000
+          download sintel.webm "https://upload.wikimedia.org/wikipedia/commons/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm.720p.vp9.webm" 50000000
+          download tears-of-steel.mov "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov" 100000000
+          download elephants-dream.mov "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov" 50000000
+          download spring.webm "https://upload.wikimedia.org/wikipedia/commons/a/a5/Spring_-_Blender_Open_Movie.webm/Spring_-_Blender_Open_Movie.webm.720p.vp9.webm" 30000000
+
+      - name: Install AWS CLI
+        run: |
+          python -m pip install --user awscli
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Upload films to private Cloudflare R2 bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://${ACCOUNT_ID}.r2.cloudflarestorage.com"
+          for file in films/*; do
+            key="ifsa-tv/films/$(basename "$file")"
+            aws s3 cp "$file" "s3://${BUCKET}/${key}" --endpoint-url "$ENDPOINT" --only-show-errors --content-type "$(case "$file" in *.webm) echo video/webm;; *.mov) echo video/quicktime;; esac)"
+          done
+          aws s3 ls "s3://${BUCKET}/ifsa-tv/films/" --endpoint-url "$ENDPOINT"
