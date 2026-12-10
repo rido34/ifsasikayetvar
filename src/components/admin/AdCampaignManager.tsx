@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveAdCampaign, deleteAdCampaign } from "@/app/actions/ads";
+import { normalizeAdMediaUrl } from "@/lib/ad-media";
 
 type Campaign = {
   id:string; slot:string; title:string; mediaType:string; priority:number;
@@ -71,7 +72,7 @@ export default function AdCampaignManager({ campaigns }: { campaigns:Campaign[] 
   </details>
   <div className="mt-5 space-y-2">{campaigns.map(c=><article key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
    <div className="flex min-w-0 items-center gap-3">
-    {c.mediaType==="image"&&c.imageUrl?<img src={c.imageUrl} alt={c.title||"Reklam kampanyası"} className="h-16 w-24 rounded-lg border border-slate-200 object-contain"/>:c.mediaType==="video"?<div className="flex h-16 w-24 items-center justify-center rounded-lg bg-slate-900 text-2xl text-white">▶</div>:null}
+    {c.mediaType==="image"&&c.imageUrl?<img src={normalizeAdMediaUrl(c.imageUrl)} alt={c.title||"Reklam kampanyası"} className="h-16 w-24 rounded-lg border border-slate-200 object-contain"/>:c.mediaType==="video"?<div className="flex h-16 w-24 items-center justify-center rounded-lg bg-slate-900 text-2xl text-white">▶</div>:null}
     <div><p className="font-bold">{c.title || "Başlıksız kampanya"}</p><p className="text-xs text-slate-500">{c.slot} · {c.mediaType} · Öncelik {c.priority} · {c.enabled?"Etkin":"Pasif"}</p><p className="text-xs text-slate-400">{c.startAt?new Date(c.startAt).toLocaleString("tr-TR"):"Hemen"} – {c.endAt?new Date(c.endAt).toLocaleString("tr-TR"):"Süresiz"}</p></div>
    </div>
    <form action={deleteAdCampaign}><input type="hidden" name="id" value={c.id}/><button className="btn-danger">Sil</button></form>

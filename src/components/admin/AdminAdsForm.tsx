@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveAdSlot } from "@/app/actions/ads";
+import { normalizeAdMediaUrl } from "@/lib/ad-media";
 
 type Slot = { id: string; title: string; note: string; data: { title?: string; bodyText?: string; buttonText?: string; fontFamily?: string; textAnimation?: string; background?: string; cornerRadius?: number; duration?: number; alignment?: string; fit?: string; desktopSize?: string; mobileSize?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; frameColor?: string; frameStyle?: string; animation?: string; enabled?: boolean; startAt?: string | null; endAt?: string | null } };
 
@@ -53,14 +54,14 @@ export default function AdminAdsForm({ slots }: { slots: Slot[] }) {
       <div className="space-y-2 rounded-xl border border-slate-200 p-3">
         <label className="block text-sm font-semibold">Görsel yükle <span className="font-normal text-slate-400">(JPG, PNG, WEBP · 5 MB)</span></label>
         <input className="block w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy === slot.id} onChange={e => { const f = e.currentTarget.files?.[0]; if (f) void upload(f, slot.id, e.currentTarget.form!, "image"); }} />
-        <img data-ad-preview src={slot.data.imageUrl || ""} alt="Reklam görseli önizlemesi" hidden={!slot.data.imageUrl} className="max-h-36 w-full rounded-xl border border-slate-200 object-contain" />
-        <input className="input" name="imageUrl" type="url" defaultValue={slot.data.imageUrl || ""} placeholder="Görsel yükleyince otomatik dolar" />
+        <img data-ad-preview src={normalizeAdMediaUrl(slot.data.imageUrl)} alt="Reklam görseli önizlemesi" hidden={!slot.data.imageUrl} className="max-h-36 w-full rounded-xl border border-slate-200 object-contain" />
+        <input className="input" name="imageUrl" type="url" defaultValue={normalizeAdMediaUrl(slot.data.imageUrl)} placeholder="Görsel yükleyince otomatik dolar" />
       </div>
       <div className="space-y-2 rounded-xl border border-slate-200 p-3">
         <label className="block text-sm font-semibold">Video yükle <span className="font-normal text-slate-400">(MP4, MOV, WEBM · 25 MB)</span></label>
         <input className="block w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm" type="file" accept="video/mp4,video/quicktime,video/webm" disabled={busy === slot.id} onChange={e => { const f = e.currentTarget.files?.[0]; if (f) void upload(f, slot.id, e.currentTarget.form!, "video"); }} />
-        <video data-ad-preview src={slot.data.videoUrl || ""} controls muted playsInline preload="metadata" hidden={!slot.data.videoUrl} className="max-h-44 w-full rounded-xl border border-slate-200 bg-black" />
-        <input className="input" name="videoUrl" type="url" defaultValue={slot.data.videoUrl || ""} placeholder="Video yükleyince otomatik dolar" />
+        <video data-ad-preview src={normalizeAdMediaUrl(slot.data.videoUrl)} controls muted playsInline preload="metadata" hidden={!slot.data.videoUrl} className="max-h-44 w-full rounded-xl border border-slate-200 bg-black" />
+        <input className="input" name="videoUrl" type="url" defaultValue={normalizeAdMediaUrl(slot.data.videoUrl)} placeholder="Video yükleyince otomatik dolar" />
       </div>
       <label className="block text-sm font-semibold">Tıklanınca açılacak adres<input className="input mt-1" name="targetUrl" type="url" defaultValue={slot.data.targetUrl || ""} placeholder="https://reklamverenin-sitesi.com" /></label>
       <details className="rounded-xl border border-slate-200 bg-slate-50 p-4">

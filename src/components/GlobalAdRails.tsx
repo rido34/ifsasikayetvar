@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import AdTracker from "@/components/AdTracker";
+import { normalizeAdMediaUrl } from "@/lib/ad-media";
 
 type Campaign = {
-  id: string; slot: string; title?: string; imageUrl?: string; videoUrl?: string;
+  id: string; slot: string; title?: string; bodyText?: string; imageUrl?: string; videoUrl?: string;
   targetUrl?: string; mediaType?: string; priority?: number; startAt?: string | null;
   endAt?: string | null; enabled?: boolean;
 };
@@ -37,24 +38,33 @@ export default async function GlobalAdRails() {
           const selected = highest[Math.floor(now / 60000) % highest.length];
           ad = { ...ad, ...selected };
         }
-        const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
+        const imageUrl = normalizeAdMediaUrl(ad.imageUrl);
+        const videoUrl = normalizeAdMediaUrl(ad.videoUrl);
+        const mediaUrl = ad.mediaType === "video" ? videoUrl : imageUrl;
+        const hasCreative = ad.mediaType === "text" ? Boolean(ad.title || ad.bodyText) : Boolean(mediaUrl);
         const active = Boolean(ad.enabled &&
           (!ad.startAt || Date.parse(ad.startAt) <= now) &&
-          (!ad.endAt || Date.parse(ad.endAt) >= now) && mediaUrl && ad.targetUrl);
+          (!ad.endAt || Date.parse(ad.endAt) >= now) && hasCreative && ad.targetUrl);
         return (
           <aside key={slot} className={`global-ad-rail global-ad-rail-${slot === "global-left" ? "left" : "right"}`} aria-label={slot === "global-left" ? "Sol sponsorlu reklam alanı" : "Sağ sponsorlu reklam alanı"}>
             <span className="global-ad-rail-label">{slot === "global-left" ? "SOL REKLAM" : "SAĞ REKLAM"} · SPONSORLU</span>
             {active ? (
               <AdTracker slot={slot}>
-                {ad.mediaType === "video" ? (
+                {ad.mediaType === "text" ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-3 rounded-xl bg-slate-950 p-3 text-center text-white">
+                    <strong className="text-base font-black">{ad.title}</strong>
+                    {ad.bodyText && <p className="text-xs leading-relaxed text-slate-200">{ad.bodyText}</p>}
+                    <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="rounded-full bg-rose-700 px-3 py-2 text-xs font-extrabold text-white">İncele ↗</a>
+                  </div>
+                ) : ad.mediaType === "video" ? (
                   <div className="flex h-full flex-col gap-1">
-                    <video src={ad.videoUrl} title={ad.title || "Sponsorlu video reklam"} controls muted playsInline preload="metadata" />
+                    <video src={videoUrl} title={ad.title || "Sponsorlu video reklam"} controls muted playsInline preload="metadata" />
                     <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="rounded-lg bg-slate-900 px-2 py-1 text-center text-[10px] font-bold text-white">İncele ↗</a>
                   </div>
                 ) : (
                   <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" aria-label={ad.title || "Sponsorlu reklam"}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} loading="lazy" />
+                    <img src={imageUrl} alt={ad.title || "Sponsorlu reklam"} loading="lazy" />
                   </a>
                 )}
               </AdTracker>

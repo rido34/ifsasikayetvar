@@ -28,11 +28,18 @@ import { DEFAULT_MONTHLY_TL, TIER_PERKS, activeTier, hasTier, parsePeriod, parse
 import { previousMonthTR } from "../src/lib/firm-summary-pure";
 import { meTooNotifyText, shouldNotifyMeToo } from "../src/lib/metoo";
 import { canInteractWithComplaint } from "../src/lib/sample-content";
+import { normalizeAdMediaUrl } from "../src/lib/ad-media";
 
 let fail = 0;
 const ok = (name: string, c: boolean, info = "") => { if (!c) fail++; console.log(`${c ? "✅" : "❌"} ${name}${info ? " — " + info : ""}`); };
 
 async function main() {
+  // Reklam medyası: eski hatalı same-origin URL biçimi düzeltilir; geçerli URL korunur.
+  ok("Reklam görseli: eski https://api yolu site içi API yoluna çevrilir", normalizeAdMediaUrl("https://api/reklam-gorsel/e3b6c75912ce90f0e6784ecfbb1bd930.png") === "/api/reklam-gorsel/e3b6c75912ce90f0e6784ecfbb1bd930.png");
+  ok("Reklam videosu: eski https://api yolu site içi API yoluna çevrilir", normalizeAdMediaUrl("https://api/reklam-video/e3b6c75912ce90f0e6784ecfbb1bd930.mp4") === "/api/reklam-video/e3b6c75912ce90f0e6784ecfbb1bd930.mp4");
+  ok("Reklam URL: normal HTTPS adresi korunur", normalizeAdMediaUrl("https://cdn.example.com/ad.png") === "https://cdn.example.com/ad.png");
+  ok("Reklam URL: boş değer korunur", normalizeAdMediaUrl("") === "");
+
   // Temsili içerik: kullanıcı etkileşimlerine kapalı, gerçek kayıtlar normal etkileşime açık.
   ok("Örnek şikâyetlerde etkileşim kapalı", !canInteractWithComplaint(true));
   ok("Gerçek şikâyetlerde etkileşim politikası açık", canInteractWithComplaint(false));

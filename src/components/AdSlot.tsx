@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import AdTracker from "@/components/AdTracker";
+import { normalizeAdMediaUrl } from "@/lib/ad-media";
 
 type AdSlotName = "home-top" | "home-middle" | "home-bottom" | "home-footer" | "global-top" | "global-bottom" | "packages-top" | "packages-bottom" | "contact-top" | "contact-bottom" | "help-top" | "help-bottom" | "legal-top" | "legal-bottom";
 
@@ -11,6 +12,8 @@ export default async function AdSlot({ slot }: { slot: AdSlotName }) {
   ]);
   let ad: { title?: string; bodyText?: string; buttonText?: string; fontFamily?: string; textAnimation?: string; background?: string; cornerRadius?: number; duration?: number; alignment?: string; fit?: string; desktopSize?: string; mobileSize?: string; imageUrl?: string; videoUrl?: string; targetUrl?: string; mediaType?: string; enabled?: boolean; frameColor?: string; frameStyle?: string; animation?: string; startAt?: string | null; endAt?: string | null } = {};
   try { ad = JSON.parse(setting?.value || "{}"); } catch {}
+  ad.imageUrl = normalizeAdMediaUrl(ad.imageUrl);
+  ad.videoUrl = normalizeAdMediaUrl(ad.videoUrl);
   type Campaign = { id:string; slot:string; title?:string; bodyText?:string; imageUrl?:string; videoUrl?:string; targetUrl?:string; mediaType?:string; priority?:number; startAt?:string|null; endAt?:string|null; enabled?:boolean };
   let campaigns:Campaign[]=[];
   try { const parsed=JSON.parse(campaignSetting?.value || "[]"); if(Array.isArray(parsed)) campaigns=parsed; } catch {}
