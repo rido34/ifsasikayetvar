@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import AdTracker from "@/components/AdTracker";
+import { normalizeAdMediaUrl } from "@/lib/ad-media";
 
 type Campaign = {
   id: string; slot: string; title?: string; bodyText?: string; imageUrl?: string; videoUrl?: string;
@@ -37,7 +38,9 @@ export default async function GlobalAdRails() {
           const selected = highest[Math.floor(now / 60000) % highest.length];
           ad = { ...ad, ...selected };
         }
-        const mediaUrl = ad.mediaType === "video" ? ad.videoUrl : ad.imageUrl;
+        const imageUrl = normalizeAdMediaUrl(ad.imageUrl);
+        const videoUrl = normalizeAdMediaUrl(ad.videoUrl);
+        const mediaUrl = ad.mediaType === "video" ? videoUrl : imageUrl;
         const hasCreative = ad.mediaType === "text" ? Boolean(ad.title || ad.bodyText) : Boolean(mediaUrl);
         const active = Boolean(ad.enabled &&
           (!ad.startAt || Date.parse(ad.startAt) <= now) &&
@@ -55,13 +58,13 @@ export default async function GlobalAdRails() {
                   </div>
                 ) : ad.mediaType === "video" ? (
                   <div className="flex h-full flex-col gap-1">
-                    <video src={ad.videoUrl} title={ad.title || "Sponsorlu video reklam"} controls muted playsInline preload="metadata" />
+                    <video src={videoUrl} title={ad.title || "Sponsorlu video reklam"} controls muted playsInline preload="metadata" />
                     <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="rounded-lg bg-slate-900 px-2 py-1 text-center text-[10px] font-bold text-white">İncele ↗</a>
                   </div>
                 ) : (
                   <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" aria-label={ad.title || "Sponsorlu reklam"}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ad.imageUrl} alt={ad.title || "Sponsorlu reklam"} loading="lazy" />
+                    <img src={imageUrl} alt={ad.title || "Sponsorlu reklam"} loading="lazy" />
                   </a>
                 )}
               </AdTracker>
