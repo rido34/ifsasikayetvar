@@ -5,7 +5,6 @@ import { excerpt, timeAgo } from "@/lib/util";
 import NabizProvider from "@/components/nabiz/NabizProvider";
 import { PulseBoard, FeedsSection, RankingsSection } from "@/components/nabiz/Sections";
 import Carousel from "@/components/nabiz/Carousel";
-import RotatingWord from "@/components/nabiz/RotatingWord";
 import HeroSparks from "@/components/nabiz/HeroSparks";
 import HeroLive from "@/components/nabiz/HeroLive";
 import SearchBox from "@/components/SearchBox";
@@ -27,7 +26,6 @@ export const metadata = {
   description: "İFŞA Şikayetvar’da firma şikayetlerini paylaş, müşteri deneyimlerini incele, firma yanıtlarını ve çözülen şikayetleri takip et. Şikayet sitesi ve tüketici platformu.",
 };
 
-const HERO_WORDS = ["yaz.", "anlat.", "haykır.", "paylaş."];
 const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi iptal edemiyorum", "Telefonum arızalı geldi", "Firma adı yaz"];
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
@@ -55,11 +53,11 @@ export default async function Home() {
         <div className="hero-blob2 pointer-events-none absolute -right-20 top-6 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-white/15">✨ Herkes yazar, firmalar cevaplar</span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-white/15">✨ Bağımsız tüketici şikayet platformu</span>
             <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-              Susma, <span className="bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-transparent"><RotatingWord words={HERO_WORDS} /></span><br />Cevabı <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">birlikte</span> bekleyelim.
+              Firma şikayetlerini paylaş, <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">yanıtları takip et.</span>
             </h1>
-            <p className="mt-4 max-w-md text-indigo-100/90 md:text-lg">Yaşadığın sorunu anlat, firmaya ulaşsın, çözülünce herkes görsün.</p>
+            <p className="mt-4 max-w-md text-indigo-100/90 md:text-lg">İFŞA Şikayetvar bir şikayet sitesidir: ürün ve hizmet deneyimini yaz, yayınlanan firma şikayetlerini ve şirket yanıtlarını incele.</p>
             <div className="mt-7 max-w-xl">
               <SearchBox
                 formClassName="flex items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-2xl shadow-indigo-950/40"
