@@ -193,11 +193,11 @@ jobs:
             fi
             echo "$name downloaded: $size bytes"
           }
-          download big-buck-bunny.webm "https://upload.wikimedia.org/wikipedia/commons/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.720p.vp9.webm" 50000000
-          download sintel.webm "https://upload.wikimedia.org/wikipedia/commons/f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm.720p.vp9.webm" 50000000
-          download tears-of-steel.mov "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov" 100000000
-          download elephants-dream.mov "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov" 50000000
-          download spring.webm "https://upload.wikimedia.org/wikipedia/commons/a/a5/Spring_-_Blender_Open_Movie.webm/Spring_-_Blender_Open_Movie.webm.720p.vp9.webm" 30000000
+          download big-buck-bunny.webm "https://video.blender.org/static/webseed/bf1f3fb5-b119-4f9f-9930-8e20e892b898-720.mp4" 1000000
+          download sintel.webm "https://video.blender.org/static/webseed/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-720.mp4" 1000000
+          download tears-of-steel.mov "https://video.blender.org/static/webseed/8533ea43-4271-4a57-9694-e9d0b35e1aa1-720.mp4" 1000000
+          download elephants-dream.mov "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov" 1000000
+          download spring.webm "https://video.blender.org/static/webseed/3d95fb3d-c866-42c8-9db1-fe82f48ccb95-720.mp4" 1000000
 
       - name: Install AWS CLI
         run: |
