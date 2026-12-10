@@ -19,7 +19,7 @@ export default async function TvPage() {
           <section>
             {featured ? <>
               <div className="overflow-hidden rounded-3xl border border-white/10 bg-black">
-                <video key={featured.id} className="aspect-video w-full" controls playsInline preload="metadata" src={`/api/tv/video/${featured.storageKey}`} />
+                <video key={featured.id} className="aspect-video w-full" controls playsInline loop preload="metadata" src={`/api/tv/video/${featured.storageKey}`} />
               </div>
               <h2 className="mt-5 text-2xl font-black">{featured.title}</h2>
               {featured.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-300">{featured.description}</p>}
