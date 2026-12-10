@@ -12,10 +12,10 @@ const FAQ: { id: string; q: string; a: React.ReactNode; text?: string }[] = [
   {
     id: "nasil-sikayet-yazarim",
     q: "Nasıl şikayet yazarım?",
-    text: "1) Ücretsiz üye olun (e-posta doğrulaması açıksa adresinizi doğrulayın). 2) Şikayet Yaz sayfasında firmayı seçin; listede yoksa adını yazın, yeni firma olarak eklenir. 3) Kategori seçin, başlık ve açıklamayı yazın; isterseniz fotoğraf veya video ekleyin. 4) Gönderin; şikayetiniz moderatör onayından sonra yayınlanır.",
+    text: "Üyeliksiz olarak anonim şikâyet gönderebilir veya ücretsiz hesap açarak şikâyetinizi profilinizden takip edebilirsiniz. Hesapla gönderimde e-posta doğrulaması istenebilir. Şikâyet Yaz sayfasında firmayı ve kategoriyi seçin, başlık ve açıklamayı yazın; isterseniz fotoğraf veya video ekleyin. Gönderdiğiniz içerik moderatör incelemesinden sonra yayımlanır.",
     a: (
       <ol className="list-decimal space-y-1 pl-5">
-        <li>Ücretsiz <Link href="/kayit" className="text-brand-700 underline">üye olun</Link> (ve e-posta doğrulaması açıksa adresinizi doğrulayın).</li>
+        <li>Üyeliksiz ve anonim olarak gönderebilir veya ücretsiz <Link href="/kayit" className="text-brand-700 underline">hesap açabilirsiniz</Link>. Hesapla gönderimde e-posta doğrulaması istenebilir.</li>
         <li><Link href="/sikayet-yaz" className="text-brand-700 underline">Şikayet Yaz</Link> sayfasında firmayı seçin (listede yoksa adını yazın, yeni firma olarak eklenir).</li>
         <li>Kategori seçin, başlık ve açıklamayı yazın; isterseniz fotoğraf/video ekleyin.</li>
         <li>Gönderin. Şikayetiniz moderatör onayından sonra yayınlanır.</li>
