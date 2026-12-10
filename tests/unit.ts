@@ -29,11 +29,20 @@ import { previousMonthTR } from "../src/lib/firm-summary-pure";
 import { meTooNotifyText, shouldNotifyMeToo } from "../src/lib/metoo";
 import { canInteractWithComplaint } from "../src/lib/sample-content";
 import { radarTrend } from "../src/lib/consumer-radar";
+import { parseApprovedDateRange } from "../src/lib/date-range";
 
 let fail = 0;
 const ok = (name: string, c: boolean, info = "") => { if (!c) fail++; console.log(`${c ? "✅" : "❌"} ${name}${info ? " — " + info : ""}`); };
 
 async function main() {
+  // Şikâyet tarih filtresi: gün aralığı Türkiye arayüzünde seçilen takvim günlerini kapsar (UTC sınırları).
+  const dateRange = parseApprovedDateRange("2026-12-01", "2026-12-10");
+  ok("Tarih filtresi: başlangıç günü dahil", dateRange?.start?.toISOString() === "2026-12-01T00:00:00.000Z");
+  ok("Tarih filtresi: bitiş günü tamamen dahil", dateRange?.endExclusive?.toISOString() === "2026-12-11T00:00:00.000Z");
+  ok("Tarih filtresi: yalnızca başlangıç tarihi", parseApprovedDateRange("2026-12-01")?.start?.toISOString() === "2026-12-01T00:00:00.000Z");
+  ok("Tarih filtresi: geçersiz takvim tarihi reddedilir", parseApprovedDateRange("2026-02-30") === null);
+  ok("Tarih filtresi: ters tarih aralığı reddedilir", parseApprovedDateRange("2026-12-11", "2026-12-10") === null);
+
   // Tüketici Radarı: önceki dönemde veri yoksa yüzde değişimi uydurulmaz.
   ok("Radar: artış doğru hesaplanır", radarTrend(12, 8).direction === "up" && radarTrend(12, 8).changePercent === 50);
   ok("Radar: azalış doğru hesaplanır", radarTrend(4, 8).direction === "down" && radarTrend(4, 8).changePercent === -50);
