@@ -42,7 +42,7 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
   const durum = sp.durum || "";
   const page = Math.max(1, Number(sp.sayfa) || 1);
 
-  const where: Prisma.ComplaintWhereInput = { status: "APPROVED" };
+  const where: Prisma.ComplaintWhereInput = { status: "APPROVED", isSample: false };
   const qn = normalizeTr(q);
   if (qn) where.OR = [{ searchText: { contains: qn } }, { company: { nameNorm: { contains: qn } } }];
   if (kategori) where.category = { slug: kategori };
@@ -55,7 +55,7 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
     db.complaint.findMany({ where: pinned.length ? { ...where, id: { notIn: pinned.map((p) => p.id) } } : where, include: cardInclude, orderBy: sirala === "populer" ? { views: "desc" } : sirala === "banada" ? [{ meTooCount: "desc" }, { approvedAt: "desc" }] : { approvedAt: "desc" }, skip: (page - 1) * PER, take: PER }),
     db.complaint.count({ where }),
     db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
-    qn ? db.company.findMany({ where: { nameNorm: { contains: qn } }, take: 5 }) : Promise.resolve([]),
+    qn ? db.company.findMany({ where: { nameNorm: { contains: qn }, slug: { not: "misafir-firma-onay-bekliyor" }, NOT: { slug: { startsWith: "ornek-demo-" } } }, take: 5 }) : Promise.resolve([]),
   ]);
   const { user, mine } = await meTooViewer([...pinned, ...items].map((c) => c.id));
   const pages = Math.max(1, Math.ceil(total / PER));

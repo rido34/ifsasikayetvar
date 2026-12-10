@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const f = await db.company.findUnique({ where: { slug: (await params).slug } });
   if (!f) return { title: "Firma bulunamadı", robots: { index: false, follow: false } };
-  const n = await db.complaint.count({ where: { companyId: f.id, status: "APPROVED" } });
+  const n = await db.complaint.count({ where: { companyId: f.id, status: "APPROVED", isSample: false } });
   const title = `${f.name} Şikayetleri ve Müşteri Yorumları`;
   const description = f.description
     ? excerpt(`${f.name} şikayetleri: ${f.description}`, 155)
@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ogImage = f.logoKey ? `/api/logo/${f.logoKey}` : "/og-image.jpg";
   return {
     title,
+    ...((f.slug.startsWith("ornek-demo-") || n === 0) ? { robots: { index: false, follow: true } } : {}),
     description,
     alternates: pageAlternates(`/firma/${f.slug}`),
     openGraph: { type: "website", siteName: SITE_NAME, locale: "tr_TR", title, description, url: `/firma/${f.slug}`, images: [{ url: ogImage, alt: f.logoKey ? `${f.name} logosu` : SITE_NAME }] },
@@ -42,7 +43,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   if (!f) notFound();
   const [scoreIn, complaints] = await Promise.all([
     companyScoreInput(f.id),
-    db.complaint.findMany({ where: { companyId: f.id, status: "APPROVED" }, orderBy: { approvedAt: "desc" }, include: cardInclude }),
+    db.complaint.findMany({ where: { companyId: f.id, status: "APPROVED", isSample: false }, orderBy: { approvedAt: "desc" }, include: cardInclude }),
   ]);
   const { user, mine } = await meTooViewer(complaints.map((c) => c.id));
   const score = computeScorecard(scoreIn);

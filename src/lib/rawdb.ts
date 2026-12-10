@@ -276,7 +276,7 @@ export async function sitemapData(): Promise<{ complaints: { id: string; at: str
   const db = d1();
   const [c, f, k] = await db.batch<Row>([
     db.prepare("SELECT id, COALESCE(approvedAt, createdAt) AS at FROM Complaint WHERE status='APPROVED' AND isSample=0 ORDER BY createdAt DESC LIMIT 40000"),
-    db.prepare("SELECT co.slug AS slug, COALESCE((SELECT MAX(COALESCE(c.approvedAt, c.createdAt)) FROM Complaint c WHERE c.companyId = co.id AND c.status='APPROVED' AND c.isSample=0), co.createdAt) AS at FROM Company co WHERE co.slug NOT LIKE 'ornek-demo-%' ORDER BY co.name LIMIT 5000"),
+    db.prepare("SELECT co.slug AS slug, COALESCE((SELECT MAX(COALESCE(c.approvedAt, c.createdAt)) FROM Complaint c WHERE c.companyId = co.id AND c.status='APPROVED' AND c.isSample=0), co.createdAt) AS at FROM Company co WHERE co.slug != 'misafir-firma-onay-bekliyor' AND co.slug NOT LIKE 'ornek-demo-%' AND EXISTS (SELECT 1 FROM Complaint c WHERE c.companyId = co.id AND c.status='APPROVED' AND c.isSample=0) ORDER BY co.name LIMIT 5000"),
     db.prepare("SELECT ca.slug AS slug, MAX(COALESCE(c.approvedAt, c.createdAt)) AS at FROM Category ca JOIN Complaint c ON c.categoryId = ca.id AND c.status='APPROVED' AND c.isSample=0 GROUP BY ca.id ORDER BY ca.sortOrder LIMIT 500"),
   ]);
   return {
@@ -297,12 +297,12 @@ export async function searchSuggest(qn: string): Promise<{ companies: { name: st
   const db = d1();
   const [co, cm] = await db.batch<Row>([
     db.prepare(
-      'SELECT co."name" AS name, co."slug" AS slug, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = \'APPROVED\') AS n FROM "Company" co ' +
-        'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' ORDER BY ' + TOP_PLACEMENT_SQL + ' DESC, (co."nameNorm" LIKE ?2 ESCAPE \'\\\') DESC, n DESC, co."name" ASC LIMIT 5',
+      'SELECT co."name" AS name, co."slug" AS slug, (SELECT COUNT(*) FROM "Complaint" c WHERE c."companyId" = co."id" AND c."status" = \'APPROVED\' AND c."isSample" = 0) AS n FROM "Company" co ' +
+        'WHERE co."nameNorm" LIKE ?1 ESCAPE \'\\\' AND co."slug" != \'misafir-firma-onay-bekliyor\' AND co."slug" NOT LIKE \'ornek-demo-%\' ORDER BY ' + TOP_PLACEMENT_SQL + ' DESC, (co."nameNorm" LIKE ?2 ESCAPE \'\\\') DESC, n DESC, co."name" ASC LIMIT 5',
     ).bind(pat, starts),
     db.prepare(
       'SELECT c."id" AS id, c."title" AS title, co."name" AS company FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" ' +
-        'WHERE c."status" = \'APPROVED\' AND c."searchText" LIKE ?1 ESCAPE \'\\\' ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 5',
+        'WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND co."slug" NOT LIKE \'ornek-demo-%\' AND c."searchText" LIKE ?1 ESCAPE \'\\\' ORDER BY c."views" DESC, c."approvedAt" DESC LIMIT 5',
     ).bind(pat),
   ]);
   return {
@@ -370,6 +370,26 @@ export async function scoreInputs(min: number): Promise<Map<string, ScoreInput>>
 // ---------- Haftalık en çok şikayet edilenler ----------
 // Tarih sütunu ISO metin (Z ya da +00:00) veya epoch ms olabilir; karşılaştırma her zaman datetime() ile.
 const TS = (col: string) => `(CASE WHEN typeof(${col}) = 'integer' THEN datetime(${col} / 1000, 'unixepoch') ELSE datetime(${col}) END)`;
+
+export type ConsumerRadarRow = { name: string; slug: string; current: number; previous: number };
+export type ConsumerRadarData = { from: string; to: string; currentTotal: number; previousTotal: number; categories: ConsumerRadarRow[]; firms: ConsumerRadarRow[] };
+
+/** Son 7 günü önceki 7 günle karşılaştırır; yalnızca onaylı, gerçek şikayetleri sayar. */
+export async function consumerRadarData(): Promise<ConsumerRadarData> {
+  const db = d1();
+  const now = new Date();
+  const currentStart = new Date(now.getTime() - 7 * 86400000);
+  const previousStart = new Date(now.getTime() - 14 * 86400000);
+  const a = previousStart.toISOString(), b = currentStart.toISOString(), z = now.toISOString();
+  const window = `c."status" = 'APPROVED' AND c."isSample" = 0 AND c."approvedAt" IS NOT NULL AND ${TS('c."approvedAt"')} >= datetime(?1) AND ${TS('c."approvedAt"')} < datetime(?2)`;
+  const [totals, categories, firms] = await db.batch<Row>([
+    db.prepare(`SELECT SUM(CASE WHEN ${TS('c."approvedAt"')} >= datetime(?3) THEN 1 ELSE 0 END) AS current, SUM(CASE WHEN ${TS('c."approvedAt"')} < datetime(?3) THEN 1 ELSE 0 END) AS previous FROM "Complaint" c WHERE ${window}`).bind(a, z, b),
+    db.prepare(`SELECT ca."name" AS name, ca."slug" AS slug, SUM(CASE WHEN ${TS('c."approvedAt"')} >= datetime(?3) THEN 1 ELSE 0 END) AS current, SUM(CASE WHEN ${TS('c."approvedAt"')} < datetime(?3) THEN 1 ELSE 0 END) AS previous FROM "Complaint" c JOIN "Category" ca ON ca."id" = c."categoryId" WHERE ${window} GROUP BY ca."id" ORDER BY current DESC, previous DESC, ca."name" ASC LIMIT 8`).bind(a, z, b),
+    db.prepare(`SELECT co."name" AS name, co."slug" AS slug, SUM(CASE WHEN ${TS('c."approvedAt"')} >= datetime(?3) THEN 1 ELSE 0 END) AS current, SUM(CASE WHEN ${TS('c."approvedAt"')} < datetime(?3) THEN 1 ELSE 0 END) AS previous FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" WHERE ${window} AND co."slug" != 'misafir-firma-onay-bekliyor' AND co."slug" NOT LIKE 'ornek-demo-%' GROUP BY co."id" ORDER BY current DESC, previous DESC, co."name" ASC LIMIT 8`).bind(a, z, b),
+  ]);
+  const rows = (rs: Row[]) => rs.map((r) => ({ name: String(r.name), slug: String(r.slug), current: Number(r.current ?? 0), previous: Number(r.previous ?? 0) }));
+  return { from: currentStart.toISOString(), to: now.toISOString(), currentTotal: Number(totals.results[0]?.current ?? 0), previousTotal: Number(totals.results[0]?.previous ?? 0), categories: rows(categories.results), firms: rows(firms.results) };
+}
 export type WeeklyFirm = { id: string; name: string; slug: string; claimed: boolean; logoKey: string | null; n: number; answered: number; resolved: number };
 export type WeeklyData = { total: number; firms: WeeklyFirm[]; categories: { name: string; slug: string; n: number }[]; complaints: { id: string; title: string; meTooCount: number; company: string }[] };
 export async function weeklyData(start: Date, end: Date, limit = 10): Promise<WeeklyData> {
@@ -404,7 +424,7 @@ export async function rankings(limit = 10): Promise<{ mostComplained: CompanyAgg
     db.prepare(AGG_SQL + 'GROUP BY co."id" HAVING total >= ?1 ORDER BY (answered * 1.0 / total) DESC, total DESC, co."name" ASC LIMIT ?2').bind(RANK_MIN_COMPLAINTS, limit),
     db.prepare(AGG_SQL + 'GROUP BY co."id" HAVING rated >= ?1 ORDER BY avgRating DESC, rated DESC, co."name" ASC LIMIT ?2').bind(RANK_MIN_RATINGS, limit),
     db.prepare(AGG_SQL + 'GROUP BY co."id" HAVING meToo > 0 ORDER BY meToo DESC, total DESC, co."name" ASC LIMIT ?1').bind(limit),
-    db.prepare('SELECT c."id" AS id, c."title" AS title, c."meTooCount" AS meTooCount, co."name" AS companyName, co."slug" AS companySlug FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."meTooCount" > 0 ORDER BY c."meTooCount" DESC, c."approvedAt" DESC LIMIT ?1').bind(limit),
+    db.prepare('SELECT c."id" AS id, c."title" AS title, c."meTooCount" AS meTooCount, co."name" AS companyName, co."slug" AS companySlug FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND co."slug" NOT LIKE \'ornek-demo-%\' AND c."meTooCount" > 0 ORDER BY c."meTooCount" DESC, c."approvedAt" DESC LIMIT ?1').bind(limit),
   ]);
   return {
     mostComplained: a.results.map(agg), bestResponse: b.results.map(agg), bestSatisfaction: c.results.map(agg), mostMeToo: d.results.map(agg),
