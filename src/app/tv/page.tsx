@@ -34,7 +34,7 @@ export default async function TvPage() {
           </section>
           <aside className="space-y-4">
             <h2 className="text-sm font-black tracking-widest text-slate-400">YAYIN ARŞİVİ · {videos.length}</h2>
-            {videos.length ? videos.map((video) => <a key={video.id} href={`#video-${video.id}`} className="block rounded-2xl border border-white/10 bg-white/[.04] p-4 hover:bg-white/[.08]">
+            {videos.length ? videos.map((video) => <a key={video.id} href={`/api/tv/video/${video.storageKey}`} target="_blank" rel="noreferrer" className="block rounded-2xl border border-white/10 bg-white/[.04] p-4 hover:bg-white/[.08]">
               <span className="text-xs font-black text-rose-300">{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" }).format(video.publishedAt)}</span>
               <h3 className="mt-1 font-extrabold">{video.title}</h3>
               {video.description && <p className="mt-1 line-clamp-2 text-xs text-slate-400">{video.description}</p>}
