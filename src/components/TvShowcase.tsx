@@ -15,7 +15,7 @@ export default function TvShowcase() {
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_0%,rgba(225,29,72,.30),transparent_42%),radial-gradient(ellipse_at_90%_100%,rgba(127,29,29,.25),transparent_45%)]" />
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-xl border border-red-400/40 bg-gradient-to-br from-red-500 to-red-900 text-lg font-black shadow-lg shadow-red-950/40">▶</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/ifsa-tv-logo.svg" alt="İFŞA ŞİKAYETVAR TV" className="h-14 w-14 rounded-xl object-cover shadow-lg shadow-red-950/40" />
             <div><p className="text-[10px] font-black tracking-[.28em] text-red-300">İFŞA ŞİKAYET VAR</p><h2 id="ifsatv-title" className="text-xl font-black sm:text-2xl">İFŞA TV</h2></div>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[11px] font-black tracking-wide text-red-200"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> DİJİTAL YAYIN MERKEZİ</span>
