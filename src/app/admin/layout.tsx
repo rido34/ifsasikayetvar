@@ -13,7 +13,8 @@ const groups = [
   { title: "04 · FİRMA & GELİR", items: [["▣","Firma hesapları","/admin/firmalar"],["◇","Firma başvuruları","/admin?sekme=sahiplenme"],["₺","Cüzdan ve ödemeler","/admin/cuzdan"],["✧","Firma paketleri","/admin?sekme=firmapremium"],["✓","Mavi tik başvuruları","/admin?sekme=mavitik"]] },
   { title: "05 · REKLAM MERKEZİ", items: [["▧","Reklam yönetimi","/admin/reklam"],["▥","Reklam istatistikleri","/admin/reklam/istatistik"],["✉","Reklam başvuruları","/admin/reklam/basvurular"],["▣","Firma reklam talepleri","/admin/reklam/firma-basvurulari"],["✦","Şikâyet tanıtımı","/admin?sekme=tanitim"]] },
   { title: "06 · İLETİŞİM MERKEZİ", items: [["✉","Gelen mesajlar","/admin?sekme=iletisim"],["↗","Firma e-posta kayıtları","/admin?sekme=firmaeposta"],["◉","Toplu duyurular","/admin?sekme=duyuru"],["♡","Öncelikli destek","/admin?sekme=destek"]] },
-  { title: "07 · SİSTEM & GÜVENLİK", items: [["≡","İşlem geçmişi","/admin?sekme=kayitlar"],["⌁","Günlük sistem raporu","/admin?sekme=rapor"],["▧","Örnek içerik yönetimi","/admin?sekme=ornekler"]] }
+  { title: "07 · İFŞA TV MERKEZİ", items: [["📺","TV yayın yönetimi","/admin/tv"]] },
+  { title: "08 · SİSTEM & GÜVENLİK", items: [["≡","İşlem geçmişi","/admin?sekme=kayitlar"],["⌁","Günlük sistem raporu","/admin?sekme=rapor"],["▧","Örnek içerik yönetimi","/admin?sekme=ornekler"]] }
 ] as const;
 
 function Brand() {
