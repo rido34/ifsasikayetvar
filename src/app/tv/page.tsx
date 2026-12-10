@@ -16,8 +16,8 @@ export default async function TvPage() {
             <Link href="/" className="text-xs font-bold text-slate-400 transition hover:text-white">← İFŞA ŞİKAYET VAR</Link>
             <a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-black text-red-200 hover:bg-red-500/20">YouTube kanalımız ↗</a>
           </div>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-[10px] font-black tracking-[.35em] text-red-300">İFŞA ŞİKAYET VAR SUNAR</p><h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">İFŞA <span className="text-red-500">TV</span></h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">Gündem, tüketici dosyaları ve bilgilendirici yayınlar. İzle, takip et, gelişmelerden haberdar ol.</p></div>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-4"><div className="flex items-center gap-4">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/ifsa-tv-logo.svg" alt="İFŞA ŞİKAYETVAR TV" className="h-24 w-24 rounded-2xl object-cover shadow-xl shadow-red-950/30 sm:h-32 sm:w-32" /><div>
+            <div><p className="text-[10px] font-black tracking-[.35em] text-red-300">İFŞA ŞİKAYET VAR SUNAR</p><h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">İFŞA <span className="text-red-500">TV</span></h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">Gündem, tüketici dosyaları ve bilgilendirici yayınlar. İzle, takip et, gelişmelerden haberdar ol.</p></div></div>
             <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3"><p className="text-[9px] font-black tracking-[.2em] text-slate-500">YAYIN ARŞİVİ</p><p className="mt-1 text-2xl font-black tabular-nums">{videos.length.toString().padStart(2,"0")} <span className="text-xs font-bold text-slate-500">VİDEO</span></p></div>
           </div>
         </div>
