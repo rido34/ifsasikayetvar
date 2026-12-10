@@ -18,6 +18,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { notifyUser } from "@/lib/notify";
 import { attachClaimDocs, guestUploadOwnerId } from "@/lib/rawdb";
 import { checkClaimDomain } from "@/lib/domain";
+import { canInteractWithComplaint } from "@/lib/sample-content";
 import { adminNotifyEmail, REMOVAL_REASONS, REPORT_REASONS, SITE_NAME } from "@/config/site";
 import type { FormState } from "./auth";
 
@@ -140,7 +141,8 @@ export async function reportComplaint(_: FormState, fd: FormData): Promise<FormS
   const reason = String(fd.get("reason") || "");
   const details = String(fd.get("details") || "").slice(0, 1000);
   if (!REPORT_REASONS.includes(reason)) return { error: "Bir bildirim sebebi seçin." };
-  if (!(await db.complaint.findUnique({ where: { id: complaintId } }))) return { error: "Şikayet bulunamadı." };
+  const reportTarget = await db.complaint.findUnique({ where: { id: complaintId }, select: { id: true, isSample: true } });
+  if (!reportTarget || !canInteractWithComplaint(reportTarget.isSample)) return { error: "Şikayet bulunamadı." };
   const user = await currentUser();
   const { ip } = await clientInfo();
   const limitedR = await checkRate("report", `ip:${ip}`);
@@ -158,7 +160,7 @@ export async function addReply(_: FormState, fd: FormData): Promise<FormState> {
   if (bodyRaw.length < 5) return { error: "Cevap en az 5 karakter olmalı." };
   if (bodyRaw.length > 3000) return { error: "Cevap en fazla 3000 karakter olabilir." };
   const c = await db.complaint.findUnique({ where: { id: complaintId } });
-  if (!c || c.status !== "APPROVED") return { error: "Şikayet bulunamadı." };
+  if (!c || c.status !== "APPROVED" || !canInteractWithComplaint(c.isSample)) return { error: "Şikayet bulunamadı." };
   const isOwner = c.userId === user.id;
   const isCompany = !!user.companyId && user.companyId === c.companyId;
   if (!isOwner && !isCompany) return { error: "Bu şikayete yalnızca şikayet sahibi ve firma yetkilisi cevap yazabilir." };
@@ -178,7 +180,7 @@ export async function markResolved(_: FormState, fd: FormData): Promise<FormStat
   const complaintId = String(fd.get("complaintId") || "");
   const rating = Number(fd.get("rating"));
   const c = await db.complaint.findUnique({ where: { id: complaintId } });
-  if (!user || !c || c.userId !== user.id) return { error: "Bu işlemi yalnızca şikayet sahibi yapabilir." };
+  if (!user || !c || !canInteractWithComplaint(c.isSample) || c.userId !== user.id) return { error: "Bu işlemi yalnızca gerçek şikayet sahibi yapabilir." };
   if (!(rating >= 1 && rating <= 5)) return { error: "Firmanın cevabını 1-5 arası puanlayın." };
   await db.complaint.update({ where: { id: complaintId }, data: { resolved: true, resolvedAt: new Date(), rating } });
   revalidatePath(`/sikayet/${complaintId}`);
