@@ -29,9 +29,10 @@ export default async function Companies({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Firmalar</h1>
+        <h1 className="text-2xl font-extrabold">Firma Rehberi ve Şikayetleri</h1>
         <Link href="/siralamalar" className="text-sm font-bold text-brand-700 hover:underline">🏆 Sıralamaları gör →</Link>
       </div>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Firma rehberinden şirket profillerini bulun; yayınlanmış firma şikayetlerini, yanıtları ve kullanıcıların bildirdiği çözüm durumlarını inceleyin.</p>
       <form className="mt-4 flex max-w-md gap-2">
         <input name="q" defaultValue={q} placeholder="Firma ara…" className="input" aria-label="Firma ara" />
         <button className="btn-primary">Ara</button>
