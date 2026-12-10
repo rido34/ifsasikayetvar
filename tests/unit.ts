@@ -27,11 +27,16 @@ import { sanitizePlain } from "../src/lib/text";
 import { DEFAULT_MONTHLY_TL, TIER_PERKS, activeTier, hasTier, parsePeriod, parseTier, planKey, renewalDue, resolvePlans, yearlySaving } from "../src/lib/plans";
 import { previousMonthTR } from "../src/lib/firm-summary-pure";
 import { meTooNotifyText, shouldNotifyMeToo } from "../src/lib/metoo";
+import { canInteractWithComplaint } from "../src/lib/sample-content";
 
 let fail = 0;
 const ok = (name: string, c: boolean, info = "") => { if (!c) fail++; console.log(`${c ? "✅" : "❌"} ${name}${info ? " — " + info : ""}`); };
 
 async function main() {
+  // Temsili içerik: kullanıcı etkileşimlerine kapalı, gerçek kayıtlar normal etkileşime açık.
+  ok("Örnek şikâyetlerde etkileşim kapalı", !canInteractWithComplaint(true));
+  ok("Gerçek şikâyetlerde etkileşim politikası açık", canInteractWithComplaint(false));
+
   // PII
   const t = "Bana 0532 123 45 67, TC 12345678950, IBAN TR12 0006 1005 1978 6457 8413 26, kart 4543 1234 5678 9012, ali@ornek.com";
   const m = maskPII(t).text;

@@ -385,13 +385,22 @@ export async function setComplaintResolvedAdmin(fd: FormData) {
   if (!complaint) redirect("/admin?sekme=tumu&hata=sikayet-bulunamadi");
   if (complaint.isSample) redirect("/admin/sikayet/" + id + "?hata=ornek-cozum");
   // Nabız akışındaki çözüm süresi resolvedAt üzerinden hesaplanır. Aynı duruma tekrar basmak tarihi sıfırlamaz.
+  // If a legacy resolved record is missing its timestamp, recover the original event
+  // from the moderation audit log instead of inventing a new resolution date.
+  const resolutionEvent = next && complaint.resolved && !complaint.resolvedAt
+    ? await db.moderationLog.findFirst({
+        where: { action: "MARK_COMPLAINT_RESOLVED", targetType: "Complaint", targetId: id },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      })
+    : null;
   const needsUpdate = next
     ? !complaint.resolved || !complaint.resolvedAt
     : complaint.resolved || !!complaint.resolvedAt;
   if (needsUpdate) {
     await db.complaint.update({
       where: { id },
-      data: { resolved: next, resolvedAt: next ? new Date() : null },
+      data: { resolved: next, resolvedAt: next ? (complaint.resolvedAt ?? resolutionEvent?.createdAt ?? new Date()) : null },
     });
     await log(admin.id, next ? "MARK_COMPLAINT_RESOLVED" : "MARK_COMPLAINT_UNRESOLVED", "Complaint", id);
   }
