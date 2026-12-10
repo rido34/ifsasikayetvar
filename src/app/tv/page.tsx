@@ -34,11 +34,12 @@ export default async function TvPage() {
           </section>
           <aside className="space-y-4">
             <h2 className="text-sm font-black tracking-widest text-slate-400">YAYIN ARŞİVİ · {videos.length}</h2>
-            {videos.length ? videos.map((video) => <a key={video.id} href={`/api/tv/video/${video.storageKey}`} target="_blank" rel="noreferrer" className="block rounded-2xl border border-white/10 bg-white/[.04] p-4 hover:bg-white/[.08]">
+            {videos.length ? videos.map((video) => <article key={video.id} className="space-y-2 rounded-2xl border border-white/10 bg-white/[.04] p-3">
+              <video className="aspect-video w-full rounded-xl bg-black" controls playsInline loop preload="none" src={`/api/tv/video/${video.storageKey}`} />
               <span className="text-xs font-black text-rose-300">{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" }).format(video.publishedAt)}</span>
-              <h3 className="mt-1 font-extrabold">{video.title}</h3>
-              {video.description && <p className="mt-1 line-clamp-2 text-xs text-slate-400">{video.description}</p>}
-            </a>) : <p className="rounded-2xl border border-white/10 p-4 text-sm text-slate-400">Henüz yayımlanmış video bulunmuyor.</p>}
+              <h3 className="font-extrabold">{video.title}</h3>
+              {video.description && <p className="line-clamp-2 text-xs text-slate-400">{video.description}</p>}
+            </article>) : <p className="rounded-2xl border border-white/10 p-4 text-sm text-slate-400">Henüz yayımlanmış video bulunmuyor.</p>}
             <p className="rounded-2xl bg-amber-300/10 p-4 text-xs leading-5 text-amber-100">İFŞA TV yayınları yönetim panelinden doğrudan yayımlanır. Yayımlanan içerikler bu ekranda otomatik listelenir.</p>
           </aside>
         </div>
