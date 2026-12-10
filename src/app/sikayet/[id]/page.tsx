@@ -19,6 +19,7 @@ import { PremiumFirmBadge, PremiumGem } from "@/components/PremiumFirm";
 import JsonLd from "@/components/JsonLd";
 import { canInteract } from "@/lib/access";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import { canInteractWithComplaint } from "@/lib/sample-content";
 import { voteSummaries, voteSummary } from "@/lib/rawdb";
 
 export const dynamic = "force-dynamic";
@@ -59,26 +60,27 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const { id } = await params;
   const [c, user] = await Promise.all([load(id), currentUser()]);
   if (!c) notFound();
-  const isOwner = user?.id === c.userId;
+  const interactionsEnabled = canInteractWithComplaint(c.isSample);
+  const isOwner = interactionsEnabled && user?.id === c.userId;
   const authorUser = c.isSample && c.guestName ? { ...c.user, name: c.guestName, id: undefined, avatarKey: "demo-" + ((Number(String(c.id).replace(/[^0-9]/g, "")) % 8) + 1) + ".svg" } : c.user;
   const isAdmin = user?.role === "ADMIN";
   if (c.status !== "APPROVED" && !isOwner && !isAdmin) notFound();
   if (c.status === "APPROVED") await db.complaint.update({ where: { id }, data: { views: { increment: 1 } } });
-  const isCompanyRep = !!user?.companyId && user.companyId === c.companyId;
+  const isCompanyRep = interactionsEnabled && !!user?.companyId && user.companyId === c.companyId;
   const firmTier = activeTier(c.company);
   const premiumFirm = tierRank(firmTier) >= 2; // Profesyonel+: vurgulu resmi cevap, şablonlar
   const templates = isCompanyRep && premiumFirm ? await db.replyTemplate.findMany({ where: { companyId: c.companyId }, orderBy: { title: "asc" }, select: { id: true, title: true, body: true } }) : [];
   const hasCompanyReply = c.replies.some((r) => r.isCompany);
   const approved = c.status === "APPROVED";
   // Yorumlar: herkese yayındakiler + giriş yapan kullanıcının KENDİ onay bekleyen yorumları.
-  const comments = approved
+  const comments = approved && interactionsEnabled
     ? await db.comment.findMany({
         where: { complaintId: id, OR: [{ status: "APPROVED" }, ...(user ? [{ userId: user.id, status: "PENDING" }] : [])] },
         orderBy: { createdAt: "asc" },
         include: { user: { select: { id: true, role: true, name: true, avatarKey: true, avatarStyle: true, verifiedUntil: true } } },
       })
     : [];
-  const [cVotes, mVotes, meToo] = approved
+  const [cVotes, mVotes, meToo] = approved && interactionsEnabled
     ? await Promise.all([voteSummary("COMPLAINT", id, user?.id), voteSummaries("COMMENT", comments.filter((m) => m.status === "APPROVED").map((m) => m.id), user?.id), meTooState(id, user?.id)])
     : [null, {} as Awaited<ReturnType<typeof voteSummaries>>, null];
   const mayInteract = !!user && canInteract(user);
@@ -156,13 +158,13 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           </div>
         )}
         {approved && !c.isSample && meToo && <div className="mt-6 flex flex-wrap items-center gap-3"><MeTooButton id={c.id} initial={meToo} loggedIn={mayInteract} isAuthor={isOwner} /><span className="text-xs text-slate-400">Etkileşim sayıları yalnızca yönetici panelinde görüntülenir.</span></div>}
-        {cVotes && <div className="mt-3"><VoteButtons type="COMPLAINT" id={c.id} initial={cVotes} loggedIn={mayInteract} /></div>}
-        {approved && <div className="mt-6"><ShareButtons url={`${appUrl()}/sikayet/${c.id}`} text={complaintShareText(c.title, c.company.name, complaintShareStatus(c.resolved, c.replies.some((r) => r.isCompany)).label)} title={c.title} label="Şikayeti paylaş" /></div>}
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 pt-4">
+        {interactionsEnabled && cVotes && <div className="mt-3"><VoteButtons type="COMPLAINT" id={c.id} initial={cVotes} loggedIn={mayInteract} /></div>}
+        {approved && interactionsEnabled && <div className="mt-6"><ShareButtons url={`${appUrl()}/sikayet/${c.id}`} text={complaintShareText(c.title, c.company.name, complaintShareStatus(c.resolved, c.replies.some((r) => r.isCompany)).label)} title={c.title} label="Şikayeti paylaş" /></div>}
+        {interactionsEnabled && <div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 pt-4">
           <ReportForm complaintId={c.id} reasons={REPORT_REASONS} />
           {approved && <Link href={`/dikkat/bildir?sikayet=${c.id}`} className="text-sm text-rose-600 hover:text-rose-800" data-testid="scam-from-complaint">⚠️ Numara/IBAN’ı Dikkat listesine bildir</Link>}
           <Link href={`/icerik-kaldirma?link=${encodeURIComponent(`${appUrl()}/sikayet/${c.id}`)}`} className="text-sm text-slate-500 hover:text-slate-900">⚖️ İçerik kaldırma talebi</Link>
-        </div>
+        </div>}
       </article>
 
       <section className="mt-8">
@@ -220,7 +222,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         </section>
       )}
 
-      {c.status === "APPROVED" && (
+      {c.status === "APPROVED" && interactionsEnabled && (
         <section className="mt-6 space-y-4">
           {isOwner && !c.resolved && <ResolveForm complaintId={c.id} />}
           {(isOwner || isCompanyRep) && <ReplyForm complaintId={c.id} asCompany={isCompanyRep} companyName={c.company.name} templates={templates} />}
