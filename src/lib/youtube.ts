@@ -8,14 +8,14 @@ export type YouTubeChannelVideo = {
 const CHANNEL_URL = "https://www.youtube.com/@ifsasikayetvar";
 
 function xmlText(value: string): string {
-  return value.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">").trim();
 }
 
 function tag(entry: string, name: string): string {
-  const match = entry.match(new RegExp("<" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + name + ">"));
+  const match = entry.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">"));
   return match ? xmlText(match[1]) : "";
 }
 
@@ -53,7 +53,7 @@ export async function getYouTubeChannelVideos(): Promise<YouTubeChannelVideo[]> 
     );
     if (!response.ok) return [];
     const xml = await response.text();
-    const entries = [...xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)];
+    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)];
     return entries.slice(0, 15).flatMap((match) => {
       const entry = match[1];
       const id = tag(entry, "yt:videoId");
