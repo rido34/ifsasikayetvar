@@ -16,7 +16,6 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
   const sp = await searchParams;
   const q = (sp.q || "").trim();
-  const dateRange = parseApprovedDateRange(sp.baslangic, sp.bitis);
   const hasDateFilter = !!(sp.baslangic || sp.bitis);
   const page = Math.max(1, Number(sp.sayfa) || 1);
   const cat = sp.kategori ? await db.category.findUnique({ where: { slug: sp.kategori }, select: { name: true } }) : null;
