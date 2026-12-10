@@ -181,23 +181,38 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p films
-          download() {
-            local name="$1" url="$2" min_bytes="$3"
-            echo "Downloading $name"
-            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 3600 "$url" -o "films/$name"
-            local size
-            size=$(stat -c%s "films/$name")
-            if [ "$size" -lt "$min_bytes" ]; then
-              echo "::error::$name is unexpectedly small ($size bytes)"
-              exit 1
-            fi
-            echo "$name downloaded: $size bytes"
+          download_commons() {
+            local title="$1" output="$2"
+            echo "Resolving Wikimedia Commons source: $title"
+            local url
+            url=$(curl --fail --silent --show-error --retry 4 --retry-all-errors --get \
+              --data-urlencode "action=query" \
+              --data-urlencode "titles=File:$title" \
+              --data-urlencode "prop=imageinfo" \
+              --data-urlencode "iiprop=url" \
+              --data-urlencode "format=json" \
+              https://commons.wikimedia.org/w/api.php | jq -r '.query.pages[]?.imageinfo[0]?.url // empty')
+            test -n "$url" || { echo "::error::Could not resolve Commons file: $title"; exit 1; }
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 30 --max-time 3600 "$url" -o "films/$output"
+            test "$(stat -c%s "films/$output")" -gt 1000000
+            file "films/$output"
+            echo "$output downloaded: $(stat -c%s "films/$output") bytes"
           }
-          download big-buck-bunny.webm "https://video.blender.org/static/webseed/bf1f3fb5-b119-4f9f-9930-8e20e892b898-720.mp4" 1000000
-          download sintel.webm "https://video.blender.org/static/webseed/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40-720.mp4" 1000000
-          download tears-of-steel.mov "https://video.blender.org/static/webseed/8533ea43-4271-4a57-9694-e9d0b35e1aa1-720.mp4" 1000000
-          download elephants-dream.mov "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov" 1000000
-          download spring.webm "https://video.blender.org/static/webseed/3d95fb3d-c866-42c8-9db1-fe82f48ccb95-720.mp4" 1000000
+          download_direct() {
+            local name="$1" url="$2"
+            echo "Downloading $name"
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 30 --max-time 3600 "$url" -o "films/$name"
+            test "$(stat -c%s "films/$name")" -gt 1000000
+            file "films/$name"
+            echo "$name downloaded: $(stat -c%s "films/$name") bytes"
+          }
+          download_commons "Big Buck Bunny 4K.webm" "big-buck-bunny.webm"
+          download_commons "Sintel movie 4K.webm" "sintel.webm"
+          download_direct "tears-of-steel.mov" "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
+          download_direct "elephants-dream.mov" "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov"
+          download_commons "Spring - Blender Open Movie.webm" "spring.webm"
 
       - name: Install AWS CLI
         run: |
