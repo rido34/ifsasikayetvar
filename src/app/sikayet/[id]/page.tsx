@@ -65,7 +65,8 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const authorUser = c.isSample && c.guestName ? { ...c.user, name: c.guestName, id: undefined, avatarKey: "demo-" + ((Number(String(c.id).replace(/[^0-9]/g, "")) % 8) + 1) + ".svg" } : c.user;
   const isAdmin = user?.role === "ADMIN";
   if (c.status !== "APPROVED" && !isOwner && !isAdmin) notFound();
-  if (c.status === "APPROVED") await db.complaint.update({ where: { id }, data: { views: { increment: 1 } } });
+  // AI sample pages are display-only; do not accumulate engagement-like view counters.
+  if (c.status === "APPROVED" && interactionsEnabled) await db.complaint.update({ where: { id }, data: { views: { increment: 1 } } });
   const isCompanyRep = interactionsEnabled && !!user?.companyId && user.companyId === c.companyId;
   const firmTier = activeTier(c.company);
   const premiumFirm = tierRank(firmTier) >= 2; // Profesyonel+: vurgulu resmi cevap, şablonlar
