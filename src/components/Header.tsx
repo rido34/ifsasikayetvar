@@ -16,7 +16,7 @@ export default async function Header() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center"><SiteWordmark className="text-[1.05rem] font-extrabold sm:text-xl" /></Link>
-        <nav className="ml-4 hidden items-center gap-4 text-sm font-medium text-slate-600 xl:flex">
+        <nav className="ml-4 hidden items-center gap-3 text-xs font-medium text-slate-600 2xl:flex">
           <Link href="/sikayetler" className="hover:text-slate-900">Şikayetler</Link>
           <Link href="/canli" className="font-semibold text-rose-600 hover:text-rose-700">● Canlı</Link>
           <Link href="/gundem" className="hover:text-slate-900">Tüketici Gündemi</Link>
@@ -32,7 +32,7 @@ export default async function Header() {
           <Link href="/iletisim" className="hidden hover:text-slate-900 2xl:inline">İletişim</Link>
         </nav>
         <div className="ml-auto hidden 2xl:block"><SearchBox inputClassName="input w-56 py-2" /></div>
-        <div className="ml-auto hidden items-center gap-2 md:flex xl:ml-0" data-testid="desktop-nav">
+        <div className="ml-auto hidden items-center gap-2 2xl:flex 2xl:ml-0" data-testid="desktop-nav">
           {user ? (
             <>
               {user.role === "ADMIN" && <Link href="/admin" className="btn-outline py-2">Yönetim</Link>}
