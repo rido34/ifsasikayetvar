@@ -571,6 +571,7 @@ model TvVideo {
   id          String   @id @default(cuid())
   title       String
   description String   @default("")
+  category    String   @default("PROGRAM")
   storageKey  String   @unique
   contentType String
   status      String   @default("PUBLISHED")
