@@ -24,13 +24,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   if (cat) {
     return {
       title: `${cat.name} Şikayetleri${suffix}`,
-      description: `${cat.name} alanındaki firma şikayetleri, dolandırıcılık ve mağduriyet deneyimleri, firma cevapları ve çözülen şikayetler.`,
+      description: `${cat.name} alanında yayınlanan tüketici ve firma şikayetlerini inceleyin; firma yanıtlarını ve kullanıcıların bildirdiği çözüm durumlarını takip edin.`,
       alternates: pageAlternates(`/sikayetler?kategori=${sp.kategori}${page > 1 ? `&sayfa=${page}` : ""}`),
     };
   }
   return {
     title: `Firma Şikayetleri${suffix}`,
-    description: "En yeni firma şikayetleri: müşteri mağduriyetleri, dolandırıcılık bildirimleri ve firmaların cevapları. Kategoriye göre ara, çözülen şikayetleri gör.",
+    description: "Firmalar hakkında yayınlanmış tüketici şikayetlerini inceleyin. Kargo, bankacılık, e-ticaret ve farklı sektörlerde firma yanıtlarını ve kullanıcıların bildirdiği çözüm durumlarını takip edin.",
     alternates: pageAlternates(page > 1 ? `/sikayetler?sayfa=${page}` : "/sikayetler"),
   };
 }
@@ -78,8 +78,9 @@ export default async function List({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold">{q ? `"${q}" için sonuçlar` : catName ? `${catName} şikayetleri` : "Tüm Şikayetler"}</h1>
+      <h1 className="text-2xl font-extrabold">{q ? `"${q}" için sonuçlar` : catName ? `${catName} şikayetleri` : "Firma Şikayetleri"}</h1>
       <p className="mt-1 text-sm text-slate-500">{total} şikayet bulundu</p>
+      {!q && <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{catName ? `${catName} kategorisindeki yayınlanmış tüketici deneyimlerini inceleyin.` : "İFŞA Şikayetvar şikayet sayfasında firmalar hakkında paylaşılan müşteri deneyimlerini, şirket yanıtlarını ve kullanıcıların bildirdiği çözüm durumlarını inceleyebilirsiniz."}</p>}
       <form className="mt-5 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Ara…" className="input max-w-xs" />
         <select name="kategori" defaultValue={kategori} className="input w-auto max-w-[16rem]">
