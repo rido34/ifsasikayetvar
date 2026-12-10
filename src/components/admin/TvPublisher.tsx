@@ -15,7 +15,7 @@ export default function TvPublisher() {
     try {
       const form = new FormData(); form.set("title", title); form.set("description", description); form.set("file", file);
       const response = await fetch("/api/admin/tv-yayinla", { method: "POST", body: form });
-      const data = await response.json();
+      const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || "Yayın başarısız.");
       setMessage("Yayın başarıyla yayımlandı. İFŞA TV sayfasında görüntülenebilir.");
       setTitle(""); setDescription(""); setFile(null); event.currentTarget.reset();
