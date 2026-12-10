@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/session";
-import { randomName, sniffVideo, MAX_VIDEO_BYTES } from "@/lib/media";
+import { randomName, sniffVideo } from "@/lib/media";
 import { putUpload, uploadsEnabled } from "@/lib/storage";
 import { db } from "@/lib/db";
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return Response.json({ error: "Video dosyası seçilmedi." }, { status: 400 });
   if (!title || title.length > 120) return Response.json({ error: "Başlık 1–120 karakter olmalı." }, { status: 400 });
   if (description.length > 3000) return Response.json({ error: "Açıklama en fazla 3000 karakter olabilir." }, { status: 400 });
-  if (file.size <= 0 || file.size > MAX_VIDEO_BYTES) return Response.json({ error: "Video en fazla 50 MB olabilir." }, { status: 413 });
+  if (file.size <= 0) return Response.json({ error: "Video dosyası boş olamaz." }, { status: 400 });
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = sniffVideo(bytes.subarray(0, 64));
   if (!kind) return Response.json({ error: "Yalnızca geçerli MP4, MOV veya WEBM videoları yüklenebilir." }, { status: 415 });
