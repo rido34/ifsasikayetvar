@@ -13,6 +13,9 @@ export async function POST(req: Request) {
   const file = form.get("file");
   const title = String(form.get("title") ?? "").trim();
   const description = String(form.get("description") ?? "").trim();
+  const category = String(form.get("category") ?? "PROGRAM");
+  const allowedCategories = ["FILM", "BELGESEL", "PROGRAM", "KISA_VIDEO", "HABER"];
+  if (!allowedCategories.includes(category)) return Response.json({ error: "Geçersiz içerik türü." }, { status: 400 });
   if (!(file instanceof File)) return Response.json({ error: "Video dosyası seçilmedi." }, { status: 400 });
   if (!title || title.length > 120) return Response.json({ error: "Başlık 1–120 karakter olmalı." }, { status: 400 });
   if (description.length > 3000) return Response.json({ error: "Açıklama en fazla 3000 karakter olabilir." }, { status: 400 });
@@ -23,7 +26,7 @@ export async function POST(req: Request) {
   const storageKey = randomName(kind.ext);
   await putUpload(storageKey, bytes, kind.type);
   try {
-    const video = await db.tvVideo.create({ data: { title, description, storageKey, contentType: kind.type, status: "PUBLISHED", createdById: admin.id } });
+    const video = await db.tvVideo.create({ data: { title, description, category, storageKey, contentType: kind.type, status: "PUBLISHED", createdById: admin.id } });
     return Response.json({ ok: true, video: { id: video.id, title: video.title, publishedAt: video.publishedAt, url: `/api/tv/video/${storageKey}` } }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const { deleteUpload } = await import("@/lib/storage");
