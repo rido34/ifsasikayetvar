@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import TvLibrary from "@/components/TvLibrary";
+import YouTubeChannelVideos from "@/components/YouTubeChannelVideos";
+import { getYouTubeChannelVideos } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "İFŞA TV | İfşa Şikayetvar", description: "İFŞA TV yayın merkezi. Gündem, tüketici rehberi ve dosya yayınları." };
 
 export default async function TvPage() {
-  const videos = await db.tvVideo.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 50 });
+  const [videos, youtubeVideos] = await Promise.all([
+    db.tvVideo.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 50 }),
+    getYouTubeChannelVideos(),
+  ]);
   const featured = videos[0];
   return (
     <main className="min-h-screen bg-[#07090f] text-white">
@@ -27,8 +32,8 @@ export default async function TvPage() {
               </div>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
-              <p className="text-[9px] font-black tracking-[.2em] text-slate-500">YAYIN ARŞİVİ</p>
-              <p className="mt-1 text-2xl font-black tabular-nums">{videos.length.toString().padStart(2,"0")} <span className="text-xs font-bold text-slate-500">VİDEO</span></p>
+              <p className="text-[9px] font-black tracking-[.2em] text-slate-500">TOPLAM YAYIN</p>
+              <p className="mt-1 text-2xl font-black tabular-nums">{(videos.length + youtubeVideos.length).toString().padStart(2,"0")} <span className="text-xs font-bold text-slate-500">VİDEO</span></p>
             </div>
           </div>
         </div>
@@ -39,8 +44,12 @@ export default async function TvPage() {
           {featured ? <div className="grid gap-6 lg:grid-cols-[1.6fr_.8fr] lg:items-center">
             <div className="overflow-hidden rounded-3xl border border-red-500/25 bg-black p-1 shadow-[0_20px_70px_rgba(127,29,29,.2)]"><video key={featured.id} className="aspect-video w-full rounded-[1.25rem] bg-black" controls playsInline preload="metadata" src={`/api/tv/video/${featured.storageKey}`} /></div>
             <div><span className="rounded-full bg-red-500/10 px-3 py-1 text-[10px] font-black text-red-300">SON YAYIN</span><h2 id="featured-broadcast" className="mt-4 text-2xl font-black sm:text-3xl">{featured.title}</h2>{featured.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-400">{featured.description}</p>}<p className="mt-4 text-xs text-slate-500">{new Intl.DateTimeFormat("tr-TR",{dateStyle:"long"}).format(featured.publishedAt)}</p></div>
+          </div> : youtubeVideos[0] ? <div className="grid gap-6 lg:grid-cols-[1.6fr_.8fr] lg:items-center">
+            <div className="aspect-video overflow-hidden rounded-3xl border border-red-500/25 bg-black"><iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeVideos[0].id)}`} title={youtubeVideos[0].title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
+            <div><span className="rounded-full bg-red-500/10 px-3 py-1 text-[10px] font-black text-red-300">YOUTUBE · SON VİDEO</span><h2 id="featured-broadcast" className="mt-4 text-2xl font-black sm:text-3xl">{youtubeVideos[0].title}</h2><p className="mt-4 text-xs text-slate-500">{youtubeVideos[0].publishedAt ? new Intl.DateTimeFormat("tr-TR",{dateStyle:"long"}).format(new Date(youtubeVideos[0].publishedAt)) : ""}</p></div>
           </div> : <div className="relative overflow-hidden rounded-3xl border border-red-500/20 bg-[radial-gradient(ellipse_at_50%_0%,rgba(220,38,38,.22),transparent_60%),linear-gradient(135deg,#1a1017,#08090e)] p-7 text-center sm:p-12"><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-red-400/40 bg-red-600/15 text-2xl text-red-300">▶</div><p className="mt-5 text-[10px] font-black tracking-[.3em] text-red-300">YAYIN HAZIRLIĞI</p><h2 id="featured-broadcast" className="mt-2 text-2xl font-black sm:text-3xl">İlk yayın çok yakında</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-400">İFŞA TV yayınları burada izlenebilecek. Bu sırada resmî YouTube kanalımızdaki içeriklere göz atabilirsin.</p><a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="mt-6 inline-flex rounded-full bg-red-600 px-6 py-3 text-sm font-black text-white hover:bg-red-500">YouTube’da izle ↗</a></div>}
         </section>
+        <YouTubeChannelVideos videos={youtubeVideos} />
         <TvLibrary videos={videos.map(video=>({id:video.id,title:video.title,description:video.description,publishedAt:video.publishedAt.toISOString(),url:`/api/tv/video/${video.storageKey}`}))} />
         <section className="rounded-3xl border border-white/10 bg-white/[.03] p-5 sm:flex sm:items-center sm:justify-between sm:gap-5 sm:p-7"><div><p className="text-[10px] font-black tracking-[.25em] text-red-300">BİZİ TAKİP ET</p><h2 className="mt-2 text-lg font-black">İFŞA TV yayınlarını kaçırma.</h2><p className="mt-1 text-sm text-slate-400">Yeni içerikler için resmî YouTube kanalımıza göz at.</p></div><a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="mt-4 inline-flex shrink-0 rounded-xl border border-red-400/30 bg-red-500/10 px-5 py-3 text-sm font-extrabold text-red-200 hover:bg-red-500/20 sm:mt-0">YouTube kanalına git ↗</a></section>
       </div>
