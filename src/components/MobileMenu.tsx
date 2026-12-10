@@ -6,6 +6,7 @@ import SearchBox from "./SearchBox";
 
 const adminLinks = [
   ["▦", "Kontrol kokpiti", "/admin/ozet"],
+  ["📺", "İFŞA TV yönetimi", "/admin/tv"],
   ["◉", "Onay bekleyen", "/admin?sekme=bekleyen"],
   ["☷", "Tüm şikâyetler", "/admin?sekme=tumu"],
   ["⚑", "Bildirimler ve itirazlar", "/admin?sekme=bildirimler"],
