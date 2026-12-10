@@ -2,6 +2,8 @@
 // Dönüştürme (transcode) yapılmaz; dosya olduğu gibi saklanır.
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+// Retained for the general attachment API; IFSA TV uses a separate large-file upload flow.
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_PHOTOS = 5;
 export const MAX_PHOTOS_VERIFIED = 10; // Doğrulanmış üye (mavi tik): şikayet başına fotoğraf sınırı
 export const photoLimit = (verified: boolean) => (verified ? MAX_PHOTOS_VERIFIED : MAX_PHOTOS);
