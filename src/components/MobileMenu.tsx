@@ -37,7 +37,7 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const close = () => setOpen(false);
   return (
     <div className="ml-auto flex shrink-0 items-center gap-2 md:hidden">
-      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 bg-gradient-to-r from-red-50 to-rose-50 px-3 text-xs font-black text-red-700 shadow-sm transition hover:border-red-400 hover:bg-red-100"><span className="text-sm">▶</span><span>İFŞA TV</span></Link>
+      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-500/70 bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 px-3 text-xs font-black text-white shadow-md shadow-red-500/25 ring-1 ring-white/20 transition hover:-translate-y-0.5 hover:from-red-700 hover:via-rose-700 hover:to-orange-600 hover:shadow-lg hover:shadow-red-500/30"><span className="text-sm">▶</span><span>İFŞA TV</span></Link>
       <button type="button" aria-label="Menü" aria-expanded={open} data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="relative rounded-lg border border-slate-300 px-3 py-2 text-lg">☰{!!props.unread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500" data-testid="unread-dot" />}</button>
       {open && (
         <div className="absolute inset-x-0 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-slate-200 bg-white p-4 shadow-lg" data-testid="mobile-menu">
