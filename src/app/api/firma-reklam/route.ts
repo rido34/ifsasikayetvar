@@ -1,7 +1,8 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { sessionUserRaw, userCompanyId, rateLimitRaw } from "@/lib/rawdb";
 import { deleteUpload, putUpload, uploadsEnabled } from "@/lib/storage";
-import { randomName } from "@/lib/media";
+import { randomName, sniffVideo } from "@/lib/media";
+import { sanitizeImage } from "@/lib/image";
 
 export const dynamic = "force-dynamic";
 
@@ -62,15 +63,29 @@ export async function POST(req: Request) {
       return json({ error: "Dosya en fazla 20 MB olabilir." }, 413);
     }
 
-    const extensions: Record<string, string> = {
-      "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
-      "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
-    };
-    const ext = extensions[file.type];
-    if (!ext) return json({ error: "JPG, PNG, WEBP, MP4, MOV veya WEBM yükleyin." }, 415);
+    // Do not trust the browser-supplied MIME type: inspect actual bytes before publishing media.
+    const rawBytes = new Uint8Array(await file.arrayBuffer());
+    const videoKind = sniffVideo(rawBytes.subarray(0, 64));
+    let safeBytes: Uint8Array;
+    let safeType: string;
+    let ext: string;
+    let mediaType: "IMAGE" | "VIDEO";
+    if (videoKind) {
+      safeBytes = rawBytes;
+      safeType = videoKind.type;
+      ext = videoKind.ext;
+      mediaType = "VIDEO";
+    } else {
+      const clean = sanitizeImage(rawBytes);
+      if (!clean) return json({ error: "Yalnızca geçerli JPG, PNG, WEBP, MP4, MOV veya WEBM dosyaları yüklenebilir." }, 415);
+      safeBytes = clean.bytes;
+      safeType = clean.type;
+      ext = clean.ext;
+      mediaType = "IMAGE";
+    }
 
     uploadedName = randomName(ext);
-    await putUpload(uploadedName, new Uint8Array(await file.arrayBuffer()), file.type);
+    await putUpload(uploadedName, safeBytes, safeType);
 
     const db = (getCloudflareContext().env as unknown as { DB: D1Database }).DB;
     const now = new Date().toISOString();
@@ -79,7 +94,7 @@ export async function POST(req: Request) {
       `INSERT INTO "CompanyAdRequest" ("id","companyId","userId","platform","placement","title","bodyText","targetUrl","mediaType","mediaKey","durationDays","status","createdAt","updatedAt") VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,'PENDING',?12,?12)`,
     ).bind(
       id, companyId, user.id, platform, placement, title.slice(0, 100), bodyText.slice(0, 500),
-      targetUrl, file.type.startsWith("image/") ? "IMAGE" : "VIDEO", uploadedName, durationDays, now,
+      targetUrl, mediaType, uploadedName, durationDays, now,
     ).run();
 
     return json({ ok: true, id }, 201);
