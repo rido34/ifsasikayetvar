@@ -404,7 +404,7 @@ export async function rankings(limit = 10): Promise<{ mostComplained: CompanyAgg
     db.prepare(AGG_SQL + 'GROUP BY co."id" HAVING total >= ?1 ORDER BY (answered * 1.0 / total) DESC, total DESC, co."name" ASC LIMIT ?2').bind(RANK_MIN_COMPLAINTS, limit),
     db.prepare(AGG_SQL + 'GROUP BY co."id" HAVING rated >= ?1 ORDER BY avgRating DESC, rated DESC, co."name" ASC LIMIT ?2').bind(RANK_MIN_RATINGS, limit),
     db.prepare(AGG_SQL + 'GROUP BY co."id" HAVING meToo > 0 ORDER BY meToo DESC, total DESC, co."name" ASC LIMIT ?1').bind(limit),
-    db.prepare('SELECT c."id" AS id, c."title" AS title, c."meTooCount" AS meTooCount, co."name" AS companyName, co."slug" AS companySlug FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" WHERE c."status" = \'APPROVED\' AND c."meTooCount" > 0 ORDER BY c."meTooCount" DESC, c."approvedAt" DESC LIMIT ?1').bind(limit),
+    db.prepare('SELECT c."id" AS id, c."title" AS title, c."meTooCount" AS meTooCount, co."name" AS companyName, co."slug" AS companySlug FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" WHERE c."status" = \'APPROVED\' AND c."isSample" = 0 AND c."meTooCount" > 0 ORDER BY c."meTooCount" DESC, c."approvedAt" DESC LIMIT ?1').bind(limit),
   ]);
   return {
     mostComplained: a.results.map(agg), bestResponse: b.results.map(agg), bestSatisfaction: c.results.map(agg), mostMeToo: d.results.map(agg),
