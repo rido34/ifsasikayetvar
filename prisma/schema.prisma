@@ -564,3 +564,19 @@ model DailyVisitor {
 
   @@id([day, hash])
 }
+
+
+// İFŞA TV: yönetici tarafından doğrudan yayımlanan video içerikleri.
+model TvVideo {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  storageKey  String   @unique
+  contentType String
+  status      String   @default("PUBLISHED")
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  createdById String
+
+  @@index([status, publishedAt])
+}
