@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import TvLibrary from "@/components/TvLibrary";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "İFŞA TV | İfşa Şikayetvar", description: "İFŞA TV yayın merkezi. Gündem, tüketici rehberi ve dosya yayınları." };
@@ -8,43 +9,30 @@ export default async function TvPage() {
   const videos = await db.tvVideo.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 50 });
   const featured = videos[0];
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-      <div className="overflow-hidden rounded-[2rem] bg-[#090d18] text-white shadow-2xl">
-        <header className="border-b border-white/10 px-6 py-5 sm:px-10">
-          <p className="text-xs font-black tracking-[.28em] text-rose-300">İFŞA ŞİKAYET VAR PRESENTS</p>
-          <h1 className="mt-2 text-3xl font-black sm:text-5xl">İFŞA TV</h1>
-          <p className="mt-2 text-sm text-slate-400">Gündem • Dosyalar • Tüketici rehberi</p>
-        </header>
-        <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.5fr_1fr]">
-          <section>
-            {featured ? <>
-              <div className="overflow-hidden rounded-3xl border border-white/10 bg-black">
-                <video key={featured.id} className="aspect-video w-full" controls playsInline loop preload="metadata" src={`/api/tv/video/${featured.storageKey}`} />
-              </div>
-              <h2 className="mt-5 text-2xl font-black">{featured.title}</h2>
-              {featured.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-300">{featured.description}</p>}
-              <p className="mt-3 text-xs text-slate-500">{new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(featured.publishedAt)}</p>
-            </> : <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(225,29,72,.25),transparent_55%),linear-gradient(145deg,#172033,#0d1320)] p-8 text-center">
-              <div className="grid h-20 w-20 place-items-center rounded-3xl bg-rose-600 text-2xl font-black">TV</div>
-              <p className="mt-6 text-xs font-black tracking-[.25em] text-amber-200">İFŞA TV</p>
-              <h2 className="mt-3 text-2xl font-black sm:text-3xl">İlk yayın hazırlanıyor</h2>
-              <p className="mt-3 max-w-md text-sm leading-6 text-slate-300">Yayınlarımız burada yayımlandığı anda izlenebilir olacak. Yeni videolar eklendikçe yayın arşivi otomatik güncellenecek.</p>
-              <a href="https://youtube.com/@ifsadolandrcsayfalar" target="_blank" rel="noreferrer" className="mt-6 rounded-full bg-rose-600 px-6 py-3 text-sm font-extrabold hover:bg-rose-500">YouTube kanalını ziyaret et ↗</a>
-            </div>}
-          </section>
-          <aside className="space-y-4">
-            <h2 className="text-sm font-black tracking-widest text-slate-400">YAYIN ARŞİVİ · {videos.length}</h2>
-            {videos.length ? videos.map((video) => <article key={video.id} className="space-y-2 rounded-2xl border border-white/10 bg-white/[.04] p-3">
-              <video className="aspect-video w-full rounded-xl bg-black" controls playsInline loop preload="none" src={`/api/tv/video/${video.storageKey}`} />
-              <span className="text-xs font-black text-rose-300">{new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" }).format(video.publishedAt)}</span>
-              <h3 className="font-extrabold">{video.title}</h3>
-              {video.description && <p className="line-clamp-2 text-xs text-slate-400">{video.description}</p>}
-            </article>) : <p className="rounded-2xl border border-white/10 p-4 text-sm text-slate-400">Henüz yayımlanmış video bulunmuyor.</p>}
-            <p className="rounded-2xl bg-amber-300/10 p-4 text-xs leading-5 text-amber-100">İFŞA TV yayınları yönetim panelinden doğrudan yayımlanır. Yayımlanan içerikler bu ekranda otomatik listelenir.</p>
-          </aside>
+    <main className="min-h-screen bg-[#07090f] text-white">
+      <section className="relative overflow-hidden border-b border-red-950/70 bg-[radial-gradient(ellipse_at_50%_0%,rgba(185,28,28,.32),transparent_55%),linear-gradient(180deg,#160b10,#07090f_75%)]">
+        <div className="mx-auto max-w-7xl px-4 pb-8 pt-9 sm:px-6 sm:pb-12 sm:pt-14">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Link href="/" className="text-xs font-bold text-slate-400 transition hover:text-white">← İFŞA ŞİKAYET VAR</Link>
+            <a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-black text-red-200 hover:bg-red-500/20">YouTube kanalımız ↗</a>
+          </div>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+            <div><p className="text-[10px] font-black tracking-[.35em] text-red-300">İFŞA ŞİKAYET VAR SUNAR</p><h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">İFŞA <span className="text-red-500">TV</span></h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">Gündem, tüketici dosyaları ve bilgilendirici yayınlar. İzle, takip et, gelişmelerden haberdar ol.</p></div>
+            <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3"><p className="text-[9px] font-black tracking-[.2em] text-slate-500">YAYIN ARŞİVİ</p><p className="mt-1 text-2xl font-black tabular-nums">{videos.length.toString().padStart(2,"0")} <span className="text-xs font-bold text-slate-500">VİDEO</span></p></div>
+          </div>
         </div>
+      </section>
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+        <section aria-labelledby="featured-broadcast">
+          <div className="mb-4 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-red-500" /><p className="text-[10px] font-black tracking-[.25em] text-red-300">ÖNE ÇIKAN YAYIN</p></div>
+          {featured ? <div className="grid gap-6 lg:grid-cols-[1.6fr_.8fr] lg:items-center">
+            <div className="overflow-hidden rounded-3xl border border-red-500/25 bg-black p-1 shadow-[0_20px_70px_rgba(127,29,29,.2)]"><video key={featured.id} className="aspect-video w-full rounded-[1.25rem] bg-black" controls playsInline preload="metadata" src={`/api/tv/video/${featured.storageKey}`} /></div>
+            <div><span className="rounded-full bg-red-500/10 px-3 py-1 text-[10px] font-black text-red-300">SON YAYIN</span><h2 id="featured-broadcast" className="mt-4 text-2xl font-black sm:text-3xl">{featured.title}</h2>{featured.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-400">{featured.description}</p>}<p className="mt-4 text-xs text-slate-500">{new Intl.DateTimeFormat("tr-TR",{dateStyle:"long"}).format(featured.publishedAt)}</p></div>
+          </div> : <div className="relative overflow-hidden rounded-3xl border border-red-500/20 bg-[radial-gradient(ellipse_at_50%_0%,rgba(220,38,38,.22),transparent_60%),linear-gradient(135deg,#1a1017,#08090e)] p-7 text-center sm:p-12"><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-red-400/40 bg-red-600/15 text-2xl text-red-300">▶</div><p className="mt-5 text-[10px] font-black tracking-[.3em] text-red-300">YAYIN HAZIRLIĞI</p><h2 id="featured-broadcast" className="mt-2 text-2xl font-black sm:text-3xl">İlk yayın çok yakında</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-400">İFŞA TV yayınları burada izlenebilecek. Bu sırada resmî YouTube kanalımızdaki içeriklere göz atabilirsin.</p><a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="mt-6 inline-flex rounded-full bg-red-600 px-6 py-3 text-sm font-black text-white hover:bg-red-500">YouTube’da izle ↗</a></div>}
+        </section>
+        <TvLibrary videos={videos.map(video=>({id:video.id,title:video.title,description:video.description,publishedAt:video.publishedAt.toISOString(),url:`/api/tv/video/${video.storageKey}`}))} />
+        <section className="rounded-3xl border border-white/10 bg-white/[.03] p-5 sm:flex sm:items-center sm:justify-between sm:gap-5 sm:p-7"><div><p className="text-[10px] font-black tracking-[.25em] text-red-300">BİZİ TAKİP ET</p><h2 className="mt-2 text-lg font-black">İFŞA TV yayınlarını kaçırma.</h2><p className="mt-1 text-sm text-slate-400">Yeni içerikler için resmî YouTube kanalımıza göz at.</p></div><a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="mt-4 inline-flex shrink-0 rounded-xl border border-red-400/30 bg-red-500/10 px-5 py-3 text-sm font-extrabold text-red-200 hover:bg-red-500/20 sm:mt-0">YouTube kanalına git ↗</a></section>
       </div>
-      <div className="mt-6"><Link href="/" className="text-sm font-bold text-indigo-700 hover:underline">← Ana sayfaya dön</Link></div>
     </main>
   );
 }
