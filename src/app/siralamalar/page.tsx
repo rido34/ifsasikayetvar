@@ -55,6 +55,7 @@ export default async function Rankings() {
   const missing = best.map(([id]) => id).filter((id) => !known.has(id));
   if (missing.length) for (const co of await db.company.findMany({ where: { id: { in: missing } }, select: { id: true, name: true, slug: true, claimed: true, logoKey: true } })) known.set(co.id, co);
   const bestCards = best.filter(([id]) => known.has(id)).map(([id, s]) => ({ ...known.get(id)!, s }));
+  const publicMeTooComplaints = r.mostMeTooComplaints.filter((c) => !c.id.startsWith("sample-") && !c.companySlug.startsWith("ornek-demo-"));
   const none = !r.mostComplained.length;
   const maxTotal = Math.max(1, ...r.mostComplained.map((c) => c.total));
   return (
@@ -95,12 +96,12 @@ export default async function Rankings() {
           />
         </div>
       )}
-      {r.mostMeTooComplaints.length > 0 && (
+      {publicMeTooComplaints.length > 0 && (
         <section className="card mt-6 p-5" data-testid="rank-metoo-complaints">
           <h2 className="text-lg font-extrabold">En çok “Bana da oldu” alan şikayetler</h2>
           <p className="mt-0.5 text-xs text-slate-500">Yalnızca sayı görünür; kimlerin oy verdiği gizli tutulur.</p>
           <ol className="mt-4 space-y-1.5">
-            {r.mostMeTooComplaints.map((c, i) => (
+            {publicMeTooComplaints.map((c, i) => (
               <li key={c.id}>
                 <Link href={`/sikayet/${c.id}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-extrabold text-amber-950">{i + 1}</span>

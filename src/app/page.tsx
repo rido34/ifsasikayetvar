@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { homeData, nabizData, showcaseCompanies } from "@/lib/rawdb";
+import { homeData, nabizData, showcaseCompanies, consumerRadarData } from "@/lib/rawdb";
 import CompanyAvatar from "@/components/CompanyAvatar";
 import { excerpt, timeAgo } from "@/lib/util";
 import NabizProvider from "@/components/nabiz/NabizProvider";
@@ -20,11 +20,12 @@ import GlobalAdRails from "@/components/GlobalAdRails";
 import TvShowcase from "@/components/TvShowcase";
 import GundemTeaser from "@/components/GundemTeaser";
 import SocialLinks from "@/components/SocialLinks";
+import ConsumerRadar from "@/components/ConsumerRadar";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: { absolute: `${SITE_NAME} | Firma Şikayetleri, Dolandırıcılık ve Mağduriyet Bildirimleri` },
-  description: "Firma şikayetini yaz, dolandırıcılık ve mağduriyet deneyimini paylaş. Firmaların cevaplarını, çözülen şikayetleri ve firma sıralamalarını takip et. Üyelik ücretsiz.",
+  title: { absolute: `${SITE_NAME} | Firma Şikayetleri ve Tüketici Deneyimleri` },
+  description: "Firmalar hakkındaki gerçek tüketici şikâyetlerini, firma yanıtlarını, çözülen sorunları ve son 7 günün tüketici gündemini inceleyin. Deneyiminizi ücretsiz paylaşın.",
 };
 
 const HERO_WORDS = ["yaz.", "anlat.", "haykır.", "paylaş."];
@@ -32,7 +33,7 @@ const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi 
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
 export default async function Home() {
-  const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => [])]);
+  const [{ featured, popular, categories, companies }, nabiz, showcase, radar] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => []), consumerRadarData()]);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
   const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
@@ -81,6 +82,7 @@ export default async function Home() {
       </section>
 
       <PulseBoard />
+      <ConsumerRadar data={radar} compact />
       <TvShowcase />
       <GlobalAdRails />
       <AdSlot slot="home-top" />

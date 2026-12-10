@@ -13,13 +13,14 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const category = await db.category.findUnique({ where: { slug: (await params).slug } });
   if (!category) return { title: "Kategori bulunamadı", robots: { index: false, follow: false } };
-  const count = await db.complaint.count({ where: { categoryId: category.id, status: "APPROVED" } });
+  const count = await db.complaint.count({ where: { categoryId: category.id, status: "APPROVED", isSample: false } });
   const title = `${category.name} Şikayetleri ve Mağduriyet Bildirimleri`;
   const description = `${category.name} alanındaki ${count} yayınlanmış şikayeti, firma yanıtlarını ve çözülen sorunları inceleyin. Siz de deneyiminizi paylaşın.`;
   return {
     title,
     description,
     alternates: pageAlternates(`/kategori/${category.slug}`),
+    robots: count > 0 ? undefined : { index: false, follow: true },
     openGraph: { type: "website", siteName: SITE_NAME, title, description, url: `/kategori/${category.slug}` },
   };
 }
@@ -29,7 +30,7 @@ export default async function CategoryLanding({ params }: { params: Promise<{ sl
   const category = await db.category.findUnique({ where: { slug } });
   if (!category) notFound();
   const complaints = await db.complaint.findMany({
-    where: { categoryId: category.id, status: "APPROVED" },
+    where: { categoryId: category.id, status: "APPROVED", isSample: false },
     orderBy: [{ approvedAt: "desc" }, { createdAt: "desc" }],
     take: 30,
     include: cardInclude,

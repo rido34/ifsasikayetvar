@@ -28,11 +28,17 @@ import { DEFAULT_MONTHLY_TL, TIER_PERKS, activeTier, hasTier, parsePeriod, parse
 import { previousMonthTR } from "../src/lib/firm-summary-pure";
 import { meTooNotifyText, shouldNotifyMeToo } from "../src/lib/metoo";
 import { canInteractWithComplaint } from "../src/lib/sample-content";
+import { radarTrend } from "../src/lib/consumer-radar";
 
 let fail = 0;
 const ok = (name: string, c: boolean, info = "") => { if (!c) fail++; console.log(`${c ? "✅" : "❌"} ${name}${info ? " — " + info : ""}`); };
 
 async function main() {
+  // Tüketici Radarı: önceki dönemde veri yoksa yüzde değişimi uydurulmaz.
+  ok("Radar: artış doğru hesaplanır", radarTrend(12, 8).direction === "up" && radarTrend(12, 8).changePercent === 50);
+  ok("Radar: azalış doğru hesaplanır", radarTrend(4, 8).direction === "down" && radarTrend(4, 8).changePercent === -50);
+  ok("Radar: önceki dönemde veri yoksa yüzde uydurulmaz", radarTrend(3, 0).direction === "new" && radarTrend(3, 0).changePercent === null);
+  ok("Radar: iki dönem de sıfırsa değişmedi", radarTrend(0, 0).direction === "flat");
   // Temsili içerik: kullanıcı etkileşimlerine kapalı, gerçek kayıtlar normal etkileşime açık.
   ok("Örnek şikâyetlerde etkileşim kapalı", !canInteractWithComplaint(true));
   ok("Gerçek şikâyetlerde etkileşim politikası açık", canInteractWithComplaint(false));
