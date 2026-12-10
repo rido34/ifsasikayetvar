@@ -226,6 +226,7 @@ export default async function Home() {
             <Link href="/sikayetler" className="text-indigo-700 hover:underline">Firma şikayetlerini incele →</Link>
             <Link href="/firmalar" className="text-indigo-700 hover:underline">Firma rehberine git →</Link>
             <Link href="/sikayet-yaz" className="text-indigo-700 hover:underline">Şikayetini paylaş →</Link>
+            <Link href="/sikayetvar-alternatifi" className="text-indigo-700 hover:underline">Şikayetvar alternatifi →</Link>
           </div>
         </div>
       </section>
