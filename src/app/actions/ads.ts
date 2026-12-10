@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { updateAdInquiryStatus } from "@/lib/ad-analytics";
+import { normalizeAdMediaUrl } from "@/lib/ad-media";
 
 const ALLOWED_SLOTS = ["home-top", "home-middle", "home-bottom", "home-footer", "global-top", "global-bottom", "global-left", "global-right", "packages-top", "packages-bottom", "contact-top", "contact-bottom", "help-top", "help-bottom", "legal-top", "legal-bottom"];
 const FRAME_COLORS = ["gold", "red", "blue", "violet", "teal"];
@@ -15,8 +16,8 @@ export async function saveAdSlot(formData: FormData) {
   await requireAdmin();
   const slot = String(formData.get("slot") || "");
   const title = String(formData.get("title") || "").trim().slice(0, 80);
-  const imageUrl = String(formData.get("imageUrl") || "").trim().slice(0, 1000);
-  const videoUrl = String(formData.get("videoUrl") || "").trim().slice(0, 1000);
+  const imageUrl = normalizeAdMediaUrl(String(formData.get("imageUrl") || "").slice(0, 1000));
+  const videoUrl = normalizeAdMediaUrl(String(formData.get("videoUrl") || "").slice(0, 1000));
   const targetUrl = String(formData.get("targetUrl") || "").trim().slice(0, 1000);
   const mediaRaw = String(formData.get("mediaType") || "image");
   const mediaType = ["image","video","text","combined"].includes(mediaRaw) ? mediaRaw : "image";
@@ -102,8 +103,8 @@ export async function saveAdCampaign(formData:FormData) {
   const slot=String(formData.get("slot")||"");
   const title=String(formData.get("title")||"").trim().slice(0,80);
   const bodyText=String(formData.get("bodyText")||"").trim().slice(0,240);
-  const imageUrl=String(formData.get("imageUrl")||"").trim().slice(0,1000);
-  const videoUrl=String(formData.get("videoUrl")||"").trim().slice(0,1000);
+  const imageUrl=normalizeAdMediaUrl(String(formData.get("imageUrl")||"").slice(0,1000));
+  const videoUrl=normalizeAdMediaUrl(String(formData.get("videoUrl")||"").slice(0,1000));
   const targetUrl=String(formData.get("targetUrl")||"").trim().slice(0,1000);
   const mediaType=String(formData.get("mediaType")||"image");
   const priority=Math.max(1,Math.min(100,Number(formData.get("priority")||50)));
