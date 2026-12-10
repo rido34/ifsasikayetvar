@@ -112,8 +112,10 @@ export async function saveAdCampaign(formData:FormData) {
   const enabled=formData.get("enabled")==="on";
   if(!ALLOWED_SLOTS.includes(slot)||!["image","video","text"].includes(mediaType)) redirect("/admin/reklam?error=campaign");
   if(!targetUrl.toLowerCase().startsWith("https://")) redirect("/admin/reklam?error=url");
-  if(mediaType==="image"&&!imageUrl.toLowerCase().startsWith("https://")) redirect("/admin/reklam?error=media");
-  if(mediaType==="video"&&!videoUrl.toLowerCase().startsWith("https://")) redirect("/admin/reklam?error=media");
+  const validImageUrl = /^https:\/\//i.test(imageUrl) || /^\/api\/reklam-gorsel\/[a-f0-9]{32}\.(jpg|png|webp)$/i.test(imageUrl);
+  const validVideoUrl = /^https:\/\//i.test(videoUrl) || /^\/api\/reklam-video\/[a-f0-9]{32}\.(mp4|mov|webm)$/i.test(videoUrl);
+  if(mediaType==="image"&&!validImageUrl) redirect("/admin/reklam?error=media");
+  if(mediaType==="video"&&!validVideoUrl) redirect("/admin/reklam?error=media");
   if(mediaType==="text"&&!title&&!bodyText) redirect("/admin/reklam?error=media");
   if((start&&Number.isNaN(Date.parse(start)))||(end&&Number.isNaN(Date.parse(end)))||(start&&end&&Date.parse(end)<=Date.parse(start))) redirect("/admin/reklam?error=schedule");
   const row:AdCampaign={id:"ac"+crypto.randomUUID().replace(/-/g,""),slot,title,bodyText,imageUrl,videoUrl,targetUrl,mediaType:mediaType as AdCampaign["mediaType"],priority,startAt:start?new Date(start).toISOString():null,endAt:end?new Date(end).toISOString():null,enabled,createdAt:new Date().toISOString()};
