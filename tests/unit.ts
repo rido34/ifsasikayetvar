@@ -28,11 +28,20 @@ import { DEFAULT_MONTHLY_TL, TIER_PERKS, activeTier, hasTier, parsePeriod, parse
 import { previousMonthTR } from "../src/lib/firm-summary-pure";
 import { meTooNotifyText, shouldNotifyMeToo } from "../src/lib/metoo";
 import { canInteractWithComplaint } from "../src/lib/sample-content";
+import { parseApprovedDateRange } from "../src/lib/date-range";
 
 let fail = 0;
 const ok = (name: string, c: boolean, info = "") => { if (!c) fail++; console.log(`${c ? "✅" : "❌"} ${name}${info ? " — " + info : ""}`); };
 
 async function main() {
+  // Şikâyet tarih filtresi: seçilen bitiş günü dahil edilir.
+  const dateRange = parseApprovedDateRange("2026-12-01", "2026-12-10");
+  ok("Tarih filtresi: başlangıç günü dahil", dateRange?.start?.toISOString() === "2026-12-01T00:00:00.000Z");
+  ok("Tarih filtresi: bitiş günü tamamen dahil", dateRange?.endExclusive?.toISOString() === "2026-12-11T00:00:00.000Z");
+  ok("Tarih filtresi: yalnızca başlangıç tarihi", parseApprovedDateRange("2026-12-01")?.start?.toISOString() === "2026-12-01T00:00:00.000Z");
+  ok("Tarih filtresi: geçersiz takvim tarihi reddedilir", parseApprovedDateRange("2026-02-30") === null);
+  ok("Tarih filtresi: ters tarih aralığı reddedilir", parseApprovedDateRange("2026-12-11", "2026-12-10") === null);
+
   // Temsili içerik: kullanıcı etkileşimlerine kapalı, gerçek kayıtlar normal etkileşime açık.
   ok("Örnek şikâyetlerde etkileşim kapalı", !canInteractWithComplaint(true));
   ok("Gerçek şikâyetlerde etkileşim politikası açık", canInteractWithComplaint(false));
