@@ -4,7 +4,7 @@ import { deleteUpload } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
-type Context = { params: Promise<{ id: string }> | { id: string } };
+type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, context: Context) {
   await requireAdmin();
