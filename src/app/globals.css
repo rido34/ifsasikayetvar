@@ -910,3 +910,45 @@ body.complaint-focus-mode > main {
     top: auto !important;
   }
 }
+
+
+/* Compact, always-readable animated complaint pill. */
+.complaint-quick-launch {
+  gap: 9px;
+  min-width: 0;
+  height: 54px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / .7);
+  background: linear-gradient(115deg, #f43f5e 0%, #be123c 55%, #7f1d3d 100%);
+  box-shadow: 0 8px 24px rgb(159 18 57 / .34), 0 0 0 1px rgb(255 255 255 / .16) inset;
+  animation: complaint-pill-pulse 3.2s ease-in-out infinite;
+}
+.complaint-quick-launch:hover {
+  gap: 10px;
+  transform: translateY(-2px) scale(1.035);
+  box-shadow: 0 12px 30px rgb(159 18 57 / .42), 0 0 0 5px rgb(244 63 94 / .12);
+}
+.complaint-quick-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .18);
+  font-size: 21px;
+}
+.complaint-quick-label {
+  max-width: 120px;
+  font-size: 13px;
+  letter-spacing: -.02em;
+}
+.complaint-quick-launch.is-open { animation: none; }
+@keyframes complaint-pill-pulse {
+  0%, 100% { box-shadow: 0 8px 24px rgb(159 18 57 / .30), 0 0 0 0 rgb(244 63 94 / .0); }
+  50% { box-shadow: 0 9px 27px rgb(159 18 57 / .4), 0 0 0 5px rgb(244 63 94 / .09); }
+}
+@media (max-width: 767px) {
+  .complaint-quick-launch { height: 52px; padding-inline: 14px; }
+  .complaint-quick-label { max-width: 110px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .complaint-quick-launch { animation: none !important; transition: none !important; }
+}
