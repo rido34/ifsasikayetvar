@@ -14,13 +14,13 @@ export default async function Header() {
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center"><SiteWordmark className="text-[1.05rem] font-extrabold sm:text-xl" /></Link>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
+        <Link href="/" aria-label={SITE_NAME} className="flex min-w-0 shrink items-center"><SiteWordmark className="text-[.82rem] font-extrabold sm:text-xl [&>img]:h-9 [&>img]:w-9 sm:[&>img]:h-11 sm:[&>img]:w-11" /></Link>
         <nav className="ml-4 hidden items-center gap-4 text-sm font-medium text-slate-600 xl:flex">
           <Link href="/sikayetler" className="hover:text-slate-900">Şikayetler</Link>
           <Link href="/canli" className="font-semibold text-rose-600 hover:text-rose-700">● Canlı</Link>
           <Link href="/gundem" className="hover:text-slate-900">Tüketici Gündemi</Link>
-          <Link href="/tv" aria-label="İFŞA TV yayın merkezi" className="inline-flex animate-pulse items-center gap-2 rounded-full border border-rose-300 bg-gradient-to-r from-rose-100 via-red-100 to-rose-100 px-3 py-2 font-black text-rose-700 shadow-[0_0_10px_rgba(244,63,94,.45),0_0_22px_rgba(220,38,38,.25)] ring-1 ring-rose-200 transition hover:-translate-y-0.5 hover:border-rose-500 hover:shadow-[0_0_16px_rgba(244,63,94,.65),0_0_30px_rgba(220,38,38,.4)]"><span className="grid h-5 w-5 place-items-center rounded-md bg-gradient-to-br from-red-600 to-rose-700 text-[10px] text-white">▶</span>İFŞA TV</Link>
+          <Link href="/tv/film-izle" aria-label="Film kataloğu" className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-100 px-3 py-2 font-black text-amber-900 shadow-sm hover:bg-amber-200">🎬 Film İzle</Link>\n          <Link href="/tv" aria-label="İFŞA TV yayın merkezi" className="inline-flex animate-pulse items-center gap-2 rounded-full border border-rose-300 bg-gradient-to-r from-rose-100 via-red-100 to-rose-100 px-3 py-2 font-black text-rose-700 shadow-[0_0_10px_rgba(244,63,94,.45),0_0_22px_rgba(220,38,38,.25)] ring-1 ring-rose-200 transition hover:-translate-y-0.5 hover:border-rose-500 hover:shadow-[0_0_16px_rgba(244,63,94,.65),0_0_30px_rgba(220,38,38,.4)]"><span className="grid h-5 w-5 place-items-center rounded-md bg-gradient-to-br from-red-600 to-rose-700 text-[10px] text-white">▶</span>İFŞA TV</Link>
           <Link href="/firmalar" className="hover:text-slate-900">Firmalar</Link>
           <Link href="/karsilastir" className="hover:text-slate-900">Karşılaştır</Link>
           <Link href="/asistan" className="hover:text-slate-900">Tüketici Asistanı</Link>
