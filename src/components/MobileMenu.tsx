@@ -36,8 +36,8 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-2 md:hidden">
-      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-300 bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 px-3 text-xs font-black text-white shadow-[0_0_10px_rgba(244,63,94,.55),0_0_22px_rgba(220,38,38,.3)] ring-1 ring-rose-200 animate-pulse transition hover:-translate-y-0.5 hover:from-red-700 hover:via-rose-700 hover:to-orange-600 hover:shadow-[0_0_16px_rgba(244,63,94,.7),0_0_30px_rgba(220,38,38,.45)]"><span className="text-sm">▶</span><span>İFŞA TV</span></Link>
+    <div className="ml-auto flex shrink-0 items-center gap-1.5 md:hidden">
+      <Link href="/tv/film-izle" aria-label="Film kataloğunu aç" className="inline-flex h-10 items-center gap-1 rounded-xl border border-amber-300/80 bg-gradient-to-r from-amber-300 to-yellow-400 px-2.5 text-[11px] font-black text-slate-950 shadow-[0_0_12px_rgba(250,204,21,.3)] transition hover:brightness-105"><span aria-hidden>🎬</span><span>Film İzle</span></Link>\n      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-300 bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 px-3 text-xs font-black text-white shadow-[0_0_10px_rgba(244,63,94,.55),0_0_22px_rgba(220,38,38,.3)] ring-1 ring-rose-200 animate-pulse transition hover:-translate-y-0.5 hover:from-red-700 hover:via-rose-700 hover:to-orange-600 hover:shadow-[0_0_16px_rgba(244,63,94,.7),0_0_30px_rgba(220,38,38,.45)]"><span className="text-sm">▶</span><span>İFŞA TV</span></Link>
       <button type="button" aria-label="Menü" aria-expanded={open} data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="relative rounded-lg border border-slate-300 px-3 py-2 text-lg">☰{!!props.unread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500" data-testid="unread-dot" />}</button>
       {open && (
         <div className="absolute inset-x-0 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-slate-200 bg-white p-4 shadow-lg" data-testid="mobile-menu">
@@ -62,7 +62,7 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                 <Link href="/sikayet-yaz" className="btn-primary mb-2">Şikayet Yaz</Link>
                 <Link href="/canli" className="py-2 font-bold text-rose-600">● Canlı şikâyetler</Link>
                 <Link href="/gundem" className="py-2 font-bold">📰 Tüketici gündemi</Link>
-                <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>\n                <Link href="/tv/film-izle" className="py-2 font-bold text-amber-700">🎬 Film İzle</Link>
+                <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>\n                <Link href="/tv/film-izle" className="py-2 font-bold text-amber-700">🎬 Film İzle</Link>\n                <Link href="/tv/film-izle" className="py-2 font-bold text-amber-700">🎬 Film İzle</Link>
                 <Link href="/sikayetler" className="py-2">Şikayetler</Link>
                 <Link href="/firmalar" className="py-2">Firmalar</Link>
                 <Link href="/karsilastir" className="py-2">⚖️ Firma karşılaştır</Link>
