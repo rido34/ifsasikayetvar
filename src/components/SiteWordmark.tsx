@@ -3,9 +3,10 @@ export default function SiteWordmark({ variant = "light", className = "" }: { va
   const rest = variant === "onDark" ? "text-white" : "text-slate-900";
   return (
     <span className={`site-wordmark inline-flex min-w-0 items-center gap-2 whitespace-nowrap tracking-tight ${className}`.trim()}>
-      <span className="site-wordmark-mark relative grid h-12 w-12 shrink-0 place-items-center sm:h-14 sm:w-14">
+      <span className="site-wordmark-mark relative grid h-11 w-11 shrink-0 place-items-center sm:h-12 sm:w-12">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="İFŞA Şikayetvar eski kırmızı neon amblemi" width={128} height={128} className="site-wordmark-logo relative z-10 h-full w-full rounded-full object-cover" />
+        <img src="/logo.svg" alt="" width={48} height={48} className="relative z-10 h-full w-full object-contain" />
+        <span aria-hidden="true" className="site-wordmark-orbit" />
       </span>
       <span className="site-wordmark-name inline-flex min-w-0 items-baseline">
         <span className={`site-wordmark-first ${first}`}>İfşa</span>
