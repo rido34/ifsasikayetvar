@@ -5,7 +5,7 @@ export default function SiteWordmark({ variant = "light", className = "" }: { va
     <span className={`site-wordmark inline-flex min-w-0 items-center gap-2 whitespace-nowrap tracking-tight ${className}`.trim()}>
       <span className="site-wordmark-mark relative grid h-12 w-12 shrink-0 place-items-center sm:h-14 sm:w-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand-source/logo-original.jpg" alt="İFŞA Şikayetvar eski kırmızı neon amblemi" width={128} height={128} className="site-wordmark-logo relative z-10 h-full w-full rounded-full object-cover" />
+        <img src="/logo.svg" alt="İFŞA Şikayetvar eski kırmızı neon amblemi" width={128} height={128} className="site-wordmark-logo relative z-10 h-full w-full rounded-full object-cover" />
       </span>
       <span className="site-wordmark-name inline-flex min-w-0 items-baseline">
         <span className={`site-wordmark-first ${first}`}>İfşa</span>
