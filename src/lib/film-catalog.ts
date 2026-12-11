@@ -26,7 +26,7 @@ export async function getFilmCatalog(): Promise<Film[]> {
         return parsed.map((film) => ({
           ...film,
           posterUrl: film.posterUrl?.startsWith("/") && !film.posterUrl.endsWith(".svg") ? film.posterUrl : defaultsById.get(film.id)?.posterUrl || film.posterUrl,
-          descriptions: film.descriptions || defaultsById.get(film.id)?.descriptions,
+          descriptions: film.descriptions || defaultsById.get(film.id)?.descriptions,\n          posterCredit: film.posterCredit || defaultsById.get(film.id)?.posterCredit,\n          posterSource: film.posterSource || defaultsById.get(film.id)?.posterSource,\n          posterLicenseUrl: film.posterLicenseUrl || defaultsById.get(film.id)?.posterLicenseUrl,
         }));
       }
     }
