@@ -812,51 +812,58 @@ body.complaint-focus-mode > main {
   .ifsa-banner-member.ifsa-member-float::after { animation: none !important; }
 }
 
-/* Logo buttons only: animated light rims over the four existing banner hit areas. */
+/* Logo buttons only: bold animated neon lighting on the four existing banner hit areas. */
 .ifsa-banner-hit {
   isolation:isolate;
   overflow:visible;
-  transition:filter .25s ease, transform .25s ease;
+  transition:filter .22s ease, transform .22s ease;
+  filter:drop-shadow(0 0 8px var(--ifsa-logo-glow)) drop-shadow(0 0 17px var(--ifsa-logo-glow));
 }
 .ifsa-banner-hit::before {
   content:"";
   position:absolute;
-  inset:-2px;
-  border:1px solid rgb(255 255 255 / .72);
+  inset:-4px;
+  border:2px solid rgb(255 255 255 / .94);
   border-radius:inherit;
-  opacity:.58;
-  box-shadow:0 0 7px var(--ifsa-logo-glow),0 0 17px var(--ifsa-logo-glow),inset 0 0 9px var(--ifsa-logo-glow);
-  animation:ifsa-logo-button-pulse 3.2s ease-in-out infinite;
+  opacity:.92;
+  box-shadow:
+    0 0 7px #fff,
+    0 0 14px var(--ifsa-logo-glow),
+    0 0 28px var(--ifsa-logo-glow),
+    0 0 48px var(--ifsa-logo-glow),
+    inset 0 0 12px var(--ifsa-logo-glow),
+    inset 0 0 24px var(--ifsa-logo-glow);
+  animation:ifsa-logo-button-pulse 1.8s ease-in-out infinite;
   pointer-events:none;
 }
 .ifsa-banner-hit::after {
   content:"";
   position:absolute;
-  inset:0;
+  inset:-1px;
   border-radius:inherit;
-  background:linear-gradient(110deg,transparent 24%,rgb(255 255 255 / .58) 49%,transparent 72%);
-  transform:translateX(-135%);
+  background:linear-gradient(105deg,transparent 12%,rgb(255 255 255 / .18) 34%,#fff 49%,rgb(255 255 255 / .2) 62%,transparent 82%);
+  transform:translateX(-145%) skewX(-14deg);
   opacity:0;
-  animation:ifsa-logo-button-sweep 5.4s ease-in-out infinite;
+  animation:ifsa-logo-button-sweep 2.7s ease-in-out infinite;
   pointer-events:none;
 }
-.ifsa-banner-film { --ifsa-logo-glow:rgb(255 194 40 / .9); }
-.ifsa-banner-tv { --ifsa-logo-glow:rgb(255 48 76 / .9); }
-.ifsa-banner-complaint { --ifsa-logo-glow:rgb(168 85 247 / .9); }
-.ifsa-banner-member { --ifsa-logo-glow:rgb(56 189 248 / .95); }
+.ifsa-banner-film { --ifsa-logo-glow:rgb(255 190 25 / 1); }
+.ifsa-banner-tv { --ifsa-logo-glow:rgb(255 24 55 / 1); }
+.ifsa-banner-complaint { --ifsa-logo-glow:rgb(177 70 255 / 1); }
+.ifsa-banner-member { --ifsa-logo-glow:rgb(30 165 255 / 1); }
 .ifsa-banner-hit:hover {
-  filter:brightness(1.16);
-  transform:translateY(-1px);
+  filter:brightness(1.32) drop-shadow(0 0 14px var(--ifsa-logo-glow)) drop-shadow(0 0 30px var(--ifsa-logo-glow));
+  transform:translateY(-3px) scale(1.025);
 }
 .ifsa-banner-hit:hover::before { opacity:1; }
 @keyframes ifsa-logo-button-pulse {
-  0%,100% { opacity:.42; filter:brightness(.9); }
-  50% { opacity:.95; filter:brightness(1.3); }
+  0%,100% { opacity:.62; filter:brightness(1); }
+  50% { opacity:1; filter:brightness(1.65); }
 }
 @keyframes ifsa-logo-button-sweep {
-  0%,18% { transform:translateX(-135%); opacity:0; }
-  34% { opacity:.8; }
-  58%,100% { transform:translateX(135%); opacity:0; }
+  0%,12% { transform:translateX(-145%) skewX(-14deg); opacity:0; }
+  28% { opacity:1; }
+  52%,100% { transform:translateX(145%) skewX(-14deg); opacity:0; }
 }
 @media(prefers-reduced-motion:reduce) {
   .ifsa-banner-hit,.ifsa-banner-hit::before,.ifsa-banner-hit::after { animation:none!important; transition:none!important; }
