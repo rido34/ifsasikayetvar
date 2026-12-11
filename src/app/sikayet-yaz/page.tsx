@@ -7,9 +7,14 @@ import { uploadsEnabled } from "@/lib/storage";
 import { canInteract } from "@/lib/access";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import ComplaintForm from "@/components/forms/ComplaintForm";
+import { pageAlternates } from "@/config/site";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Şikâyet Yazma Modu", description: "Yaşadığınız sorunu güvenli ve rahat bir alanda adım adım anlatın. Şikâyetiniz yönetici incelemesinden sonra yayımlanır." };
+export const metadata = {
+  title: "Şikayet Yaz | Tüketici Deneyimini Paylaş",
+  description: "Firma veya hizmetle ilgili yaşadığınız sorunu adım adım anlatın. Şikayet gönderiminiz moderasyon incelemesinden sonra yayınlanır; kişisel bilgilerinizi paylaşmayın.",
+  alternates: pageAlternates("/sikayet-yaz"),
+};
 
 export default async function WritePage({ searchParams }: { searchParams: Promise<{ firma?: string }> }) {
   const { firma } = await searchParams;
