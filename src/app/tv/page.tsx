@@ -19,7 +19,7 @@ export default async function TvPage() {
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-9 sm:px-6 sm:pb-12 sm:pt-14">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link href="/" className="text-xs font-bold text-slate-400 transition hover:text-white">← İFŞA ŞİKAYET VAR</Link>
-            <div className="flex flex-wrap gap-2"><Link href="/tv/film-izle" className="rounded-full bg-red-600 px-4 py-2 text-xs font-black text-white hover:bg-red-500">🎬 Film İzle</Link><a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-black text-red-200 hover:bg-red-500/20">YouTube kanalımız ↗</a></div>
+            <div className="flex flex-wrap gap-2"><Link href="/tv/film-izle" className="rounded-full border border-amber-300/50 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-4 py-2 text-xs font-black text-[#241704] shadow-lg shadow-amber-950/30 transition hover:brightness-110">🍿 Film İzle</Link><a href="https://youtube.com/@ifsasikayetvar" target="_blank" rel="noreferrer" className="rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-black text-red-200 hover:bg-red-500/20">YouTube kanalımız ↗</a></div>
           </div>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
