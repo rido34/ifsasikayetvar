@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useNabiz } from "./NabizProvider";
-import { useEffect, useState } from "react";
 import type { NabizItem } from "@/lib/rawdb";
 
 export function rel(iso: string, now: number) {
@@ -75,25 +74,14 @@ function Empty({ icon, title, text, href, cta, dark }: { icon: string; title: st
   );
 }
 
-type SourceCase = { id: string; title: string; url: string; source: string; publishedAt: string | null; summary: string; kind: string };
-type SourceCasePayload = { items?: SourceCase[] };
-
 export function NewestFeed({ dark }: { dark?: boolean }) {
-  const [cases, setCases] = useState<SourceCase[]>([]);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/gundem", { cache: "no-store" }).then((r) => r.ok ? r.json() as Promise<SourceCasePayload> : null)
-      .then((payload: SourceCasePayload | null) => { if (active && payload?.items) setCases(payload.items.filter((item) => item.kind === "kaynakli-vaka").slice(0, 10)); })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
   const { data, fresh, now } = useNabiz();
-  if (!data.newest.length && !cases.length)
+  const latest = data.newest.slice(0, 4);
+  if (!latest.length)
     return <Empty dark={dark} icon="🌅" title="Henüz ortalık sessiz" text="Yayına giren ilk şikayet burada belirecek. İlk sesi sen ver." href="/sikayet-yaz" cta="Şikayet yaz" />;
   return (
     <ul className="relative before:absolute before:bottom-3 before:left-[0.65rem] before:top-3 before:w-px before:bg-slate-300/60" data-testid="feed-new">
-      {data.newest.map((i) => <Row key={i.id} i={i} kind="n" isNew={fresh.has("n:" + i.id)} now={now} dark={dark} />)}
-      {cases.map((item) => <li key={item.id} className="nabiz-row"><div className="nabiz-row-inner"><div className="relative flex gap-3 pb-4 pl-1"><span className="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-sky-400" /><div className="min-w-0 flex-1"><div className={`flex flex-wrap items-center gap-2 text-[11px] ${dark ? "text-slate-400" : "text-slate-500"}`}><span className="font-bold text-sky-500">Kaynaklı tüketici vakası</span><span>{item.source}</span></div><a href={item.url} target="_blank" rel="noreferrer" className={`mt-0.5 block text-sm font-semibold leading-snug hover:underline ${dark ? "text-white" : "text-slate-900"}`}>{item.title}</a><p className={`mt-1 text-xs leading-5 ${dark ? "text-slate-300" : "text-slate-600"}`}>{item.summary}</p><p className={`mt-1 text-[10px] font-semibold ${dark ? "text-sky-300" : "text-sky-700"}`}>Kamuya açık haber/karar kaynağından derlenmiştir · Kullanıcı gönderisi değildir</p></div></div></div></li>)}
+      {latest.map((i) => <Row key={i.id} i={i} kind="n" isNew={fresh.has("n:" + i.id)} now={now} dark={dark} />)}
     </ul>
   );
 }
