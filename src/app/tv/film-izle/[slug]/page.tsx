@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { films } from "@/lib/film-catalog";
+import FilmPromoAd from "@/components/FilmPromoAd";
 
 export const dynamic = "force-static";
 export function generateStaticParams() { return films.map((film) => ({ slug: film.id })); }
@@ -24,9 +25,11 @@ export default async function FilmDetailPage({ params }: { params: Promise<{ slu
   const film = films.find((item) => item.id === slug);
   if (!film) notFound();
   return <main className="min-h-screen bg-[#080a12] text-white">
-    <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6">
       <Link href="/tv/film-izle" className="text-xs font-bold text-slate-400 hover:text-white">← Film kataloğuna dön</Link>
-      <article className="mt-6 overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.035] shadow-2xl shadow-black/30">
+      <div className="mt-5"><FilmPromoAd /></div>
+      <div className="mt-6 grid gap-5 xl:grid-cols-[190px_minmax(0,1fr)_190px] xl:items-start"><div className="hidden xl:block"><FilmPromoAd placement="rail" /></div>
+      <article className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.035] shadow-2xl shadow-black/30">
         <div className={`relative flex min-h-[440px] items-end overflow-hidden bg-gradient-to-br ${posterStyles[film.id]} p-7 sm:min-h-[560px] sm:p-12`}>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(255,255,255,.2),transparent_55%)]" />
           <div className="absolute inset-5 rounded-[1.5rem] border border-white/20" />
@@ -43,6 +46,8 @@ export default async function FilmDetailPage({ params }: { params: Promise<{ slu
           <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-xs leading-6 text-slate-400"><b className="text-white">Lisans ve kaynak</b><p className="mt-1">{film.credit}</p><p>Creative Commons: <a className="text-amber-300 underline" href={film.licenseUrl} target="_blank" rel="noreferrer">{film.license}</a></p><p>Orijinal yapım: <a className="text-amber-300 underline" href={film.source} target="_blank" rel="noreferrer">Blender Foundation / Blender Studio</a></p></div>
         </div>
       </article>
+      <div className="hidden xl:block"><FilmPromoAd placement="rail" /></div></div>
+      <div className="mt-6"><FilmPromoAd placement="inline" /></div>
     </div>
   </main>;
 }
