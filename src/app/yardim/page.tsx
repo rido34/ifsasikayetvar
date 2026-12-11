@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { SITE_NAME, appUrl } from "@/config/site";
+import { SITE_NAME, appUrl, pageAlternates } from "@/config/site";
 import JsonLd from "@/components/JsonLd";
 import PageFrame from "@/components/PageFrame";
 
 export const metadata = {
   title: "Sıkça Sorulan Sorular: Şikayet Nasıl Yazılır?",
-  description: "Firma şikayeti nasıl yazılır, şikayet ne zaman yayınlanır, firma nasıl cevap verir, içerik kaldırma nasıl istenir? Sık sorulan soruların cevapları.",
+  description: "Şikayet nasıl yazılır, yayın ve moderasyon süreci nasıl işler, firmalar nasıl cevap verir? İFŞA Şikayetvar kullanımına ilişkin sık sorulan soruların yanıtları.",
+  alternates: pageAlternates("/yardim"),
 };
 
 const FAQ: { id: string; q: string; a: React.ReactNode; text?: string }[] = [
