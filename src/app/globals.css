@@ -910,3 +910,56 @@ body.complaint-focus-mode > main {
     top: auto !important;
   }
 }
+
+
+/* Compact animated complaint shortcut: pill-shaped, readable and subtle. */
+.complaint-quick-launch {
+  min-width: 0;
+  min-height: 54px;
+  height: 54px;
+  gap: 9px;
+  padding: 0 20px 0 16px;
+  border: 1px solid rgb(255 255 255 / .62);
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fb315d 0%, #e11d48 52%, #9f1239 100%);
+  box-shadow: 0 10px 28px rgb(225 29 72 / .34), 0 0 0 4px rgb(244 63 94 / .10), inset 0 1px rgb(255 255 255 / .42);
+  animation: complaint-quick-pulse 2.8s ease-in-out infinite;
+}
+.complaint-quick-launch:hover {
+  gap: 9px;
+  transform: translateY(-2px) scale(1.035);
+  box-shadow: 0 14px 34px rgb(225 29 72 / .42), 0 0 0 6px rgb(244 63 94 / .13), inset 0 1px rgb(255 255 255 / .48);
+}
+.complaint-quick-icon {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .18);
+  font-size: 19px;
+}
+.complaint-quick-label {
+  max-width: none;
+  overflow: visible;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+.complaint-quick-launch:hover .complaint-quick-label { max-width: none; }
+.complaint-quick-launch.is-open { animation: none; }
+@keyframes complaint-quick-pulse {
+  0%, 100% { box-shadow: 0 10px 28px rgb(225 29 72 / .30), 0 0 0 3px rgb(244 63 94 / .08), inset 0 1px rgb(255 255 255 / .42); }
+  50% { box-shadow: 0 12px 32px rgb(225 29 72 / .40), 0 0 0 6px rgb(244 63 94 / .13), inset 0 1px rgb(255 255 255 / .48); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .complaint-quick-launch { animation: none; transition: none; }
+}
+@media (max-width: 767px) {
+  .complaint-quick-launch {
+    min-height: 50px;
+    height: 50px;
+    padding: 0 16px 0 13px;
+    gap: 7px;
+  }
+  .complaint-quick-label { font-size: 12px; }
+}
