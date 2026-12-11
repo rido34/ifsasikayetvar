@@ -15,7 +15,10 @@ export default async function TvPage() {
     getYouTubeChannelVideos(),
     getFilmCatalog(),
   ]);
-  const featured = videos[0];
+  const latestYouTube = youtubeVideos[0];
+  const latestLocal = videos[0];
+  const youtubeIsLatest = !!latestYouTube && (!latestLocal || (Date.parse(latestYouTube.publishedAt) || 0) >= latestLocal.publishedAt.getTime());
+  const featured = youtubeIsLatest ? null : latestLocal;
   return (
     <main className="min-h-screen bg-[#07090f] text-white">
       <section className="relative overflow-hidden border-b border-red-950/70 bg-[radial-gradient(ellipse_at_50%_0%,rgba(185,28,28,.32),transparent_55%),linear-gradient(180deg,#160b10,#07090f_75%)]">
