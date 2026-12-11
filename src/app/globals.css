@@ -866,3 +866,18 @@ body.complaint-focus-mode > main {
   .ifsa-action-art, .ifsa-tv-art { width: 27px; height: 26px; }
   .ifsa-complaint-art, .ifsa-member-art { width: 26px; height: 26px; font-size: 19px; }
 }
+
+
+/* Only swap the two requested actions; keep every button's existing size and styling. */
+@media (min-width: 768px) {
+  .ifsa-header-actions > .ifsa-action-complaint { order: 1 !important; }
+  .ifsa-header-actions > .ifsa-action-film { order: 2 !important; }
+  .ifsa-header-actions > .ifsa-action-tv { order: 3 !important; }
+  .ifsa-header-actions > .ifsa-member-float { order: 4 !important; }
+}
+@media (max-width: 767px) {
+  [data-testid="mobile-primary-actions"] > .ifsa-action-complaint { grid-column: 1 !important; grid-row: 1 !important; }
+  [data-testid="mobile-primary-actions"] > .ifsa-action-film { grid-column: 2 !important; grid-row: 1 !important; }
+  [data-testid="mobile-primary-actions"] > .ifsa-action-tv { grid-column: 3 !important; grid-row: 1 !important; }
+  [data-testid="mobile-primary-actions"] > .ifsa-member-float { grid-column: 4 !important; grid-row: 1 !important; }
+}
