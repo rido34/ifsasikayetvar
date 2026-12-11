@@ -7,6 +7,7 @@ on:
       - main
       - feature/guest-complaint-moderation
       - feature/guest-media-and-company-review
+      - feature/ifsa-tv-movies-engagement
   pull_request:
     branches:
       - main
@@ -157,3 +158,79 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "0b96262268f0abb76c21cf92026ce376"
+
+  upload-ifsa-tv-films:
+    name: Download licensed films and upload to R2
+    if: github.ref == 'refs/heads/feature/ifsa-tv-movies-engagement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check required secrets
+        env:
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+        run: |
+          test -n "$ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "$ACCESS_KEY_ID" || { echo "::error::Missing CLOUDFLARE_R2_ACCESS_KEY_ID"; exit 1; }
+          test -n "$SECRET_ACCESS_KEY" || { echo "::error::Missing CLOUDFLARE_R2_SECRET_ACCESS_KEY"; exit 1; }
+          test "$BUCKET" = "sikayet-uploads" || { echo "::error::CLOUDFLARE_R2_BUCKET must be sikayet-uploads"; exit 1; }
+
+      - name: Download five open-license films
+        run: |
+          set -euo pipefail
+          mkdir -p films
+          download_commons() {
+            local title="$1" output="$2"
+            echo "Resolving Wikimedia Commons source: $title"
+            local url
+            url=$(curl --fail --silent --show-error --retry 4 --retry-all-errors --get \
+              --data-urlencode "action=query" \
+              --data-urlencode "titles=File:$title" \
+              --data-urlencode "prop=imageinfo" \
+              --data-urlencode "iiprop=url" \
+              --data-urlencode "format=json" \
+              https://commons.wikimedia.org/w/api.php | jq -r '.query.pages[]?.imageinfo[0]?.url // empty')
+            test -n "$url" || { echo "::error::Could not resolve Commons file: $title"; exit 1; }
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 30 --max-time 3600 "$url" -o "films/$output"
+            test "$(stat -c%s "films/$output")" -gt 1000000
+            file "films/$output"
+            echo "$output downloaded: $(stat -c%s "films/$output") bytes"
+          }
+          download_direct() {
+            local name="$1" url="$2"
+            echo "Downloading $name"
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 30 --max-time 3600 "$url" -o "films/$name"
+            test "$(stat -c%s "films/$name")" -gt 1000000
+            file "films/$name"
+            echo "$name downloaded: $(stat -c%s "films/$name") bytes"
+          }
+          download_commons "Big Buck Bunny 4K.webm" "big-buck-bunny.webm"
+          download_commons "Sintel movie 4K.webm" "sintel.webm"
+          download_direct "tears-of-steel.mov" "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov"
+          download_direct "elephants-dream.mov" "https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov"
+          download_commons "Spring - Blender Open Movie.webm" "spring.webm"
+
+      - name: Install AWS CLI
+        run: |
+          python -m pip install --user awscli
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Upload films to private Cloudflare R2 bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://${ACCOUNT_ID}.r2.cloudflarestorage.com"
+          for file in films/*; do
+            key="ifsa-tv/films/$(basename "$file")"
+            aws s3 cp "$file" "s3://${BUCKET}/${key}" --endpoint-url "$ENDPOINT" --only-show-errors --content-type "$(case "$file" in *.webm) echo video/webm;; *.mov) echo video/quicktime;; esac)"
+          done
+          aws s3 ls "s3://${BUCKET}/ifsa-tv/films/" --endpoint-url "$ENDPOINT"

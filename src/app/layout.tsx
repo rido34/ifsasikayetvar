@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import ComplaintQuickLaunchServer from "@/components/ComplaintQuickLaunchServer";
 import SiteChrome from "@/components/SiteChrome";
+import SessionActivityTracker from "@/components/SessionActivityTracker";
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = `${SITE_NAME}, tüketici şikayetlerini paylaşabileceğin, firma yanıtlarını ve çözüme kavuşan müşteri deneyimlerini takip edebileceğin çevrim içi şikayet platformudur.`;
@@ -17,16 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: { canonical: "./", languages: { "tr-TR": "./", "x-default": "./" } },
     manifest: "/manifest.webmanifest",
-    icons: {
-      icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
-      shortcut: [{ url: "/logo.svg", type: "image/svg+xml" }],
-      apple: [{ url: "/logo.svg", type: "image/svg+xml" }],
-    },
-    openGraph: {
-      type: "website", siteName: SITE_NAME, locale: "tr_TR",
-      title: `${SITE_NAME} | Şikayet Sitesi ve Firma Şikayetleri`, description, url: "./",
-      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: SITE_NAME }],
-    },
+    icons: { icon: [{ url: "/logo.svg", type: "image/svg+xml" }], shortcut: [{ url: "/logo.svg", type: "image/svg+xml" }], apple: [{ url: "/logo.svg", type: "image/svg+xml" }] },
+    openGraph: { type: "website", siteName: SITE_NAME, locale: "tr_TR", title: `${SITE_NAME} | Şikayet Sitesi ve Firma Şikayetleri`, description, url: "./", images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title: `${SITE_NAME} | Şikayet Sitesi ve Firma Şikayetleri`, description, images: ["/og-image.jpg"] },
   };
 }
@@ -34,14 +27,11 @@ export const dynamic = "force-dynamic";
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#a90012" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="tr">
-      <body className="antialiased min-h-screen flex flex-col">
-        <SiteChrome area="header" header={<Header />} />
-        <main className="flex-1">{children}</main>
-        <SiteChrome area="footer" footer={<Footer />} quickLaunch={<ComplaintQuickLaunchServer />} />
-        <CookieBanner />
-      </body>
-    </html>
-  );
+  return <html lang="tr"><body className="antialiased min-h-screen flex flex-col">
+    <SessionActivityTracker />
+    <SiteChrome area="header" header={<Header />} />
+    <main className="flex-1">{children}</main>
+    <SiteChrome area="footer" footer={<Footer />} quickLaunch={<ComplaintQuickLaunchServer />} />
+    <CookieBanner />
+  </body></html>;
 }
