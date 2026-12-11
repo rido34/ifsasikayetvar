@@ -31,7 +31,7 @@ export default async function FilmDetailPage({ params }: { params: Promise<{ slu
       <article className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.035] shadow-2xl shadow-black/30">
         <div className={`relative flex min-h-[440px] items-end overflow-hidden bg-gradient-to-br ${posterStyles[film.id]} p-7 sm:min-h-[560px] sm:p-12`}>
           {film.posterUrl && <img src={film.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(255,255,255,.2),transparent_55%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/15" />
           <div className="absolute inset-5 rounded-[1.5rem] border border-white/20" />
           <div className="relative z-10 max-w-2xl">
             <p className="text-[10px] font-black tracking-[.35em] text-white/70">🍿 İFŞA TV SİNEMA · {film.year}</p>
@@ -55,7 +55,7 @@ export default async function FilmDetailPage({ params }: { params: Promise<{ slu
               })}
             </div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-xs leading-6 text-slate-400"><b className="text-white">Lisans ve kaynak</b><p className="mt-1">{film.credit}</p><p>Creative Commons: <a className="text-amber-300 underline" href={film.licenseUrl} target="_blank" rel="noreferrer">{film.license}</a></p><p>Orijinal yapım: <a className="text-amber-300 underline" href={film.source} target="_blank" rel="noreferrer">Blender Foundation / Blender Studio</a></p></div>
+          <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-xs leading-6 text-slate-400"><b className="text-white">Lisans ve kaynak</b><p className="mt-1">{film.credit}</p><p>Creative Commons: <a className="text-amber-300 underline" href={film.licenseUrl} target="_blank" rel="noreferrer">{film.license}</a></p><p>Orijinal yapım: <a className="text-amber-300 underline" href={film.source} target="_blank" rel="noreferrer">Blender Foundation / Blender Studio</a></p>{film.posterCredit && film.posterSource && <p className="mt-4 border-t border-white/10 pt-3">Afiş görseli: {film.posterCredit}. <a className="text-amber-300 underline" href={film.posterSource} target="_blank" rel="noreferrer">Kaynak</a>{film.posterLicenseUrl && <> · <a className="text-amber-300 underline" href={film.posterLicenseUrl} target="_blank" rel="noreferrer">Afiş lisansı</a></>}</p>}</div>
         </div>
       </article>
       <div className="hidden xl:block"><FilmPromoAd placement="rail" /></div></div>
