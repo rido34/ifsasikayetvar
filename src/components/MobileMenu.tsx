@@ -46,17 +46,14 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
         <span>İFŞA TV</span>
         <i aria-hidden="true" className="mobile-header-live-dot" />
       </Link>
-      <Link href={props.loggedIn ? "/profil" : "/kayit"} aria-label={props.loggedIn ? "Hesabım" : "Üye ol"} className="mobile-header-cta mobile-header-member group">
+      <button type="button" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye ol ve site menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="mobile-header-cta mobile-header-member group">
         <span className="text-lg leading-none transition-transform duration-300 group-hover:scale-125">♙</span>
         <span>{props.loggedIn ? "Hesabım" : "Üye Ol"}</span>
         <span aria-hidden="true" className="mobile-header-member-spark">✦</span>
-      </Link>
-      <button type="button" aria-label="Menü" aria-expanded={open} data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="mobile-header-menu">
-        <span className={open ? "mobile-header-menu-icon is-open" : "mobile-header-menu-icon"}>☰</span>
-        {!!props.unread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500" data-testid="unread-dot" />}
+        {!!props.unread && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-300 ring-2 ring-violet-700" data-testid="unread-dot" />}
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,.2)]" data-testid="mobile-menu">
+        <div id="mobile-account-menu" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,.2)]" data-testid="mobile-menu">
           {props.isAdmin ? (
             <>
               <div className="mb-3 flex items-center justify-between">
