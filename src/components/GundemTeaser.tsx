@@ -16,7 +16,7 @@ export default function GundemTeaser() {
   if (!items.length) return null;
   return <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="home-gundem-title">
     <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-      <div><p className="text-xs font-extrabold uppercase tracking-[.18em] text-indigo-600">Resmî kaynaklardan</p><h2 id="home-gundem-title" className="mt-1 text-xl font-black">Tüketici gündemi</h2></div>
+      <div><h2 id="home-gundem-title" className="mt-1 text-xl font-black">Tüketici gündemi</h2></div>
       <Link href="/gundem" className="text-sm font-bold text-indigo-700 hover:underline">Tüm gelişmeleri gör →</Link>
     </div>
     <div className="grid gap-3 md:grid-cols-3">

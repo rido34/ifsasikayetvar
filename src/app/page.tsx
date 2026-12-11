@@ -83,8 +83,6 @@ export default async function Home() {
       </section>
 
       <PulseBoard />
-      <TvShowcase />
-      <HomeFilmCarousel films={filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5)} />
       <GlobalAdRails />
       <AdSlot slot="home-top" />
 
@@ -98,6 +96,7 @@ export default async function Home() {
         </section>
       )}
 
+      <FeedsSection />
       {popular.length > 0 && (
       <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikanlar">
         <div className="mb-3 flex items-end justify-between">
@@ -129,7 +128,10 @@ export default async function Home() {
           </Carousel>
       </section>
       )}
+      <TvShowcase />
+      <HomeFilmCarousel films={filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5)} />
       <GundemTeaser />
+      <RankingsSection />
       <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="sosyal-medyalarimiz">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#17132e] via-[#28205c] to-[#14586b] p-6 text-white shadow-xl shadow-indigo-950/10 sm:p-8">
           <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
@@ -145,8 +147,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      <FeedsSection />
-      <RankingsSection />
       <AdSlot slot="home-middle" />
 
       <div className="mx-auto max-w-6xl px-4">
