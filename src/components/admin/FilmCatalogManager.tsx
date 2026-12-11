@@ -22,7 +22,10 @@ export default function FilmCatalogManager({ initialFilms }: { initialFilms: Fil
     } : action === "feature" ? { ...film, featured: false } : film));
     setMessage(`${selected.length} film için değişiklik hazırlandı. Kalıcı olması için Kaydet'e bas.`);
   }
-  function moveFilm(id: string, direction: -1 | 1) {\n    setFilms((list) => { const from = list.findIndex((film) => film.id === id); const to = from + direction; if (from < 0 || to < 0 || to >= list.length) return list; const next = [...list]; [next[from], next[to]] = [next[to], next[from]]; return next; });\n  }\n  async function save() {
+  function moveFilm(id: string, direction: -1 | 1) {
+    setFilms((list) => { const from = list.findIndex((film) => film.id === id); const to = from + direction; if (from < 0 || to < 0 || to >= list.length) return list; const next = [...list]; [next[from], next[to]] = [next[to], next[from]]; return next; });
+  }
+  async function save() {
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/admin/tv-films", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ films }) });
