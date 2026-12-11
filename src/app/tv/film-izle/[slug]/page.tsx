@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const film = (await getFilmCatalog()).find((item) => item.id === slug);
-  return film ? { title: `${film.title} | İFŞA TV Film İzle`, description: film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}` } } : {};
+  return film ? { title: `${film.title} | İFŞA TV Film İzle`, description: film.descriptions?.tr || film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}` } } : {};
 }
 
 const posterStyles: Record<string, string> = {
@@ -41,7 +41,19 @@ export default async function FilmDetailPage({ params }: { params: Promise<{ slu
           </div>
         </div>
         <div className="grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
-          <div><p className="text-[10px] font-black tracking-[.2em] text-amber-300">FİLM HAKKINDA</p><p className="mt-2 text-sm leading-6 text-slate-300">{film.tagline}</p></div>
+          <div><p className="text-[10px] font-black tracking-[.2em] text-amber-300">FİLM HAKKINDA</p><p className="mt-2 text-sm leading-6 text-slate-300">{film.tagline}</p>
+            <div className="mt-5 space-y-4">
+              {([
+                ["Türkçe", "tr"], ["English", "en"], ["العربية", "ar"], ["Русский", "ru"],
+              ] as const).map(([label, key]) => {
+                const description = film.descriptions?.[key];
+                return description ? <section key={key} lang={key} dir={key === "ar" ? "rtl" : "ltr"} className="rounded-xl border border-white/10 bg-black/20 p-4">
+                  <h2 className="text-[10px] font-black tracking-[.18em] text-amber-300">{label}</h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-300">{description}</p>
+                </section> : null;
+              })}
+            </div>
+          </div>
           <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-xs leading-6 text-slate-400"><b className="text-white">Lisans ve kaynak</b><p className="mt-1">{film.credit}</p><p>Creative Commons: <a className="text-amber-300 underline" href={film.licenseUrl} target="_blank" rel="noreferrer">{film.license}</a></p><p>Orijinal yapım: <a className="text-amber-300 underline" href={film.source} target="_blank" rel="noreferrer">Blender Foundation / Blender Studio</a></p></div>
         </div>
       </article>
