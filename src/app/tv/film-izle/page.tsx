@@ -30,11 +30,11 @@ export default async function FilmIzlePage() {
     <section className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
       {films.map((film, index) => <Link key={film.id} href={`/tv/film-izle/${film.id}`} className="group overflow-hidden rounded-3xl border border-white/10 bg-white/[.035] shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:border-amber-300/50 hover:shadow-amber-950/30">
         <div className={`relative flex aspect-[3/4] items-end overflow-hidden bg-gradient-to-br ${posterStyles[index % posterStyles.length]} p-6`}>
-          {film.posterUrl && <img src={film.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(255,255,255,.22),transparent_55%)]" />
+          {film.posterUrl && <img src={film.posterUrl} alt={`${film.title} resmî film afişi`} className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]" />}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/10" />
           <div className="absolute inset-4 rounded-2xl border border-white/20" />
           <div className="relative z-10">
-            <p className="mb-3 text-[9px] font-black tracking-[.35em] text-white/70">İFŞA TV SİNEMA · {film.year}</p>
+            <p className="mb-3 text-[9px] font-black tracking-[.35em] text-white/85">İFŞA TV SİNEMA · {film.year}</p>
             <h2 className="max-w-sm text-4xl font-black leading-[.95] tracking-tight drop-shadow-lg">{film.title}</h2>
             <p className="mt-4 text-xs font-bold text-white/80">{film.genre}</p>
           </div>
