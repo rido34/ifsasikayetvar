@@ -965,53 +965,16 @@ body.complaint-focus-mode > main {
 }
 
 
-/* Keep the complaint action on the far left and the account action on the far right,
-   with Film İzle and İFŞA TV evenly spaced between them on every screen size. */
-.ifsa-header-actions,
-[data-testid="mobile-primary-actions"] {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  align-items: center !important;
-  justify-content: stretch !important;
-  gap: clamp(5px, 0.8vw, 12px) !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-.ifsa-header-actions > .ifsa-action-complaint,
-[data-testid="mobile-primary-actions"] > .ifsa-action-complaint {
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-}
-.ifsa-header-actions > .ifsa-action-film,
-[data-testid="mobile-primary-actions"] > .ifsa-action-film {
-  grid-column: 2 !important;
-  grid-row: 1 !important;
-}
-.ifsa-header-actions > .ifsa-action-tv,
-[data-testid="mobile-primary-actions"] > .ifsa-action-tv {
-  grid-column: 3 !important;
-  grid-row: 1 !important;
-}
-.ifsa-header-actions > .ifsa-member-float,
-[data-testid="mobile-primary-actions"] > .ifsa-member-float {
-  grid-column: 4 !important;
-  grid-row: 1 !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-}
-.ifsa-header-actions > .ifsa-action,
-[data-testid="mobile-primary-actions"] > .ifsa-action,
-.ifsa-header-actions > .ifsa-member-float > .ifsa-action-member,
-[data-testid="mobile-primary-actions"] > .ifsa-member-float > .ifsa-action-member {
-  width: 100% !important;
-  min-width: 0 !important;
-  justify-content: center !important;
+/* Only swap the two requested actions; keep every button's existing size and styling. */
+@media (min-width: 768px) {
+  .ifsa-header-actions > .ifsa-action-complaint { order: 1 !important; }
+  .ifsa-header-actions > .ifsa-action-film { order: 2 !important; }
+  .ifsa-header-actions > .ifsa-action-tv { order: 3 !important; }
+  .ifsa-header-actions > .ifsa-member-float { order: 4 !important; }
 }
 @media (max-width: 767px) {
-  .ifsa-header-actions,
-  [data-testid="mobile-primary-actions"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 5px !important;
-  }
+  [data-testid="mobile-primary-actions"] > .ifsa-action-complaint { grid-column: 1 !important; grid-row: 1 !important; }
+  [data-testid="mobile-primary-actions"] > .ifsa-action-film { grid-column: 2 !important; grid-row: 1 !important; }
+  [data-testid="mobile-primary-actions"] > .ifsa-action-tv { grid-column: 3 !important; grid-row: 1 !important; }
+  [data-testid="mobile-primary-actions"] > .ifsa-member-float { grid-column: 4 !important; grid-row: 1 !important; }
 }
