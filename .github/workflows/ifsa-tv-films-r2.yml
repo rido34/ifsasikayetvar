@@ -79,3 +79,6 @@ jobs:
               --content-type "$(case "$file" in *.webm) echo video/webm;; *.mov) echo video/quicktime;; esac)"
           done
           aws s3 ls "s3://${BUCKET}/ifsa-tv/films/" --endpoint-url "$ENDPOINT"
+          for name in big-buck-bunny.webm sintel.webm tears-of-steel.mov elephants-dream.mov spring.webm; do
+            aws s3api head-object --bucket "$BUCKET" --key "ifsa-tv/films/$name" --endpoint-url "$ENDPOINT" --query '{Key:Metadata,Size:ContentLength,Type:ContentType}'
+          done
