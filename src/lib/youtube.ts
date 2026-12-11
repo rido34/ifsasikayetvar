@@ -116,48 +116,56 @@ function videosFromFeed(xml: string): YouTubeChannelVideo[] {
 }
 
 export async function getYouTubeChannelVideos(): Promise<YouTubeChannelVideo[]> {
+  let html = "";
+  let pageVideos: YouTubeChannelVideo[] = [];
+  let channelId: string | null = null;
+
+  // Do not let a blocked channel HTML page prevent RSS fallbacks from running.
   try {
-    // Fetch the channel's videos page once. It provides both the channel ID and
-    // server-rendered video cards, so the page parser remains a fallback if RSS fails.
     const pageResponse = await fetch(CHANNEL_URL + "/videos?hl=en", {
       headers: YOUTUBE_HEADERS,
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(8000),
     });
-    if (!pageResponse.ok) {
-      console.error("[IFSA-TV] YouTube kanal sayfası alınamadı:", pageResponse.status);
-      return [];
-    }
-
-    const html = await pageResponse.text();
-    const channelId = channelIdFromHtml(html);
-    const pageVideos = videosFromChannelHtml(html);
-
-    if (channelId) {
-      try {
-        const feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId);
-        const feedResponse = await fetch(feedUrl, {
-          headers: YOUTUBE_HEADERS,
-          next: { revalidate: 300 },
-        });
-        if (feedResponse.ok) {
-          const feedVideos = videosFromFeed(await feedResponse.text());
-          if (feedVideos.length) return feedVideos;
-          console.warn("[IFSA-TV] RSS boş döndü; kanal sayfası verisi kullanılacak.");
-        } else {
-          console.warn("[IFSA-TV] YouTube RSS başarısız:", feedResponse.status, "- kanal sayfası yedeği kullanılacak.");
-        }
-      } catch (error) {
-        console.warn("[IFSA-TV] YouTube RSS hatası; kanal sayfası yedeği kullanılacak:", error);
-      }
+    if (pageResponse.ok) {
+      html = await pageResponse.text();
+      channelId = channelIdFromHtml(html);
+      pageVideos = videosFromChannelHtml(html);
     } else {
-      console.warn("[IFSA-TV] Kanal kimliği HTML içinden bulunamadı; sayfa kartları kullanılacak.");
+      console.warn("[IFSA-TV] YouTube kanal sayfası alınamadı:", pageResponse.status, "- RSS yedekleri denenecek.");
     }
-
-    if (pageVideos.length) return pageVideos;
-    console.error("[IFSA-TV] RSS ve kanal sayfasından video alınamadı.");
-    return [];
   } catch (error) {
-    console.error("[IFSA-TV] YouTube videoları okunamadı:", error);
-    return [];
+    console.warn("[IFSA-TV] YouTube kanal sayfası isteği başarısız - RSS yedekleri denenecek:", error);
   }
+
+  const feedUrls = [
+    ...(channelId ? ["https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId)] : []),
+    // Legacy username feed is a useful fallback for channels whose HTML page is blocked.
+    "https://www.youtube.com/feeds/videos.xml?user=ifsasikayetvar",
+  ];
+
+  for (const feedUrl of feedUrls) {
+    try {
+      const feedResponse = await fetch(feedUrl, {
+        headers: YOUTUBE_HEADERS,
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!feedResponse.ok) {
+        console.warn("[IFSA-TV] YouTube RSS başarısız:", feedResponse.status);
+        continue;
+      }
+      const feedVideos = videosFromFeed(await feedResponse.text());
+      if (feedVideos.length) return feedVideos;
+    } catch (error) {
+      console.warn("[IFSA-TV] YouTube RSS isteği başarısız:", error);
+    }
+  }
+
+  if (pageVideos.length) return pageVideos;
+  console.error("[IFSA-TV] YouTube RSS ve kanal sayfasından video alınamadı.", {
+    channelPageLoaded: Boolean(html),
+    channelIdFound: Boolean(channelId),
+  });
+  return [];
 }
