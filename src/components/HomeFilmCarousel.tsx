@@ -19,9 +19,9 @@ export default function HomeFilmCarousel({ films }: { films: Film[] }) {
         <h2 id="home-latest-films" className="flex items-center gap-2 text-base font-black sm:text-xl"><span aria-hidden>🎬</span> Son Eklenen Filmler</h2>
         <Link href="/tv/film-izle" className="shrink-0 text-[11px] font-extrabold text-white/90 transition hover:text-amber-300 sm:text-sm">Tüm Filmler <span aria-hidden>→</span></Link>
       </div>
-      <div className="grid grid-cols-5 gap-2 sm:gap-3">
+      <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
         {visible.map((film, index) => (
-          <Link key={film.id} href={`/tv/film-izle/${film.id}`} className="group relative min-w-0 overflow-hidden rounded-xl border border-white/30 bg-slate-900 shadow-lg shadow-black/30 transition hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_0_22px_rgba(251,191,36,.3)] sm:rounded-2xl" aria-label={`${film.title} filmini keşfet`}>
+          <Link key={film.id} href={`/tv/film-izle/${film.id}`} className="group relative w-[112px] shrink-0 overflow-hidden rounded-xl border border-white/30 bg-slate-900 shadow-lg shadow-black/30 transition hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_0_22px_rgba(251,191,36,.3)] sm:w-[150px] sm:rounded-2xl" aria-label={`${film.title} filmini keşfet`}>
             <div className="relative aspect-[3/4] overflow-hidden">
               {film.posterUrl ? <img src={film.posterUrl} alt={`${film.title} film afişi`} loading={index > 2 ? "lazy" : "eager"} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="absolute inset-0 bg-gradient-to-br from-indigo-950 via-rose-900 to-amber-700" />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
