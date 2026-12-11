@@ -811,3 +811,89 @@ body.complaint-focus-mode > main {
 @media (prefers-reduced-motion: reduce) {
   .ifsa-banner-member.ifsa-member-float::after { animation: none !important; }
 }
+
+/* IFSA v3 animated hero: cinematic ink background with slow aurora motion */
+.ifsa-hero-scene {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgb(43 64 115 / .55), transparent 55%),
+    linear-gradient(128deg,#090d1b 0%,#11152b 42%,#101c32 72%,#091b29 100%);
+  color:#fff;
+}
+.ifsa-hero-scene::before {
+  content:""; position:absolute; z-index:-2; inset:-22%;
+  background:
+    radial-gradient(ellipse at 18% 36%,rgb(225 29 72 / .28),transparent 32%),
+    radial-gradient(ellipse at 78% 28%,rgb(14 165 233 / .27),transparent 34%),
+    radial-gradient(ellipse at 52% 82%,rgb(124 58 237 / .24),transparent 38%);
+  filter:blur(34px); transform:translate3d(0,0,0);
+  animation:ifsa-aurora-drift 19s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+.ifsa-hero-scene::after {
+  content:""; position:absolute; z-index:-1; inset:0; opacity:.26;
+  background-image:radial-gradient(rgb(255 255 255 / .72) .7px,transparent .9px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 82%,transparent);
+  pointer-events:none;
+}
+.ifsa-hero-grid {
+  z-index:-1; opacity:.16;
+  background-image:linear-gradient(rgb(148 163 184 / .12) 1px,transparent 1px),linear-gradient(90deg,rgb(148 163 184 / .12) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 74%,transparent);
+}
+.ifsa-hero-orb { z-index:-1; border-radius:9999px; pointer-events:none; filter:blur(1px); }
+.ifsa-hero-orb--red {
+  width:clamp(180px,34vw,440px); aspect-ratio:1; left:-13%; top:8%;
+  border:1px solid rgb(251 113 133 / .18);
+  background:radial-gradient(circle at 35% 35%,rgb(244 63 94 / .17),rgb(244 63 94 / .035) 48%,transparent 70%);
+  box-shadow:inset 0 0 70px rgb(244 63 94 / .08),0 0 90px rgb(244 63 94 / .08);
+  animation:ifsa-orbit-float 17s ease-in-out infinite alternate;
+}
+.ifsa-hero-orb--blue {
+  width:clamp(210px,39vw,510px); aspect-ratio:1; right:-16%; top:-5%;
+  border:1px solid rgb(56 189 248 / .18);
+  background:radial-gradient(circle at 55% 45%,rgb(14 165 233 / .17),rgb(14 165 233 / .035) 50%,transparent 72%);
+  box-shadow:inset 0 0 75px rgb(14 165 233 / .08),0 0 100px rgb(14 165 233 / .08);
+  animation:ifsa-orbit-float 21s ease-in-out infinite alternate-reverse;
+}
+.ifsa-hero-orb--violet {
+  width:clamp(140px,25vw,320px); aspect-ratio:1; left:43%; bottom:-27%;
+  border:1px solid rgb(167 139 250 / .14);
+  background:radial-gradient(circle,rgb(139 92 246 / .16),transparent 68%);
+  animation:ifsa-orbit-float 23s ease-in-out infinite alternate;
+}
+.ifsa-hero-scan {
+  z-index:-1; opacity:.16;
+  background:linear-gradient(115deg,transparent 20%,rgb(255 255 255 / .07) 48%,transparent 68%);
+  transform:translateX(-100%);
+  animation:ifsa-scene-scan 13s ease-in-out infinite;
+}
+.ifsa-hero-scene h1 { text-wrap:balance; text-shadow:0 8px 36px rgb(0 0 0 / .22); }
+.ifsa-hero-scene .hero-cta { box-shadow:0 8px 28px rgb(251 191 36 / .24),0 0 0 1px rgb(255 255 255 / .28) inset; }
+@keyframes ifsa-aurora-drift {
+  0% { transform:translate3d(-2%,1%,0) scale(.96) rotate(-3deg); }
+  50% { transform:translate3d(3%,-2%,0) scale(1.05) rotate(2deg); }
+  100% { transform:translate3d(-1%,3%,0) scale(1.02) rotate(-1deg); }
+}
+@keyframes ifsa-orbit-float {
+  0% { transform:translate3d(0,0,0) scale(.94); }
+  100% { transform:translate3d(5%,8px,0) scale(1.08); }
+}
+@keyframes ifsa-scene-scan {
+  0%,18% { transform:translateX(-100%); opacity:0; }
+  34% { opacity:.2; }
+  62%,100% { transform:translateX(100%); opacity:0; }
+}
+@media(max-width:767px) {
+  .ifsa-hero-scene { padding-top:28px; padding-bottom:64px; }
+  .ifsa-hero-grid { background-size:38px 38px; opacity:.12; }
+  .ifsa-hero-scene::after { background-size:27px 27px; opacity:.2; }
+  .ifsa-hero-orb--red { left:-35%; top:10%; }
+  .ifsa-hero-orb--blue { right:-42%; top:4%; }
+  .ifsa-hero-orb--violet { left:34%; bottom:-16%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ifsa-hero-scene::before,.ifsa-hero-orb,.ifsa-hero-scan { animation:none!important; }
+}
