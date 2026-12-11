@@ -835,3 +835,27 @@ body.complaint-focus-mode > main {
 @media (prefers-reduced-motion: reduce) {
   .ifsa-header-actions .ifsa-action { transition: none !important; }
 }
+
+
+/* Compact one-line brand navigation and always-visible account bubble */
+@media (max-width: 767px) {
+  .site-wordmark { gap: 4px !important; }
+  .site-wordmark-mark { width: 34px !important; height: 34px !important; }
+  .site-wordmark-name { font-size: clamp(10px, 2.8vw, 13px) !important; letter-spacing: -.055em !important; }
+  .ifsa-header-actions { display: flex !important; width: 100%; justify-content: flex-end; gap: 5px !important; padding: 0 !important; }
+  [data-testid="mobile-primary-actions"] { display: flex !important; width: 100%; justify-content: flex-end; gap: 5px !important; padding: 0 !important; }
+  [data-testid="mobile-primary-actions"] .ifsa-action { flex: 1 1 0; min-width: 0; min-height: 42px; height: 42px; flex-direction: row; gap: 3px; padding: 4px 3px; border-radius: 9999px; font-size: clamp(8px, 2.25vw, 10px); letter-spacing: -.045em; }
+  [data-testid="mobile-primary-actions"] .ifsa-action-art,
+  [data-testid="mobile-primary-actions"] .ifsa-tv-art { width: 21px; height: 21px; }
+  [data-testid="mobile-primary-actions"] .ifsa-clapper { font-size: 13px; }
+  [data-testid="mobile-primary-actions"] .ifsa-popcorn { font-size: 14px; }
+  [data-testid="mobile-primary-actions"] .ifsa-complaint-art { width: 19px; height: 19px; border-radius: 50%; font-size: 15px; }
+  .ifsa-member-float { position: fixed; z-index: 110; right: max(12px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+  .ifsa-member-float > .ifsa-action-member { display: inline-flex; min-width: 116px; min-height: 58px; height: 58px; flex-direction: row; gap: 8px; padding: 8px 17px; border-radius: 9999px; font-size: 14px; box-shadow: 0 10px 28px rgb(2 132 199 / .42), 0 0 0 5px rgb(14 165 233 / .12), inset 0 1px rgb(255 255 255 / .5); }
+  .ifsa-member-float .ifsa-member-art { width: 34px; height: 34px; border-radius: 50%; font-size: 23px; }
+  .ifsa-member-menu { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px); width: min(360px, calc(100vw - 24px)); }
+}
+@media (min-width: 768px) {
+  .ifsa-member-float { position: relative; }
+  .ifsa-member-menu { position: absolute; right: 0; top: calc(100% + 10px); width: min(420px, calc(100vw - 32px)); z-index: 120; }
+}
