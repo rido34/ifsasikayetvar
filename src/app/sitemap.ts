@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const newest = [...d.complaints.map((c) => when(c.at)?.getTime() ?? 0)].reduce((a, b) => Math.max(a, b), 0);
   const home = newest ? new Date(newest) : undefined;
   const fixed: [string, MetadataRoute.Sitemap[number]["changeFrequency"], number][] = [
-    ["", "daily", 1], ["/sikayetler", "hourly", 0.9], ["/firmalar", "daily", 0.8], ["/siralamalar", "daily", 0.7], ["/kategoriler", "weekly", 0.6],
+    ["", "daily", 1], ["/sikayetler", "hourly", 0.9], ["/firmalar", "daily", 0.8], ["/sikayetvar-alternatifi", "weekly", 0.7], ["/siralamalar", "daily", 0.7], ["/kategoriler", "weekly", 0.6],
     ["/canli", "hourly", 0.4], ["/sikayet-yaz", "monthly", 0.5], ["/yardim", "monthly", 0.4], ["/mavi-tik", "monthly", 0.4], ["/dikkat", "daily", 0.6], ["/haftalik", "weekly", 0.6], ["/paketler", "monthly", 0.6], ["/iletisim", "yearly", 0.3], ["/icerik-kaldirma", "yearly", 0.2],
   ];
   return [
