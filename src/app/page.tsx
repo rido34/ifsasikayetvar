@@ -51,10 +51,13 @@ export default async function Home() {
           ],
         }}
       />
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] pb-24 pt-10 text-white md:pb-28 md:pt-14">
+      <section className="ifsa-hero-scene relative isolate overflow-hidden pb-24 pt-10 text-white md:pb-28 md:pt-14">
+        <div className="ifsa-hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="ifsa-hero-orb ifsa-hero-orb--red pointer-events-none absolute" aria-hidden="true" />
+        <div className="ifsa-hero-orb ifsa-hero-orb--blue pointer-events-none absolute" aria-hidden="true" />
+        <div className="ifsa-hero-orb ifsa-hero-orb--violet pointer-events-none absolute" aria-hidden="true" />
+        <div className="ifsa-hero-scan pointer-events-none absolute inset-0" aria-hidden="true" />
         <HeroSparks />
-        <div className="hero-blob pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-rose-500/25 blur-3xl" />
-        <div className="hero-blob2 pointer-events-none absolute -right-20 top-6 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-white/15">✨ Herkes yazar, firmalar cevaplar</span>
