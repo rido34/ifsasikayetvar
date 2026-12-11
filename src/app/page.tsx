@@ -7,6 +7,7 @@ import { PulseBoard, FeedsSection, RankingsSection } from "@/components/nabiz/Se
 import Carousel from "@/components/nabiz/Carousel";
 import RotatingWord from "@/components/nabiz/RotatingWord";
 import HeroSparks from "@/components/nabiz/HeroSparks";
+import HeroLive from "@/components/nabiz/HeroLive";
 import SearchBox from "@/components/SearchBox";
 import MeTooButton from "@/components/MeTooButton";
 import ComplaintCard from "@/components/ComplaintCard";
@@ -19,8 +20,6 @@ import GlobalAdRails from "@/components/GlobalAdRails";
 import TvShowcase from "@/components/TvShowcase";
 import GundemTeaser from "@/components/GundemTeaser";
 import SocialLinks from "@/components/SocialLinks";
-import HomeFilmCarousel from "@/components/HomeFilmCarousel";
-import { getFilmCatalog } from "@/lib/film-catalog";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -33,9 +32,9 @@ const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi 
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
 export default async function Home() {
-  const [{ featured, popular, categories, companies }, nabiz, showcase, filmCatalog] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => []), getFilmCatalog()]);
-  const latestFilms = filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5);
+  const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => [])]);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
+  const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
     <NabizProvider initial={nabiz} interval={15000} limit={20}>
       <JsonLd
@@ -75,31 +74,12 @@ export default async function Home() {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href="/sikayet-yaz" className="hero-cta inline-flex items-center gap-2 rounded-full bg-amber-300 px-5 py-3 text-sm font-extrabold text-slate-900">✍️ Şikayet yaz</Link>
               <Link href="/canli" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/10">▶ Canlı izle</Link>
-              <Link href="/tv/film-izle" aria-label="İFŞA TV film kataloğunu aç" className="inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 px-5 py-3 text-sm font-black text-slate-950 shadow-[0_0_14px_rgba(251,146,60,.55),0_0_30px_rgba(244,63,94,.28)] ring-1 ring-white/30 transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_20px_rgba(251,146,60,.75),0_0_38px_rgba(244,63,94,.4)]">
-                🎬 Film İzle
-              </Link>
             </div>
           </div>
-          <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none">
-            <Link href="/tv/film-izle" aria-label="İFŞA TV film kataloğunu keşfet" className="group relative mx-auto flex min-h-[230px] w-full max-w-sm items-center justify-center overflow-hidden rounded-[2rem] border border-rose-300/30 bg-[radial-gradient(ellipse_at_50%_45%,rgba(244,63,94,.34),transparent_55%),linear-gradient(145deg,#160d2d,#090b20_65%,#32102a)] p-5 shadow-[0_20px_70px_rgba(3,7,18,.5)] ring-1 ring-white/10 transition hover:-translate-y-1 sm:min-h-[290px]">
-              <span className="absolute -left-10 top-0 h-44 w-44 rounded-full bg-fuchsia-500/20 blur-3xl" />
-              <span className="absolute -right-10 bottom-0 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl" />
-              <div className="relative z-10 flex w-full flex-col items-center text-center">
-                <span className="text-5xl drop-shadow-[0_8px_18px_rgba(0,0,0,.65)] sm:text-6xl">🎬 🍿</span>
-                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-rose-300/50 bg-black/55 px-5 py-3 shadow-[0_0_28px_rgba(244,63,94,.25)] backdrop-blur">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/ifsa-tv-logo.svg" alt="İFŞA TV" className="h-14 w-14 rounded-xl object-cover sm:h-16 sm:w-16" />
-                  <span className="text-left"><span className="block text-[10px] font-black tracking-[.3em] text-rose-200">İFŞA ŞİKAYETVAR</span><span className="block text-2xl font-black text-white sm:text-3xl">İFŞA TV</span><span className="block text-xs font-semibold text-indigo-100">Sinema şimdi başlıyor</span></span>
-                </div>
-                <span className="mt-4 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 px-7 py-2.5 text-lg font-black italic text-slate-950 shadow-[0_0_18px_rgba(251,146,60,.7),0_0_38px_rgba(244,63,94,.35)] transition group-hover:scale-105">Film İzle ↗</span>
-              </div>
-              <span className="absolute inset-3 rounded-[1.5rem] border border-white/10" />
-            </Link>
-          </div>
+          <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none"><HeroLive categories={heroCats} /></div>
         </div>
       </section>
 
-      <HomeFilmCarousel films={latestFilms} />
       <PulseBoard />
       <TvShowcase />
       <GlobalAdRails />
