@@ -740,3 +740,24 @@ body.complaint-focus-mode > main {
  .ifsa-banner-unread { width:8px; height:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .ifsa-banner-hit { transition:none!important; } }
+
+
+/* Mobile header correction: use the artwork's real proportions and let it scroll with the page. */
+.ifsa-banner-desktop,
+.ifsa-banner-art {
+  width: 100%;
+  max-width: 1224px;
+  margin-inline: auto;
+}
+.ifsa-banner-desktop img,
+.ifsa-banner-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.ifsa-banner-mobile {
+  position: relative;
+  width: 100%;
+}
