@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#a90012" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="tr"><body className="site-neon-theme antialiased min-h-screen flex flex-col">
+  return <html lang="tr"><body className="antialiased min-h-screen flex flex-col">
     <SessionActivityTracker />
     <SiteChrome area="header" header={<Header />} />
     <main className="flex-1">{children}</main>
