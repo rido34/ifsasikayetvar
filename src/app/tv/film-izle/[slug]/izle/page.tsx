@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const film = (await getFilmCatalog()).find((item) => item.id === slug);
-  return film ? { title: `${film.title} – Tam Film İzle | İFŞA TV`, description: film.descriptions?.tr || film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}/izle` }, robots: { index: true, follow: true } } : {};
+  return film ? { title: `${film.title} Full İzle – Tam Kısa Film | İFŞA TV`, description: film.descriptions?.tr || film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}/izle` }, robots: { index: true, follow: true } } : {};
 }
 
 export default async function FilmWatchPage({ params }: { params: Promise<{ slug: string }> }) {
