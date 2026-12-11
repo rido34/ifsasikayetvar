@@ -1,11 +1,7 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/config/site";
 import { currentUser } from "@/lib/session";
 import MobileMenu from "./MobileMenu";
 import { db } from "@/lib/db";
-import LogoutForm from "./LogoutForm";
-import SiteWordmark from "./SiteWordmark";
-import SearchBox from "./SearchBox";
 import { remindIfExpiring } from "@/lib/verified-server";
 
 export default async function Header() {
