@@ -16,7 +16,7 @@ export default function YouTubeChannelVideos({ videos }: { videos: YouTubeChanne
           {videos.map((video) => (
             <article key={video.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[.035]">
               <div className="aspect-video bg-black">
-                <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}`} title={video.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+                <iframe className="h-full w-full" src={`https://www.youtube.com/embed/${encodeURIComponent(video.id)}`} title={video.title} loading="lazy" referrerPolicy="origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
               </div>
               <div className="p-4">
                 <h3 className="line-clamp-2 font-extrabold">{video.title}</h3>
