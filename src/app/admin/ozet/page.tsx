@@ -81,7 +81,7 @@ export default async function AdminOverview() {
     <div className="mx-auto max-w-[1600px] space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-300">İFŞA · OPERASYON MERKEZİ</p><h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">Operasyon genel bakışı</h1><p className="mt-1 text-xs text-slate-500">Yönetim verileri tek ekranda.</p></div>
-        <div className="flex flex-wrap gap-2"><Link href="/admin/uyeler" className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">♙ Üyeler</Link><Link href="/admin" className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">Yönetim işlemleri ↗</Link></div>
+        <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2 text-xs font-bold text-slate-300">Yönetim menüsü sol üstte</span>
       </header>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
