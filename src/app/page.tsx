@@ -134,9 +134,9 @@ export default async function Home() {
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#17132e] via-[#28205c] to-[#14586b] p-6 text-white shadow-xl shadow-indigo-950/10 sm:p-8">
           <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
           <div className="relative">
-            <p className="text-xs font-extrabold uppercase tracking-[.22em] text-amber-300">Bizi takip et, gündemden haberdar ol</p>
-            <h2 id="sosyal-medyalarimiz" className="mt-2 text-2xl font-black sm:text-3xl">Sosyal medyalarımız</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-indigo-100">Güncel paylaşımlar, tüketici uyarıları, duyurular ve topluluk sohbetleri için resmî hesaplarımıza katıl.</p>
+            <p className="text-xs font-extrabold uppercase tracking-[.22em] text-amber-300">Resmî kanallarımız</p>
+            <h2 id="sosyal-medyalarimiz" className="mt-2 text-2xl font-black sm:text-3xl">Resmî kanallarımız</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-indigo-100">İFŞA Şikayetvar’ın duyuru, video ve topluluk paylaşımlarını resmî hesaplarımızdan takip et.</p>
             <SocialLinks className="mt-6 flex-wrap gap-2" showLabels />
             <div className="mt-6 flex flex-wrap gap-3 border-t border-white/15 pt-5">
               <a href="https://www.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-indigo-950 transition hover:bg-indigo-50">🌐 Ana web sitemiz <span aria-hidden>↗</span></a>
