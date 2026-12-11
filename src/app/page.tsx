@@ -51,7 +51,7 @@ export default async function Home() {
           ],
         }}
       />
-      <section className="neon-home-hero relative overflow-hidden pb-24 pt-10 text-white md:pb-28 md:pt-14">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#1d1745] via-[#2a1f6b] to-[#14586b] pb-24 pt-10 text-white md:pb-28 md:pt-14">
         <HeroSparks />
         <div className="hero-blob pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-rose-500/25 blur-3xl" />
         <div className="hero-blob2 pointer-events-none absolute -right-20 top-6 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl" />
