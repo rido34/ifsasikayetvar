@@ -16,7 +16,8 @@ const posterStyles = [
   "from-teal-950 via-emerald-800 to-lime-700",
 ];
 
-export default async function FilmIzlePage() {\n  const films = (await getFilmCatalog()).filter((film) => film.active !== false);
+export default async function FilmIzlePage() {
+  const films = (await getFilmCatalog()).filter((film) => film.active !== false);
   return <main className="min-h-screen bg-[#080a12] text-white">
     <section className="border-b border-red-950/70 bg-[radial-gradient(ellipse_at_50%_0%,rgba(185,28,28,.3),transparent_60%),linear-gradient(180deg,#1b0c12,#080a12)]">
       <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-14">
@@ -28,7 +29,8 @@ export default async function FilmIzlePage() {\n  const films = (await getFilmCa
     </section>
     <section className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
       {films.map((film, index) => <Link key={film.id} href={`/tv/film-izle/${film.id}`} className="group overflow-hidden rounded-3xl border border-white/10 bg-white/[.035] shadow-xl shadow-black/20 transition hover:-translate-y-1 hover:border-amber-300/50 hover:shadow-amber-950/30">
-        <div className={`relative flex aspect-[3/4] items-end overflow-hidden bg-gradient-to-br ${posterStyles[index % posterStyles.length]} p-6`}>\n          {film.posterUrl && <img src={film.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        <div className={`relative flex aspect-[3/4] items-end overflow-hidden bg-gradient-to-br ${posterStyles[index % posterStyles.length]} p-6`}>
+          {film.posterUrl && <img src={film.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(255,255,255,.22),transparent_55%)]" />
           <div className="absolute inset-4 rounded-2xl border border-white/20" />
           <div className="relative z-10">
