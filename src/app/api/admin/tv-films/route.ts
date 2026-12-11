@@ -14,7 +14,7 @@ export async function GET() {
   const saved = await db.setting.findUnique({ where: { key: "tvFilmCatalog" } });
   let catalog = defaults;
   if (saved?.value) {
-    try { const parsed = JSON.parse(saved.value); if (Array.isArray(parsed) && parsed.length) catalog = parsed as Film[]; } catch {}
+    try { const parsed = JSON.parse(saved.value); if (Array.isArray(parsed) && parsed.length) { const defaultsById = new Map(defaults.map((film) => [film.id, film])); catalog = parsed.map((film: Film) => ({ ...film, posterUrl: film.posterUrl?.startsWith("/") ? film.posterUrl : defaultsById.get(film.id)?.posterUrl || film.posterUrl, descriptions: film.descriptions || defaultsById.get(film.id)?.descriptions })); } } catch {}
   }
   return Response.json({ films: catalog }, { headers: { "Cache-Control": "no-store" } });
 }
