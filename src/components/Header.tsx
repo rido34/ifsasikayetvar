@@ -14,7 +14,7 @@ export default async function Header() {
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-[0_4px_18px_rgba(15,23,42,.06)] backdrop-blur">
-      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 md:flex-nowrap md:px-4 md:py-0">
+      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 md:flex-wrap xl:flex-nowrap md:px-4 md:py-0">
         <Link href="/" aria-label={SITE_NAME} className="relative z-10 flex w-full min-w-0 items-center md:w-auto md:flex-none">
           <SiteWordmark className="text-xl font-extrabold sm:text-xl" />
         </Link>
