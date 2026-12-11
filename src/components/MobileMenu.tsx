@@ -36,18 +36,16 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
-    <div className="relative flex w-full min-w-0 items-center gap-2 md:hidden" data-testid="mobile-primary-actions">
-      <Link href="/tv/film-izle" aria-label="Film İzle sayfasını aç" className="ifsa-action ifsa-action-film">
-        <span className="ifsa-action-art ifsa-film-art" aria-hidden="true"><span className="ifsa-clapper">▰</span><span className="ifsa-popcorn">🍿</span></span><span>Film İzle</span>
-      </Link>
-      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="ifsa-action ifsa-action-tv">
-        <svg className="ifsa-tv-art" viewBox="0 0 64 54" aria-hidden="true"><path d="M19 8 12 1M45 8l7-7" /><rect x="4" y="9" width="56" height="38" rx="8"/><rect className="ifsa-tv-screen" x="9" y="14" width="46" height="28" rx="5"/><path className="ifsa-tv-play" d="m28 21 13 7-13 7z"/><path d="M20 51h24"/></svg><span>İFŞA TV</span>
-      </Link>
-      <Link href="/sikayet-yaz" aria-label="Şikâyet Yaz sayfasını aç" className="ifsa-action ifsa-action-complaint"><span className="ifsa-complaint-art" aria-hidden="true">✎</span><span>Şikâyet Yaz</span></Link>
-      <button type="button" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye Ol / Giriş Yap menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="ifsa-action ifsa-action-member">
-        <span className="ifsa-member-art" aria-hidden="true">♙</span><span>{props.loggedIn ? "Hesabım" : <>Üye Ol<br/>Giriş Yap</>}</span>
-        {!!props.unread && <i className="ifsa-member-unread" data-testid="unread-dot" />}
-      </button>
+    <div className="ifsa-banner-mobile" data-testid="mobile-primary-actions">
+      <div className="ifsa-banner-art">
+        <img src="/848A4EFE-52B2-469F-8576-996E32A04E72.png" alt="İFŞA Şikayetvar ana menüsü" />
+        <Link href="/tv/film-izle" className="ifsa-banner-hit ifsa-banner-film" aria-label="Film İzle" />
+        <Link href="/tv" className="ifsa-banner-hit ifsa-banner-tv" aria-label="İFŞA TV" />
+        <Link href="/sikayet-yaz" className="ifsa-banner-hit ifsa-banner-complaint" aria-label="Şikâyet Yaz" />
+        <button type="button" className="ifsa-banner-hit ifsa-banner-member" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye Ol / Giriş Yap menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
+          {!!props.unread && <span className="ifsa-banner-unread" aria-label={props.unread+" okunmamış bildirim"} />}
+        </button>
+      </div>
       {open && (
         <div id="mobile-account-menu" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,.2)]" data-testid="mobile-menu">
           {props.isAdmin ? (
@@ -83,15 +81,7 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                 <Link href="/paketler" className="py-2">Paketler</Link>
                 <Link href="/yardim" className="py-2">Yardım</Link>
                 <Link href="/iletisim" className="py-2">İletişim</Link>
-                {props.loggedIn ? (
-                  <>
-                    <Link href="/profil" className="py-2">Profilim{!!props.unread && <span className="ml-2 rounded-full bg-rose-500 px-2 text-xs font-bold text-white">{props.unread > 9 ? "9+" : props.unread} yeni</span>}</Link>
-                    {props.isCompany && <Link href="/firma-paneli" className="py-2">Firma Paneli</Link>}
-                    <LogoutForm buttonClassName="py-2 text-left text-slate-500" />
-                  </>
-                ) : (
-                  <><Link href="/giris" className="py-2">Giriş Yap</Link><Link href="/kayit" className="py-2">Üye Ol</Link></>
-                )}
+                {props.loggedIn ? <><Link href="/profil" className="py-2">Profilim{!!props.unread && <span className="ml-2 rounded-full bg-rose-500 px-2 text-xs font-bold text-white">{props.unread > 9 ? "9+" : props.unread} yeni</span>}</Link>{props.isCompany && <Link href="/firma-paneli" className="py-2">Firma Paneli</Link>}<LogoutForm buttonClassName="py-2 text-left text-slate-500" /></> : <><Link href="/giris" className="py-2">Giriş Yap</Link><Link href="/kayit" className="py-2">Üye Ol</Link></>}
               </div>
             </>
           )}
