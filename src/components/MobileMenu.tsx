@@ -36,12 +36,27 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-2 md:hidden">
-      <Link href="/tv/film-izle" aria-label="Film izle sayfasını aç" className="inline-flex h-10 flex-none items-center gap-1.5 rounded-full border-2 border-yellow-100/90 bg-gradient-to-r from-[#d6ad32] via-[#f5d34b] to-[#d9aa27] px-3 text-xs font-black text-[#211700] shadow-[0_0_5px_2px_rgba(255,231,143,.8),0_0_15px_4px_rgba(245,190,45,.6),inset_0_1px_3px_rgba(255,255,255,.8),inset_0_-2px_5px_rgba(120,75,0,.25)] ring-1 ring-amber-300/70"><span className="text-base">🍿</span><span>Film İzle</span></Link>
-      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-300 bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 px-3 text-xs font-black text-white shadow-[0_0_10px_rgba(244,63,94,.55),0_0_22px_rgba(220,38,38,.3)] ring-1 ring-rose-200 animate-pulse transition hover:-translate-y-0.5 hover:from-red-700 hover:via-rose-700 hover:to-orange-600 hover:shadow-[0_0_16px_rgba(244,63,94,.7),0_0_30px_rgba(220,38,38,.45)]"><span className="text-sm">▶</span><span>İFŞA TV</span></Link>
-      <button type="button" aria-label="Menü" aria-expanded={open} data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="relative rounded-lg border border-slate-300 px-3 py-2 text-lg">☰{!!props.unread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500" data-testid="unread-dot" />}</button>
+    <div className="relative flex w-full min-w-0 items-center gap-2 md:hidden" data-testid="mobile-primary-actions">
+      <Link href="/tv/film-izle" aria-label="Film izle sayfasını aç" className="mobile-header-cta mobile-header-film group">
+        <span className="text-lg leading-none transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6">🍿</span>
+        <span>Film İzle</span>
+      </Link>
+      <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="mobile-header-cta mobile-header-tv group">
+        <span className="text-base leading-none transition-transform duration-300 group-hover:scale-125">▶</span>
+        <span>İFŞA TV</span>
+        <i aria-hidden="true" className="mobile-header-live-dot" />
+      </Link>
+      <Link href={props.loggedIn ? "/profil" : "/kayit"} aria-label={props.loggedIn ? "Hesabım" : "Üye ol"} className="mobile-header-cta mobile-header-member group">
+        <span className="text-lg leading-none transition-transform duration-300 group-hover:scale-125">♙</span>
+        <span>{props.loggedIn ? "Hesabım" : "Üye Ol"}</span>
+        <span aria-hidden="true" className="mobile-header-member-spark">✦</span>
+      </Link>
+      <button type="button" aria-label="Menü" aria-expanded={open} data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="mobile-header-menu">
+        <span className={open ? "mobile-header-menu-icon is-open" : "mobile-header-menu-icon"}>☰</span>
+        {!!props.unread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500" data-testid="unread-dot" />}
+      </button>
       {open && (
-        <div className="absolute inset-x-0 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-slate-200 bg-white p-4 shadow-lg" data-testid="mobile-menu">
+        <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,.2)]" data-testid="mobile-menu">
           {props.isAdmin ? (
             <>
               <div className="mb-3 flex items-center justify-between">
@@ -64,6 +79,7 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                 <Link href="/canli" className="py-2 font-bold text-rose-600">● Canlı şikâyetler</Link>
                 <Link href="/gundem" className="py-2 font-bold">📰 Tüketici gündemi</Link>
                 <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>
+                <Link href="/tv/film-izle" className="py-2 font-bold">🍿 Film İzle</Link>
                 <Link href="/sikayetler" className="py-2">Şikayetler</Link>
                 <Link href="/firmalar" className="py-2">Firmalar</Link>
                 <Link href="/karsilastir" className="py-2">⚖️ Firma karşılaştır</Link>
