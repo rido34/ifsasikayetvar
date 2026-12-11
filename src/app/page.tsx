@@ -86,7 +86,6 @@ export default async function Home() {
       <TvShowcase />
       <HomeFilmCarousel films={filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5)} />
       <GlobalAdRails />
-      <AdSlot slot="home-top" />
 
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-6xl px-4" aria-labelledby="one-cikan-sikayet" data-testid="featured-section">
@@ -147,6 +146,7 @@ export default async function Home() {
       </section>
       <FeedsSection />
       <RankingsSection />
+      <AdSlot slot="home-top" />
       <AdSlot slot="home-middle" />
 
       <div className="mx-auto max-w-6xl px-4">
