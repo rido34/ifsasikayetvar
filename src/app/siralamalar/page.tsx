@@ -5,11 +5,13 @@ import { GradeChip, Stars } from "@/components/FirmScorecard";
 import CompanyAvatar from "@/components/CompanyAvatar";
 import EmptyState from "@/components/EmptyState";
 import { db } from "@/lib/db";
+import { pageAlternates } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "En Çok Şikayet Edilen Firmalar ve Firma Sıralamaları",
-  description: "En çok şikayet edilen firmalar, en yüksek cevaplama oranına sahip firmalar ve en yüksek müşteri memnuniyeti: gerçek şikayet verilerine göre sıralama.",
+  description: "Yayınlanmış tüketici şikayetlerine göre firma sıralamalarını inceleyin: şikayet sayısı, cevaplama oranı, çözülen başvurular ve müşteri memnuniyeti.",
+  alternates: pageAlternates("/siralamalar"),
 };
 
 type Item = Pick<CompanyAgg, "id" | "name" | "slug" | "claimed" | "logoKey">;
