@@ -29,7 +29,8 @@ export default async function FilmDetailPage({ params }: { params: Promise<{ slu
       <div className="mt-5"><FilmPromoAd /></div>
       <div className="mt-6 grid gap-5 xl:grid-cols-[190px_minmax(0,1fr)_190px] xl:items-start"><div className="hidden xl:block"><FilmPromoAd placement="rail" /></div>
       <article className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.035] shadow-2xl shadow-black/30">
-        <div className={`relative flex min-h-[440px] items-end overflow-hidden bg-gradient-to-br ${posterStyles[film.id]} p-7 sm:min-h-[560px] sm:p-12`}>\n          {film.posterUrl && <img src={film.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        <div className={`relative flex min-h-[440px] items-end overflow-hidden bg-gradient-to-br ${posterStyles[film.id]} p-7 sm:min-h-[560px] sm:p-12`}>
+          {film.posterUrl && <img src={film.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(255,255,255,.2),transparent_55%)]" />
           <div className="absolute inset-5 rounded-[1.5rem] border border-white/20" />
           <div className="relative z-10 max-w-2xl">
