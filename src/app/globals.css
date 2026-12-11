@@ -720,3 +720,23 @@ body.complaint-focus-mode > main {
 @media(prefers-reduced-motion:reduce) {
   .ifsa-action,.ifsa-action::after,.ifsa-action-film,.ifsa-clapper,.ifsa-popcorn,.ifsa-tv-art,.ifsa-action-tv::before,.ifsa-action-complaint::before,.ifsa-complaint-art,.ifsa-action-member::before,.ifsa-member-art { animation:none!important; transition:none!important; }
 }
+
+/* Exact uploaded IFSA banner: one artwork with accessible transparent link zones. */
+.ifsa-banner-desktop,.ifsa-banner-art { position:relative; width:100%; max-width:1224px; margin-inline:auto; line-height:0; }
+.ifsa-banner-desktop img,.ifsa-banner-art img { display:block; width:100%; height:auto; aspect-ratio:1224/213; object-fit:contain; }
+.ifsa-banner-hit { position:absolute; z-index:2; top:43%; height:54%; display:block; border-radius:12px; background:transparent; }
+.ifsa-banner-film { left:7%; width:25%; }
+.ifsa-banner-tv { left:32%; width:19%; }
+.ifsa-banner-complaint { left:51%; width:27%; }
+.ifsa-banner-member { left:77%; width:22%; border:0; padding:0; cursor:pointer; }
+.ifsa-banner-hit:focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 6px #2563eb,0 0 22px #fff; }
+.ifsa-banner-hit:hover { background:rgb(255 255 255 / .07); }
+.ifsa-banner-unread { position:absolute; top:3%; right:5%; width:11px; height:11px; border-radius:50%; background:#ffec70; box-shadow:0 0 0 3px rgb(255 255 255 / .5),0 0 12px #fff; }
+.ifsa-banner-mobile { display:none; position:relative; width:100%; }
+@media(max-width:767px) {
+ .ifsa-banner-desktop { display:none; }
+ .ifsa-banner-mobile { display:block; }
+ .ifsa-banner-hit { top:42%; height:56%; border-radius:6px; }
+ .ifsa-banner-unread { width:8px; height:8px; }
+}
+@media(prefers-reduced-motion:reduce) { .ifsa-banner-hit { transition:none!important; } }
