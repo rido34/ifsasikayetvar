@@ -881,3 +881,32 @@ body.complaint-focus-mode > main {
   [data-testid="mobile-primary-actions"] > .ifsa-action-tv { grid-column: 3 !important; grid-row: 1 !important; }
   [data-testid="mobile-primary-actions"] > .ifsa-member-float { grid-column: 4 !important; grid-row: 1 !important; }
 }
+
+
+/* Keep the two floating mobile actions in opposite corners, never stacked. */
+@media (max-width: 767px) {
+  .ifsa-member-float {
+    position: fixed !important;
+    z-index: 90 !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  .ifsa-member-float > .ifsa-action-member {
+    min-width: 58px;
+    width: auto;
+    height: 58px;
+    padding: 8px 14px;
+  }
+  .ifsa-member-menu {
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px) !important;
+  }
+  .complaint-quick-launch {
+    left: auto !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+    top: auto !important;
+  }
+}
