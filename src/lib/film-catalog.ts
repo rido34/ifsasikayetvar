@@ -25,7 +25,7 @@ export async function getFilmCatalog(): Promise<Film[]> {
         const defaultsById = new Map(films.map((film) => [film.id, film]));
         return parsed.map((film) => ({
           ...film,
-          posterUrl: film.posterUrl || defaultsById.get(film.id)?.posterUrl,
+          posterUrl: film.posterUrl?.startsWith("/") ? film.posterUrl : defaultsById.get(film.id)?.posterUrl || film.posterUrl,
           descriptions: film.descriptions || defaultsById.get(film.id)?.descriptions,
         }));
       }
