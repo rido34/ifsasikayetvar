@@ -38,19 +38,18 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   return (
     <div className="relative flex w-full min-w-0 items-center gap-2 md:hidden" data-testid="mobile-primary-actions">
       <Link href="/tv/film-izle" aria-label="Film izle sayfasını aç" className="mobile-header-cta mobile-header-film group">
-        <span className="text-lg leading-none transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6">🍿</span>
+        <span aria-hidden="true" className="mobile-header-icon">▣</span>
         <span>Film İzle</span>
       </Link>
       <Link href="/tv" aria-label="İFŞA TV yayın merkezini aç" className="mobile-header-cta mobile-header-tv group">
-        <span className="text-base leading-none transition-transform duration-300 group-hover:scale-125">▶</span>
+        <span aria-hidden="true" className="mobile-header-icon">▶</span>
         <span>İFŞA TV</span>
         <i aria-hidden="true" className="mobile-header-live-dot" />
       </Link>
       <button type="button" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye ol ve site menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)} className="mobile-header-cta mobile-header-member group">
-        <span className="text-lg leading-none transition-transform duration-300 group-hover:scale-125">♙</span>
+        <span aria-hidden="true" className="mobile-header-icon">♙</span>
         <span>{props.loggedIn ? "Hesabım" : "Üye Ol"}</span>
-        <span aria-hidden="true" className="mobile-header-member-spark">✦</span>
-        {!!props.unread && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-300 ring-2 ring-violet-700" data-testid="unread-dot" />}
+        {!!props.unread && <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" data-testid="unread-dot" />}
       </button>
       {open && (
         <div id="mobile-account-menu" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,.2)]" data-testid="mobile-menu">
