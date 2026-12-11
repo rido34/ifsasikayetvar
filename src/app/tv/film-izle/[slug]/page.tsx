@@ -21,7 +21,7 @@ const posterStyles: Record<string, string> = {
 
 export default async function FilmDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const film = films.find((item) => item.id === slug);
+  const film = (await getFilmCatalog()).find((item) => item.id === slug);
   if (!film) notFound();
   return <main className="min-h-screen bg-[#080a12] text-white">
     <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6">
