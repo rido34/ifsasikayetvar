@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const film = (await getFilmCatalog()).find((item) => item.id === slug);
-  return film ? { title: `${film.title} – İzle | İFŞA TV`, robots: { index: false, follow: true } } : {};
+  return film ? { title: `${film.title} Full İzle – Tam Kısa Film | İFŞA TV`, description: film.descriptions?.tr || film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}/izle` }, robots: { index: true, follow: true } } : {};
 }
 
 export default async function FilmWatchPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -27,8 +27,21 @@ export default async function FilmWatchPage({ params }: { params: Promise<{ slug
       <div className="min-w-0">
       <div className="mb-4"><h1 className="text-xl font-black sm:text-2xl">{film.title}</h1><p className="mt-1 text-xs text-slate-400">{film.year} · {film.genre} · {film.duration}</p></div>
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl shadow-black/50">
-        <video key={film.file} controls autoPlay playsInline preload="metadata" className="aspect-video w-full bg-black" src={`/api/tv/video/${film.file}`} aria-label={film.title} />
+        <video key={film.file} controls playsInline preload="metadata" poster={film.posterUrl} className="aspect-video w-full bg-black" src={`/api/tv/video/${film.file}`} aria-label={film.title} />
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: `${film.title} (${film.year}) – Tam Film İzle | İFŞA TV`,
+        description: film.descriptions?.tr || film.synopsis,
+        thumbnailUrl: film.posterUrl ? [film.posterUrl] : [],
+        contentUrl: `https://ifsasikayetvar.com/api/tv/video/${encodeURIComponent(film.file)}`,
+        embedUrl: `https://ifsasikayetvar.com/tv/film-izle/${film.id}/izle`,
+        duration: ({ "big-buck-bunny": "PT10M35S", sintel: "PT14M48S", "tears-of-steel": "PT12M14S", "elephants-dream": "PT10M53S", spring: "PT7M44S" } as Record<string, string>)[film.id],
+        inLanguage: "tr",
+        publisher: { "@type": "Organization", name: "İFŞA Şikayetvar", url: "https://ifsasikayetvar.com" },
+        isFamilyFriendly: true,
+      }) }} />
       <p className="mt-4 text-xs leading-5 text-slate-500">{film.credit} · {film.license}</p>
       </div>
       <div className="hidden xl:block"><FilmPromoAd placement="rail" /></div>
