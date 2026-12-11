@@ -97,8 +97,6 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
           </div>
         )}
       </div>
-        </div>
-      )}
     </div>
   );
 }
