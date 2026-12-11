@@ -859,3 +859,10 @@ body.complaint-focus-mode > main {
   .ifsa-member-float { position: relative; }
   .ifsa-member-menu { position: absolute; right: 0; top: calc(100% + 10px); width: min(420px, calc(100vw - 32px)); z-index: 120; }
 }
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .ifsa-header-actions { order: 0 !important; flex: 1 1 auto !important; justify-content: flex-end !important; gap: 5px !important; padding-bottom: 0 !important; }
+  .ifsa-header-actions .ifsa-action { min-width: 0 !important; min-height: 46px; gap: 4px; padding: 6px 7px; border-radius: 9999px; font-size: 11px; }
+  .ifsa-action-art, .ifsa-tv-art { width: 27px; height: 26px; }
+  .ifsa-complaint-art, .ifsa-member-art { width: 26px; height: 26px; font-size: 19px; }
+}
