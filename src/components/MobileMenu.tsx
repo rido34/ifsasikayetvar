@@ -49,9 +49,9 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
         <span className="ifsa-complaint-art" aria-hidden="true">✎</span>
         <span>Şikâyet Yaz</span>
       </Link>
-      <button type="button" className="ifsa-action ifsa-action-member relative" aria-label="Menüyü aç" aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
-        <span className="ifsa-member-art" aria-hidden="true">☰</span>
-        <span>Menü</span>
+      <button type="button" className="ifsa-action ifsa-action-member relative" aria-label="Üye Ol ve hesap seçenekleri" aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
+        <span className="ifsa-member-art" aria-hidden="true">👤</span>
+        <span>Üye Ol</span>
         {!!props.unread && <span className="ifsa-member-unread" aria-label={props.unread + " okunmamış bildirim"} />}
       </button>
       {open && (

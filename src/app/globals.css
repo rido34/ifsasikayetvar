@@ -811,3 +811,27 @@ body.complaint-focus-mode > main {
 @media (prefers-reduced-motion: reduce) {
   .ifsa-banner-member.ifsa-member-float::after { animation: none !important; }
 }
+
+
+/* Header actions: clear tactile feedback on tap, keyboard focus and menu open. */
+.ifsa-header-actions .ifsa-action {
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), filter 180ms ease, box-shadow 220ms ease;
+}
+.ifsa-header-actions .ifsa-action:active {
+  transform: translateY(2px) scale(.94);
+  filter: brightness(1.18) saturate(1.12);
+}
+.ifsa-header-actions .ifsa-action:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #2563eb, 0 0 24px rgb(255 255 255 / .8);
+}
+.ifsa-header-actions [data-testid="mobile-menu-toggle"][aria-expanded="true"] {
+  transform: translateY(1px) scale(.97);
+  filter: brightness(1.15);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ifsa-header-actions .ifsa-action { transition: none !important; }
+}
