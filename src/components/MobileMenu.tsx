@@ -42,7 +42,9 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
         <Link href="/tv/film-izle" className="ifsa-banner-hit ifsa-banner-film" aria-label="Film İzle" />
         <Link href="/tv" className="ifsa-banner-hit ifsa-banner-tv" aria-label="İFŞA TV" />
         <Link href="/sikayet-yaz" className="ifsa-banner-hit ifsa-banner-complaint" aria-label="Şikâyet Yaz" />
-        <button type="button" className="ifsa-banner-hit ifsa-banner-member" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye Ol / Giriş Yap menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
+        <button type="button" className="ifsa-banner-hit ifsa-banner-member ifsa-member-float" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye Ol / Giriş Yap menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
+          <span className="ifsa-member-float-icon" aria-hidden="true">♙</span>
+          <span className="ifsa-member-float-label">{props.loggedIn ? "Hesabım" : "Üye Ol"}</span>
           {!!props.unread && <span className="ifsa-banner-unread" aria-label={props.unread+" okunmamış bildirim"} />}
         </button>
       </div>

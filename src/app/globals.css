@@ -740,3 +740,74 @@ body.complaint-focus-mode > main {
  .ifsa-banner-unread { width:8px; height:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .ifsa-banner-hit { transition:none!important; } }
+
+
+/* Mobile header correction: use the artwork's real proportions and let it scroll with the page. */
+.ifsa-banner-desktop,
+.ifsa-banner-art {
+  width: 100%;
+  max-width: 1224px;
+  margin-inline: auto;
+}
+.ifsa-banner-desktop img,
+.ifsa-banner-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.ifsa-banner-mobile {
+  position: relative;
+  width: 100%;
+}
+
+
+/* Fixed mobile member shortcut with a restrained animated light sweep. */
+@media (max-width: 767px) {
+  .ifsa-banner-member.ifsa-member-float {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    left: auto;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto;
+    min-width: 92px;
+    height: 42px;
+    padding: 0 13px;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / .65);
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(115deg, #0876c9, #6739c8 58%, #d72b75);
+    box-shadow: 0 5px 18px rgb(34 43 120 / .32), 0 0 0 1px rgb(255 255 255 / .2) inset;
+    line-height: 1;
+    isolation: isolate;
+  }
+  .ifsa-member-float::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -30% auto -30% -55%;
+    width: 38%;
+    transform: skewX(-22deg);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .8), transparent);
+    animation: ifsa-member-light 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .ifsa-member-float-icon { font-size: 19px; line-height: 1; }
+  .ifsa-member-float-label { font-size: 12px; font-weight: 850; white-space: nowrap; }
+  .ifsa-banner-member.ifsa-member-float .ifsa-banner-unread { top: 1px; right: 2px; }
+}
+@keyframes ifsa-member-light {
+  0%, 20% { left: -55%; opacity: 0; }
+  35% { opacity: .9; }
+  75%, 100% { left: 125%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ifsa-banner-member.ifsa-member-float::after { animation: none !important; }
+}
