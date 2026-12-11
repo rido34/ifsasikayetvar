@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const film = (await getFilmCatalog()).find((item) => item.id === slug);
-  return film ? { title: `${film.title} | İFŞA TV Film İzle`, description: film.descriptions?.tr || film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}` } } : {};
+  return film ? { title: `${film.title} Full İzle | İFŞA TV`, description: film.descriptions?.tr || film.synopsis, alternates: { canonical: `/tv/film-izle/${film.id}` } } : {};
 }
 
 const posterStyles: Record<string, string> = {
