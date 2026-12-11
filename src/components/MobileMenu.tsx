@@ -36,18 +36,24 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
-    <div className="ifsa-banner-mobile" data-testid="mobile-primary-actions">
-      <div className="ifsa-banner-art">
-        <img src="/848A4EFE-52B2-469F-8576-996E32A04E72.png" alt="İFŞA Şikayetvar ana menüsü" />
-        <Link href="/tv/film-izle" className="ifsa-banner-hit ifsa-banner-film" aria-label="Film İzle" />
-        <Link href="/tv" className="ifsa-banner-hit ifsa-banner-tv" aria-label="İFŞA TV" />
-        <Link href="/sikayet-yaz" className="ifsa-banner-hit ifsa-banner-complaint" aria-label="Şikâyet Yaz" />
-        <button type="button" className="ifsa-banner-hit ifsa-banner-member ifsa-member-float" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye Ol / Giriş Yap menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
-          <span className="ifsa-member-float-icon" aria-hidden="true">♙</span>
-          <span className="ifsa-member-float-label">{props.loggedIn ? "Hesabım" : "Üye Ol"}</span>
-          {!!props.unread && <span className="ifsa-banner-unread" aria-label={props.unread+" okunmamış bildirim"} />}
-        </button>
-      </div>
+    <div className="ifsa-header-actions" data-testid="mobile-primary-actions">
+      <Link href="/tv/film-izle" className="ifsa-action ifsa-action-film" aria-label="Film İzle">
+        <span className="ifsa-action-art" aria-hidden="true"><span className="ifsa-clapper">🎬</span><span className="ifsa-popcorn">🍿</span></span>
+        <span>Film İzle</span>
+      </Link>
+      <Link href="/tv" className="ifsa-action ifsa-action-tv" aria-label="İFŞA TV">
+        <svg className="ifsa-tv-art" viewBox="0 0 48 40" aria-hidden="true"><path d="M15 7 8 2M33 7l7-5" /><rect className="ifsa-tv-screen" x="3" y="8" width="42" height="28" rx="7" /><path className="ifsa-tv-play" d="m21 15 12 7-12 7z" /></svg>
+        <span>İFŞA TV</span>
+      </Link>
+      <Link href="/sikayet-yaz" className="ifsa-action ifsa-action-complaint" aria-label="Şikâyet Yaz">
+        <span className="ifsa-complaint-art" aria-hidden="true">✎</span>
+        <span>Şikâyet Yaz</span>
+      </Link>
+      <button type="button" className="ifsa-action ifsa-action-member relative" aria-label={props.loggedIn ? "Hesabım menüsünü aç" : "Üye Ol / Giriş Yap menüsünü aç"} aria-expanded={open} aria-controls="mobile-account-menu" data-testid="mobile-menu-toggle" onClick={() => setOpen(!open)}>
+        <span className="ifsa-member-art" aria-hidden="true">♙</span>
+        <span>{props.loggedIn ? "Hesabım" : "Üye Ol"}</span>
+        {!!props.unread && <span className="ifsa-member-unread" aria-label={props.unread + " okunmamış bildirim"} />}
+      </button>
       {open && (
         <div id="mobile-account-menu" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,.2)]" data-testid="mobile-menu">
           {props.isAdmin ? (
