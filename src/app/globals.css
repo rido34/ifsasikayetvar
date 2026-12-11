@@ -194,15 +194,16 @@ body.complaint-focus-mode > main {
 .complaint-quick-launch {
   position: fixed;
   z-index: 90;
-  left: max(16px, env(safe-area-inset-left));
-  top: 50%;
+  top: max(112px, calc(env(safe-area-inset-top) + 96px));
+  right: max(16px, env(safe-area-inset-right));
+  left: auto;
   display: flex;
   align-items: center;
   gap: 0;
   min-width: 58px;
   height: 58px;
   padding: 0 17px;
-  transform: translateY(-50%);
+  transform: none;
   border: 1px solid rgb(255 255 255 / .48);
   border-radius: 9999px;
   color: #fff;
@@ -213,7 +214,7 @@ body.complaint-focus-mode > main {
 }
 .complaint-quick-launch:hover {
   gap: 9px;
-  transform: translateY(-50%) scale(1.06);
+  transform: scale(1.06);
   box-shadow: 0 16px 44px rgb(136 19 55 / .4), 0 0 0 7px rgb(244 63 94 / .1), inset 0 1px rgb(255 255 255 / .35);
 }
 .complaint-quick-icon { display: grid; width: 24px; height: 24px; place-items: center; font-size: 25px; line-height: 1; }
@@ -278,7 +279,7 @@ body.complaint-focus-mode > main {
 @keyframes complaint-quick-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes complaint-quick-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) {
-  .complaint-quick-launch { left: max(9px, env(safe-area-inset-left)); min-width: 48px; height: 48px; padding: 0 12px; }
+  .complaint-quick-launch { top: max(108px, calc(env(safe-area-inset-top) + 92px)); right: max(9px, env(safe-area-inset-right)); min-width: 48px; height: 48px; padding: 0 12px; }
   .complaint-quick-backdrop { padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); }
   .complaint-quick-dialog { border-radius: 18px; }
   .complaint-quick-heading { padding: 15px 16px; }
