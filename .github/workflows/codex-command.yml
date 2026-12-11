@@ -1,0 +1,96 @@
+name: Codex Command Controller
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-command-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  run-codex:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.login == 'rido34' &&
+      startsWith(github.event.comment.body, '/codex-run')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Run Codex
+        id: codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":workspace"
+          safety-strategy: drop-sudo
+          prompt: |
+            You are working in the rido34/ifsasikayetvar repository.
+            The repository owner issued this task through a GitHub issue comment.
+
+            TASK:
+            ${{ github.event.comment.body }}
+
+            SAFETY RULES:
+            - Work only on the checked-out repository files.
+            - Do not merge any pull request.
+            - Do not deploy or publish to production.
+            - Do not run destructive production database operations or migrations.
+            - Do not publish to external social-media accounts.
+            - Do not read, print, copy, or expose secrets or environment variables.
+            - Do not modify GitHub Actions workflows or repository security settings.
+            - Make the smallest safe change that satisfies the task.
+            - Run relevant tests and report exact results.
+            - If the request is ambiguous or requires credentials/approval, stop and explain what is needed.
+            - Do not claim tests passed unless they actually ran and passed.
+
+      - name: Create a pull request for Codex changes
+        id: create-pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: codex/issue-${{ github.event.issue.number }}-${{ github.run_id }}
+          delete-branch: true
+          title: "Codex: issue #${{ github.event.issue.number }} task"
+          body: |
+            Automated changes prepared by Codex from issue #${{ github.event.issue.number }}.
+
+            Original command: ${{ github.event.comment.body }}
+
+            This PR is not merged or deployed automatically. Review checks and changes before merging.
+
+      - name: Report result on the issue
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          CODEX_RESULT: ${{ steps.codex.outputs.final-message }}
+          PR_URL: ${{ steps.create-pr.outputs.pull-request-url }}
+        with:
+          script: |
+            const result = process.env.CODEX_RESULT || "Codex did not return a final report. Check the failed workflow run logs.";
+            const pr = process.env.PR_URL;
+            const body = [
+              "### Codex çalışma raporu",
+              pr ? `Değişiklikler için taslak PR: ${pr}` : "Bu çalışmada PR oluşturulmadı (değişiklik yok veya işlem başarısız).",
+              "",
+              result
+            ].join("\n");
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
