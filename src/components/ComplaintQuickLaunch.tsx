@@ -80,11 +80,11 @@ export default function ComplaintQuickLaunch({
         className={open ? "complaint-quick-launch is-open" : "complaint-quick-launch"}
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label={open ? "Şikâyet formunu kapat" : "Hemen şikâyet yaz"}
-        title={open ? "Kapat" : "Hemen şikâyet yaz"}
+        aria-label={open ? "Şikâyet formunu kapat" : "Şikâyet yaz"}
+        title={open ? "Kapat" : "Şikâyet yaz"}
       >
         <span className="complaint-quick-icon" aria-hidden="true">{open ? "×" : "✍"}</span>
-        <span className="complaint-quick-label">{open ? "Kapat" : "Hemen Şikâyet Yaz"}</span>
+        <span className="complaint-quick-label">{open ? "Kapat" : "Şikâyet Yaz"}</span>
       </button>
     </>
   );
