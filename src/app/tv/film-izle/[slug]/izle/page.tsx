@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function FilmWatchPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const film = films.find((item) => item.id === slug);
+  const film = (await getFilmCatalog()).find((item) => item.id === slug);
   if (!film) notFound();
   return <main className="flex min-h-screen flex-col bg-black text-white">
     <header className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-8">
