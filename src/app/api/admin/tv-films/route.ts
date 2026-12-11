@@ -1,0 +1,54 @@
+import { requireAdmin } from "@/lib/session";
+import { db } from "@/lib/db";
+import { films as defaults, type Film } from "@/lib/film-catalog";
+
+export const dynamic = "force-dynamic";
+const textFields: (keyof Film)[] = ["title","year","genre","duration","synopsis","license","credit","source","licenseUrl","tagline","posterUrl"];
+
+function validUrl(value: string) {
+  try { const url = new URL(value); return url.protocol === "https:"; } catch { return false; }
+}
+
+export async function GET() {
+  await requireAdmin();
+  const saved = await db.setting.findUnique({ where: { key: "tvFilmCatalog" } });
+  let catalog = defaults;
+  if (saved?.value) {
+    try { const parsed = JSON.parse(saved.value); if (Array.isArray(parsed) && parsed.length) catalog = parsed as Film[]; } catch {}
+  }
+  return Response.json({ films: catalog }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PUT(req: Request) {
+  await requireAdmin();
+  let body: { films?: unknown };
+  try { body = await req.json() as { films?: unknown }; } catch { return Response.json({ error: "Geçersiz JSON." }, { status: 400 }); }
+  if (!Array.isArray(body.films) || body.films.length > 100) return Response.json({ error: "Film listesi geçersiz." }, { status: 400 });
+  const known = new Map(defaults.map((film) => [film.id, film]));
+  const clean: Film[] = [];
+  for (const raw of body.films) {
+    if (!raw || typeof raw !== "object") return Response.json({ error: "Film kaydı geçersiz." }, { status: 400 });
+    const item = raw as Record<string, unknown>;
+    const base = known.get(String(item.id));
+    if (!base) return Response.json({ error: "Tanımlanmamış film kaydı." }, { status: 400 });
+    const film: Film = { ...base };
+    for (const field of textFields) {
+      const value = item[field];
+      if (value !== undefined) {
+        if (typeof value !== "string" || value.length > (field === "synopsis" || field === "credit" ? 2500 : 500)) return Response.json({ error: `Geçersiz alan: ${field}` }, { status: 400 });
+        if ((field === "source" || field === "licenseUrl" || field === "posterUrl") && value && !validUrl(value)) return Response.json({ error: "Kaynak, lisans ve afiş adresleri HTTPS olmalı." }, { status: 400 });
+        (film as unknown as Record<string, unknown>)[field] = value;
+      }
+    }
+    film.active = item.active !== false;
+    film.featured = item.featured === true;
+    clean.push(film);
+  }
+  if (clean.filter((film) => film.featured && film.active).length > 1) return Response.json({ error: "Yalnızca bir film öne çıkarılabilir." }, { status: 400 });
+  await db.setting.upsert({
+    where: { key: "tvFilmCatalog" },
+    create: { key: "tvFilmCatalog", value: JSON.stringify(clean) },
+    update: { value: JSON.stringify(clean), updatedAt: new Date() },
+  });
+  return Response.json({ ok: true, count: clean.length }, { headers: { "Cache-Control": "no-store" } });
+}
