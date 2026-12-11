@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { films } from "@/lib/film-catalog";
+import { getFilmCatalog } from "@/lib/film-catalog";
 import FilmPromoAd from "@/components/FilmPromoAd";
 
-export const dynamic = "force-static";
-export function generateStaticParams() { return films.map((film) => ({ slug: film.id })); }
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const film = films.find((item) => item.id === slug);
+  const film = (await getFilmCatalog()).find((item) => item.id === slug);
   return film ? { title: `${film.title} – İzle | İFŞA TV`, robots: { index: false, follow: true } } : {};
 }
 
