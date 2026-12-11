@@ -36,12 +36,14 @@ export async function PUT(req: Request) {
       const value = item[field];
       if (value !== undefined) {
         if (typeof value !== "string" || value.length > (field === "synopsis" || field === "credit" ? 2500 : 500)) return Response.json({ error: `Geçersiz alan: ${field}` }, { status: 400 });
-        if ((field === "source" || field === "licenseUrl" || field === "posterUrl") && value && !validUrl(value)) return Response.json({ error: "Kaynak, lisans ve afiş adresleri HTTPS olmalı." }, { status: 400 });
+        if ((field === "source" || field === "licenseUrl") && value && !validUrl(value)) return Response.json({ error: "Kaynak ve lisans adresleri HTTPS olmalı." }, { status: 400 });
+        if (field === "posterUrl" && value && !(value.startsWith("/") && !value.startsWith("//")) && !validUrl(value)) return Response.json({ error: "Afiş adresi site içi bir yol veya HTTPS adresi olmalı." }, { status: 400 });
         (film as unknown as Record<string, unknown>)[field] = value;
       }
     }
     film.active = item.active !== false;
     film.featured = item.featured === true;
+    if (typeof item.addedAt === "string" && !Number.isNaN(Date.parse(item.addedAt))) film.addedAt = item.addedAt;
     clean.push(film);
   }
   if (clean.filter((film) => film.featured && film.active).length > 1) return Response.json({ error: "Yalnızca bir film öne çıkarılabilir." }, { status: 400 });
