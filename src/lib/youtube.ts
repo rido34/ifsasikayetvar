@@ -6,6 +6,8 @@ export type YouTubeChannelVideo = {
 };
 
 const CHANNEL_URL = "https://www.youtube.com/@ifsasikayetvar";
+// Verified from the connected YouTube Brand Account via the YouTube Data API.
+const VERIFIED_CHANNEL_ID = "UC_ked15fFSf_ivRib0WePPQ";
 const CHANNEL_ID_PATTERN = /UC[a-zA-Z0-9_-]{22}/;
 const YOUTUBE_HEADERS = {
   "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
@@ -140,6 +142,7 @@ export async function getYouTubeChannelVideos(): Promise<YouTubeChannelVideo[]> 
 
   const feedUrls = [
     ...(channelId ? ["https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId)] : []),
+    "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(VERIFIED_CHANNEL_ID),
     // Legacy username feed is a useful fallback for channels whose HTML page is blocked.
     "https://www.youtube.com/feeds/videos.xml?user=ifsasikayetvar",
   ];
