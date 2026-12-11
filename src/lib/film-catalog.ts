@@ -4,7 +4,7 @@ export type Film = {
   id: string; title: string; year: string; genre: string; duration: string;
   synopsis: string; file: string; license: string; credit: string;
   source: string; licenseUrl: string; tagline: string;
-  active?: boolean; featured?: boolean; posterUrl?: string;
+  active?: boolean; featured?: boolean; posterUrl?: string; addedAt?: string;
   descriptions?: { tr: string; en: string; ar: string; ru: string };
 };
 
