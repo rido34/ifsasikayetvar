@@ -74,6 +74,9 @@ export default async function Home() {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link href="/sikayet-yaz" className="hero-cta inline-flex items-center gap-2 rounded-full bg-amber-300 px-5 py-3 text-sm font-extrabold text-slate-900">✍️ Şikayet yaz</Link>
               <Link href="/canli" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/10">▶ Canlı izle</Link>
+              <Link href="/tv/film-izle" aria-label="İFŞA TV film kataloğunu aç" className="inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-300 via-orange-400 to-rose-500 px-5 py-3 text-sm font-black text-slate-950 shadow-[0_0_14px_rgba(251,146,60,.55),0_0_30px_rgba(244,63,94,.28)] ring-1 ring-white/30 transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_0_20px_rgba(251,146,60,.75),0_0_38px_rgba(244,63,94,.4)]">
+                🎬 Film İzle
+              </Link>
             </div>
           </div>
           <div className="mx-auto w-full min-w-0 max-w-md md:max-w-none"><HeroLive categories={heroCats} /></div>
