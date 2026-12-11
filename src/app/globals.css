@@ -695,6 +695,8 @@ body.complaint-focus-mode > main {
 @keyframes ifsa-member-ring { 0%,100% { opacity:.45; transform:scale(.96); } 50% { opacity:1; transform:scale(1.035); } }
 @keyframes ifsa-member-pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
 @media(max-width:1279px) and (min-width:768px) {
+  .ifsa-header-actions { order:3; flex:1 0 100%; justify-content:center; gap:10px; padding-bottom:9px; }
+  .ifsa-header-actions .ifsa-action { min-width:145px; }
   .ifsa-header-actions { gap:6px; }
   .ifsa-action { min-height:54px; gap:6px; padding:7px 9px; font-size:12px; border-radius:15px; }
   .ifsa-action-art,.ifsa-tv-art { width:31px; height:30px; }
