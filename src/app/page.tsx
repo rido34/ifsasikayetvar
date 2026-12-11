@@ -20,6 +20,8 @@ import GlobalAdRails from "@/components/GlobalAdRails";
 import TvShowcase from "@/components/TvShowcase";
 import GundemTeaser from "@/components/GundemTeaser";
 import SocialLinks from "@/components/SocialLinks";
+import HomeFilmCarousel from "@/components/HomeFilmCarousel";
+import { getFilmCatalog } from "@/lib/film-catalog";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -32,7 +34,8 @@ const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi 
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
 export default async function Home() {
-  const [{ featured, popular, categories, companies }, nabiz, showcase] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => [])]);
+  const [{ featured, popular, categories, companies }, nabiz, showcase, filmCatalog] = await Promise.all([homeData(), nabizData(20), showcaseCompanies(8).catch(() => []), getFilmCatalog()]);
+  const latestFilms = filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5);
   const { user, mine } = await meTooViewer([...featured, ...popular].map((c) => c.id));
   const heroCats = [...categories].sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, 16).map((c) => ({ name: c.name, slug: c.slug, icon: c.icon, count: c.count }));
   return (
@@ -83,6 +86,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <HomeFilmCarousel films={latestFilms} />
       <PulseBoard />
       <TvShowcase />
       <GlobalAdRails />
