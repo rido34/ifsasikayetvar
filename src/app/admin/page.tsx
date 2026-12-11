@@ -554,38 +554,58 @@ async function BlueTicks({ back, error, message }: { back: string; error?: strin
 
 async function SupportTickets({ back }: { back: string }) {
   const now = new Date();
-  const open = await db.supportTicket.findMany({ where: { status: "NEW" }, orderBy: { createdAt: "asc" }, include: { user: { select: { id: true, name: true, email: true, verifiedUntil: true, company: { select: { name: true, premiumUntil: true, planTier: true } } } } } });
-  // Premium firma ve aktif doğrulanmış üye mesajları en üstte; kendi içinde eskiden yeniye.
-  const prio = (t: (typeof open)[number]) => (t.companyId && t.user.company && tierRank(activeTier(t.user.company, now.getTime())) >= 2 ? 2 : 0) + (isVerified(t.user.verifiedUntil, now.getTime()) ? 1 : 0);
-  const list = [...open].sort((a, b) => Number(prio(b) > 0) - Number(prio(a) > 0));
-  const done = await db.supportTicket.findMany({ where: { status: "DONE" }, orderBy: { repliedAt: "desc" }, take: 10, include: { user: { select: { name: true } } } });
+  const open = await db.supportTicket.findMany({ where: { status: "NEW" }, orderBy: { createdAt: "desc" }, include: { user: { select: { id: true, name: true, email: true, verifiedUntil: true, company: { select: { name: true, premiumUntil: true, planTier: true } } } } } });
+  // En yeni dört destek konuşması önde görünür; eski kayıtlar ayrı bir açılır alanda tutulur.
+  const recent = open.slice(0, 4);
+  const older = open.slice(4);
+  const done = await db.supportTicket.findMany({ where: { status: "DONE" }, orderBy: { repliedAt: "desc" }, take: 4, include: { user: { select: { name: true } } } });
+  const renderTicket = (t: (typeof open)[number]) => (
+    <div id={`support-detail-${t.id}`} key={t.id} className="card scroll-mt-24 p-5" data-testid="support-item">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        {isVerified(t.user.verifiedUntil, now.getTime()) && <span className="inline-flex items-center gap-1 rounded bg-sky-50 px-1.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200" data-testid="support-verified"><BlueTick className="h-3.5 w-3.5" title="" />Doğrulanmış üye</span>}
+        <b>{t.user.name}</b><span className="text-slate-500">{t.user.email}</span><span className="text-slate-500">{formatDate(t.createdAt)}</span>
+        {t.companyId && t.user.company && <span data-testid="support-firm-tag"><PremiumFirmBadge small tier={activeTier(t.user.company) ?? "PROFESYONEL"} /> <b>{t.user.company.name}</b></span>}
+      </div>
+      <h3 className="mt-2 font-bold">{t.subject}</h3>
+      <p className="mt-1 whitespace-pre-line break-words text-sm text-slate-700">{t.message}</p>
+      {t.reply && <div className="mt-3 rounded-xl bg-indigo-50 p-3 text-sm"><b className="text-indigo-900">Önceki yanıt</b><p className="mt-1 whitespace-pre-line text-indigo-950">{t.reply}</p></div>}
+      <form action={replySupport} className="mt-3 space-y-2">
+        <input type="hidden" name="id" value={t.id} /><input type="hidden" name="back" value={back} />
+        <textarea name="reply" rows={3} maxLength={3000} placeholder="Cevabınız (üyeye sitede bildirim olarak gider). Boş bırakıp kapatabilirsiniz." className="input" data-testid="support-reply" />
+        <button className="btn-primary" data-testid="support-send">Cevapla ve kapat</button>
+      </form>
+    </div>
+  );
   return (
     <div className="space-y-6" data-testid="support-admin">
-      <div>
-        <h2 className="mb-3 text-lg font-bold">Bekleyen destek mesajları ({list.length})</h2>
-        {!list.length && <Empty>Bekleyen öncelikli destek mesajı yok</Empty>}
-        <div className="space-y-4">
-          {list.map((t) => (
-            <div key={t.id} className="card p-5" data-testid="support-item">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                {isVerified(t.user.verifiedUntil) && <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-1.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200" data-testid="support-verified"><BlueTick className="h-3.5 w-3.5" title="" />Doğrulanmış üye</span>}
-                <b>{t.user.name}</b><span className="text-slate-500">{t.user.email}</span><span className="text-slate-500">{formatDate(t.createdAt)}</span>
-                {t.companyId && t.user.company && <span data-testid="support-firm-tag"><PremiumFirmBadge small tier={activeTier(t.user.company) ?? "PROFESYONEL"} /> <b>{t.user.company.name}</b></span>}
-              </div>
-              <h3 className="mt-2 font-bold">{t.subject}</h3>
-              <p className="mt-1 whitespace-pre-line break-words text-sm text-slate-700">{t.message}</p>
-              <form action={replySupport} className="mt-3 space-y-2">
-                <input type="hidden" name="id" value={t.id} /><input type="hidden" name="back" value={back} />
-                <textarea name="reply" rows={3} maxLength={3000} placeholder="Cevabınız (üyeye sitede bildirim olarak gider). Boş bırakıp kapatabilirsiniz." className="input" data-testid="support-reply" />
-                <button className="btn-primary" data-testid="support-send">Cevapla ve kapat</button>
-              </form>
-            </div>
+      <section className="card space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 className="text-lg font-bold">Son 4 destek konuşması</h2><p className="text-xs text-slate-500">Bir konuşmaya dokununca mesajının bulunduğu bölüme inersin.</p></div>
+          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">{open.length} bekleyen</span>
+        </div>
+        {!recent.length && <p className="text-sm text-slate-500">Bekleyen destek mesajı yok.</p>}
+        <div className="divide-y divide-slate-100">
+          {recent.map((t) => (
+            <a key={t.id} href={`#support-detail-${t.id}`} className="flex min-w-0 items-center gap-3 py-3 hover:text-indigo-700">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-black text-indigo-700">{(t.user.name || "?").slice(0,1).toLocaleUpperCase("tr-TR")}</span>
+              <span className="min-w-0 flex-1"><b className="block truncate text-sm">{t.subject}</b><span className="block truncate text-xs text-slate-500">{t.user.name} · {excerpt(t.message, 90)}</span></span>
+              <span className="shrink-0 text-[11px] text-slate-400">{formatDate(t.createdAt)}</span><span aria-hidden className="text-slate-400">↓</span>
+            </a>
           ))}
         </div>
+      </section>
+      <div className="space-y-4">
+        {recent.map(renderTicket)}
       </div>
+      {older.length > 0 && (
+        <details className="card group p-4">
+          <summary className="cursor-pointer list-none font-bold">Diğer bekleyen konuşmalar ({older.length}) <span className="float-right text-slate-400 group-open:rotate-180">⌄</span></summary>
+          <div className="mt-4 space-y-4">{older.map(renderTicket)}</div>
+        </details>
+      )}
       {done.length > 0 && (
         <div>
-          <h2 className="mb-3 text-lg font-bold">Son cevaplananlar</h2>
+          <h2 className="mb-3 text-lg font-bold">Son cevaplanan 4 konuşma</h2>
           <div className="card divide-y divide-slate-100 text-sm">
             {done.map((t) => <div key={t.id} className="flex flex-wrap gap-x-3 p-3"><b>{t.user.name}</b><span>{t.subject}</span>{!t.reply && <span className="text-slate-400">(cevapsız kapatıldı)</span>}</div>)}
           </div>
