@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SUPPORT_EMAIL } from "@/config/site";
-import { sendMail } from "@/lib/mail";
+import { sendMail, sendMailDetailed } from "@/lib/mail";
 import { buildPetition, petitionToHtml, type PetitionInput, type PetitionRequestType } from "@/lib/petition";
 import { buildPetitionPdf } from "@/lib/petition-pdf";
 import { structureWithAI } from "@/lib/petition-ai";
@@ -94,14 +94,15 @@ export async function POST(request: NextRequest) {
     `Firma: ${input.companyName}`, `Talep tutarı: ${text(input.amount) || "Belirtilmedi"}`,
     `İl/İlçe: ${input.city}`, "", "Dilekçe:", petition,
   ].join("\n");
-  const [userMailed, supportMailed] = await Promise.all([
-    sendMail(input.email, subject, petition, { html, attachments, force: true }),
+  const [userMailResult, supportMailed] = await Promise.all([
+    sendMailDetailed(input.email, subject, petition, { html, attachments, force: true }),
     sendMail(SUPPORT_EMAIL, `Yeni dilekçe: ${input.fullName}`, supportText, { html, attachments, force: true }),
   ]);
   await saveComplaint(input, petition);
   return NextResponse.json({
-    ok: true, petition, aiUsed, mailed: userMailed,
+    ok: true, petition, aiUsed, mailed: userMailResult.ok,
+    mailError: userMailResult.ok ? null : userMailResult.error ?? "E-posta gönderimi başarısız oldu.",
     supportMailed,
-    notice: userMailed ? "Dilekçeniz e-posta adresinize gönderildi." : "Dilekçe hazırlandı ancak e-posta gönderilemedi. Metni bu sayfadan kullanabilirsiniz.",
+    notice: userMailResult.ok ? "Dilekçeniz e-posta adresinize gönderildi." : "Dilekçe hazırlandı ancak e-posta gönderilemedi. Metni bu sayfadan kullanabilirsiniz.",
   });
 }
