@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0876b8"/><stop offset=".55" stop-color="#72c9ed"/><stop offset="1" stop-color="#e9bd69"/></linearGradient>
+<linearGradient id="forest" x2="0" y2="1"><stop stop-color="#356d38"/><stop offset="1" stop-color="#071b13"/></linearGradient>
+<linearGradient id="fur" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d8d9d3"/><stop offset="1" stop-color="#9fa9a5"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#fff6ce" stop-opacity=".9"/><stop offset="1" stop-color="#fff6ce" stop-opacity="0"/></radialGradient>
+<filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="600" height="900" fill="#07090e"/>
+<rect y="0" width="600" height="72" fill="#07090e"/><path d="M0 71H600" stroke="#dc2626" stroke-width="2"/>
+<circle cx="35" cy="36" r="6" fill="#dc2626"/><text x="55" y="43" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="#e2e8f0">İFŞA ŞİKAYETVAR</text>
+<rect y="73" width="600" height="597" fill="url(#sky)"/><circle cx="448" cy="220" r="220" fill="url(#sun)"/>
+<path d="M0 370Q90 300 170 370T330 355T600 330V670H0Z" fill="#6d9c51"/>
+<path d="M0 460Q120 390 240 460T480 435T600 455V670H0Z" fill="url(#forest)"/>
+<path d="M0 90Q80 90 115 180L145 390 0 470Z" fill="#392c1b"/><path d="M0 90Q110 110 150 240" fill="none" stroke="#6d4b2d" stroke-width="22"/>
+<g fill="#1c552d"><circle cx="45" cy="145" r="65"/><circle cx="135" cy="125" r="70"/><circle cx="545" cy="125" r="90"/><circle cx="480" cy="90" r="75"/></g>
+<g fill="#438b3f"><circle cx="40" cy="215" r="44"/><circle cx="130" cy="205" r="48"/><circle cx="550" cy="220" r="60"/></g>
+<ellipse cx="305" cy="632" rx="175" ry="26" fill="#000" opacity=".4" filter="url(#shadow)"/>
+<!-- rabbit ears -->
+<path d="M235 355Q170 190 190 110Q205 70 230 118Q275 215 278 360Z" fill="url(#fur)" stroke="#aeb9b6" stroke-width="5"/>
+<path d="M207 270Q190 155 204 125Q225 190 246 285Z" fill="#d98d91"/>
+<path d="M315 350Q305 180 365 110Q395 83 401 132Q402 245 354 365Z" fill="url(#fur)" stroke="#aeb9b6" stroke-width="5"/>
+<path d="M337 275Q348 170 375 135Q377 220 354 300Z" fill="#d98d91"/>
+<!-- body -->
+<ellipse cx="302" cy="525" rx="150" ry="165" fill="url(#fur)" stroke="#aeb9b6" stroke-width="5"/>
+<ellipse cx="302" cy="585" rx="113" ry="90" fill="#f3f2e9"/>
+<path d="M205 500Q175 555 205 600Q245 635 310 590Q345 560 320 525Q278 480 205 500Z" fill="#d8d9d3"/>
+<ellipse cx="300" cy="405" rx="115" ry="112" fill="url(#fur)" stroke="#aeb9b6" stroke-width="5"/>
+<ellipse cx="260" cy="395" rx="22" ry="29" fill="#fff"/><ellipse cx="340" cy="395" rx="22" ry="29" fill="#fff"/>
+<ellipse cx="266" cy="401" rx="10" ry="17" fill="#352b24"/><ellipse cx="334" cy="401" rx="10" ry="17" fill="#352b24"/>
+<circle cx="270" cy="394" r="5" fill="#fff"/><circle cx="338" cy="394" r="5" fill="#fff"/>
+<ellipse cx="300" cy="442" rx="18" ry="13" fill="#cf8580"/>
+<path d="M300 454Q285 477 265 462M300 454Q315 477 335 462" fill="none" stroke="#66544b" stroke-width="5" stroke-linecap="round"/>
+<path d="M206 515Q260 560 300 535Q350 510 396 545" fill="none" stroke="#b5bdb8" stroke-width="17" stroke-linecap="round"/>
+<!-- little forest creatures -->
+<g transform="translate(42 435)"><ellipse cx="45" cy="65" rx="42" ry="48" fill="#b97737"/><circle cx="45" cy="35" r="32" fill="#d18d4a"/><path d="M20 15L10 -10 35 5M60 5L83 -8 75 20" fill="#a45e2d"/><circle cx="34" cy="33" r="5"/><circle cx="57" cy="33" r="5"/><ellipse cx="46" cy="48" rx="8" ry="5" fill="#36241b"/></g>
+<g transform="translate(480 470)"><ellipse cx="42" cy="55" rx="36" ry="44" fill="#9a795c"/><circle cx="42" cy="30" r="28" fill="#b79878"/><circle cx="31" cy="28" r="5"/><circle cx="53" cy="28" r="5"/><ellipse cx="42" cy="42" rx="7" ry="5" fill="#46372e"/></g>
+<g transform="translate(440 205)"><path d="M0 40Q55 -20 110 35Q70 110 10 80Z" fill="#c52d23"/><path d="M35 45Q55 -5 80 12L67 55Z" fill="#f5c24e"/><circle cx="67" cy="35" r="5" fill="#171717"/></g>
+<!-- title -->
+<rect x="0" y="660" width="600" height="240" fill="#07090e"/>
+<text x="38" y="716" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" letter-spacing="1" fill="#e2e8f0">BIG BUCK</text>
+<text x="38" y="765" font-family="Arial,Helvetica,sans-serif" font-size="53" font-weight="900" letter-spacing="1" fill="#dc2626">BUNNY</text>
+<path d="M38 785H562" stroke="#dc2626" stroke-width="2"/>
+<text x="38" y="837" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="900" fill="#dc2626">İFŞA TV</text>
+<text x="40" y="861" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#e2e8f0">ifsasikayetvar.com</text>
+<text x="40" y="888" font-family="Arial,Helvetica,sans-serif" font-size="15" font-style="italic" fill="#e2e8f0">Gerçeğin sesi</text>
+</svg>
