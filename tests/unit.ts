@@ -7,7 +7,7 @@ import { hashPassword, verifyPassword } from "../src/lib/password";
 import { sanitizeImage } from "../src/lib/image";
 import { sniffVideo } from "../src/lib/media";
 import { turnstileEnabled, verifyTurnstile } from "../src/lib/turnstile";
-import { mailEnabled, mailProvider, sendMail } from "../src/lib/mail";
+import { mailEnabled, mailProvider, parseMailFrom, sendMail, sendMailDetailed } from "../src/lib/mail";
 import { hmacHex, randomToken, safeEqual, sha256Hex } from "../src/lib/util";
 import { canInteract } from "../src/lib/access";
 import { checkClaimDomain, websiteDomain } from "../src/lib/domain";
@@ -124,6 +124,12 @@ async function main() {
   globalThis.fetch = realFetch;
   delete process.env.TURNSTILE_SECRET; delete process.env.TURNSTILE_SITEKEY;
 
+  // E-posta gönderen adres ayrıştırması
+  const parsedFrom = parseMailFrom("İfşa Şikayetvar Destek <destek@ifsasikayetvar.com>");
+  ok("E-posta gönderen: görünen ad ve adres ayrılır", parsedFrom.name === "İfşa Şikayetvar Destek" && parsedFrom.email === "destek@ifsasikayetvar.com");
+  const malformedFrom = parseMailFrom("geçersiz gönderen");
+  ok("E-posta gönderen: bozuk biçimde güvenli varsayılan ad kullanılır", malformedFrom.name === "İfşa Şikayetvar" && malformedFrom.email === "geçersiz gönderen");
+
   // E-posta soyutlaması / şalter
   delete process.env.EMAIL_ENABLED; delete process.env.MAIL_PROVIDER; delete process.env.RESEND_API_KEY; delete process.env.BREVO_API_KEY;
   ok("E-posta: varsayılan KAPALI, sendMail false döner", !mailEnabled() && mailProvider() === null && (await sendMail("a@b.com", "x", "y")) === false);
@@ -132,7 +138,7 @@ async function main() {
   process.env.BREVO_API_KEY = "test-brevo-key";
   ok("E-posta: Brevo anahtarı varsa Brevo seçilir", mailProvider() === "brevo");
   const realMailFetch = globalThis.fetch;
-  let brevoRequest = "";
+  let brevoRequest = "";\n  let brevoCalls = 0;
   globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
     brevoRequest = String(url) + " " + String(init?.headers && (init.headers as Record<string, string>)["api-key"]) + " " + String(init?.body);
     return new Response(null, { status: 201 });
