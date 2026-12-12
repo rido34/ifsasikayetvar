@@ -5,7 +5,6 @@ import { sendMail } from "@/lib/mail";
 import { buildPetition, type PetitionInput, type PetitionRequestType } from "@/lib/petition";
 import { structureWithAI } from "@/lib/petition-ai";
 
-export const runtime = "edge";
 
 const REQUEST_TYPES: PetitionRequestType[] = ["refund", "replace", "repair", "price_reduction", "other"];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
