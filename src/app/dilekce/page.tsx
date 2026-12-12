@@ -103,9 +103,15 @@ export default function PetitionPage() {
       for (const file of chosen) {
         const data = new FormData(); data.append("file", file);
         const response = await fetch("/api/petition/evidence", { method: "POST", headers: { "x-petition-owner": ownerKey }, body: data });
-        const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error(result.error || file.name + " yüklenemedi.");
-        added.push({ key: result.key, name: result.name, size: result.size, type: result.type });
+        const result: unknown = await response.json().catch(() => null);
+        const resultRecord = result && typeof result === "object" ? result as Record<string, unknown> : {};
+        if (!response.ok || resultRecord.ok !== true) {
+          throw new Error(typeof resultRecord.error === "string" ? resultRecord.error : file.name + " yüklenemedi.");
+        }
+        if (typeof resultRecord.key !== "string" || typeof resultRecord.name !== "string" || typeof resultRecord.size !== "number" || typeof resultRecord.type !== "string") {
+          throw new Error(file.name + ": Sunucudan geçersiz dosya yanıtı geldi.");
+        }
+        added.push({ key: resultRecord.key, name: resultRecord.name, size: resultRecord.size, type: resultRecord.type });
       }
       setEvidence(old => [...old, ...added]);
     } catch (e) { setError(e instanceof Error ? e.message : "Belge yüklenemedi."); }
