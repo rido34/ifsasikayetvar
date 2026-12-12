@@ -28,6 +28,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
           <Link href="/" className="inline-flex items-center gap-2 font-semibold transition hover:text-emerald-700">← Ana sayfaya dön</Link>
           <span className="rounded-full border border-white/80 bg-white/70 px-3 py-1.5 font-medium shadow-sm">İFŞA ŞİKAYETVAR · Güvenli alan</span>
         </div>
+        <div className="mb-5 flex justify-end"><Link href="/dilekce" className="rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-rose-700 shadow-sm hover:bg-rose-50">Dilekçemi hazırla →</Link></div>
         {user && !canInteract(user) ? (
           <div className="rounded-2xl border border-amber-200 bg-white/90 p-6 text-sm shadow-xl shadow-slate-900/5 sm:p-8">
             <h1 className="text-xl font-extrabold text-slate-900">E-posta doğrulaması gerekiyor</h1>
