@@ -15,7 +15,11 @@ function emailBinding(): EmailBinding | null {
 }
 export function mailProvider(force = false): MailProvider | null {
   if (!force && env("EMAIL_ENABLED") !== "true") return null;
-  if (env("MAIL_PROVIDER") === "log") return "log";
+  const preferred = env("MAIL_PROVIDER");
+  if (preferred === "log") return "log";
+  if (preferred === "brevo" && env("BREVO_API_KEY")) return "brevo";
+  if (preferred === "resend" && env("RESEND_API_KEY")) return "resend";
+  if (preferred === "binding" && emailBinding()) return "binding";
   if (emailBinding()) return "binding";
   if (env("BREVO_API_KEY")) return "brevo";
   if (env("RESEND_API_KEY")) return "resend";
