@@ -118,6 +118,32 @@ function videosFromFeed(xml: string): YouTubeChannelVideo[] {
 }
 
 export async function getYouTubeChannelVideos(): Promise<YouTubeChannelVideo[]> {
+  try {
+    const cachedRes = await fetch("https://ifsasikayetvar.com/yt-feed", {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (cachedRes.ok) {
+      const payload = (await cachedRes.json()) as {
+        videos?: Array<{ id?: string; title?: string; publishedAt?: string }>;
+      };
+      const list = (payload.videos || [])
+        .filter((v) => Boolean(v?.id && v?.title))
+        .map((v) => {
+          const t = v.publishedAt ? Date.parse(v.publishedAt) : NaN;
+          return {
+            id: String(v.id),
+            title: String(v.title),
+            description: "",
+            publishedAt: Number.isNaN(t) ? "" : new Date(t).toISOString(),
+          };
+        });
+      if (list.length) return list;
+    }
+  } catch (error) {
+    console.warn("[IFSA-TV] yt-feed isteği başarısız:", error);
+  }
+
   let html = "";
   let pageVideos: YouTubeChannelVideo[] = [];
   let channelId: string | null = null;
