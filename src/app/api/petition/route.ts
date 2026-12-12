@@ -56,7 +56,9 @@ export async function POST(request: NextRequest) {
   const input: PetitionInput = { ...raw, fullName:text(raw.fullName), tckn:text(raw.tckn), address:text(raw.address), phone:text(raw.phone), email:text(raw.email), companyName:text(raw.companyName), companyAddress:text(raw.companyAddress), subject:text(raw.subject), story:text(raw.story), city:text(raw.city), referenceNo:text(raw.referenceNo), amount:text(raw.amount), evidence:Array.isArray(raw.evidence)?raw.evidence.filter((v):v is string=>typeof v==="string").slice(0,5):[] };
   const user = await currentUser().catch(()=>null);
   const token = ownerToken(request);
-  const keys = Array.isArray((raw as any).evidenceFiles) ? (raw as any).evidenceFiles.filter((v:unknown):v is string=>typeof v==="string").slice(0,5) : [];
+  const rawRecord = raw as Record<string, unknown>;
+  const rawEvidenceFiles = rawRecord.evidenceFiles;
+  const keys = Array.isArray(rawEvidenceFiles) ? rawEvidenceFiles.filter((v: unknown): v is string => typeof v === "string").slice(0, 5) : [];
   if (keys.length !== input.evidence?.length || (keys.length && !token)) return NextResponse.json({ok:false,error:"Ek belgeler doğrulanamadı."},{status:400});
   const objects: {key:string;name:string;bytes:Uint8Array;type:string}[] = [];
   let evidenceBytes = 0;
