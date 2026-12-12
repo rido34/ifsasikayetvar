@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <div className="text-lg font-extrabold"><SiteWordmark /></div>
+          <Link href="/" aria-label="İFŞA ana sayfa" className="inline-flex rounded-xl outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand-600"><span className="text-lg font-extrabold"><SiteWordmark /></span></Link>
           <p className="mt-2 text-sm text-slate-500">{SITE_TAGLINE}</p>
           <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-slate-500">Sosyal medyalarımız</p>
           <SocialLinks className="mt-2 flex-wrap" />
