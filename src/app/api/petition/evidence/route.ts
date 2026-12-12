@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   if (file.size <= 0 || file.size > MAX_FILE) return json({ok:false,error:"Her dosya en fazla 5 MB olabilir."},413);
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!validBytes(file.type,bytes)) return json({ok:false,error:"Dosyanın içeriği uzantı veya türüyle eşleşmiyor."},415);
-  const existing = await bucket().list({ prefix:"petition-evidence/", limit:1000 });
+  const existing = await bucket().list({ prefix:"petition-evidence/", limit:1000, include:["customMetadata"] });
   const ownerObjects = existing.objects.filter(o => user ? o.customMetadata?.userId===user.id : o.customMetadata?.ownerToken===token);
   if (ownerObjects.length >= 5) return json({ok:false,error:"En fazla 5 belge yükleyebilirsiniz."},400);
   const total = ownerObjects.reduce((n,o)=>n+o.size,0);
@@ -50,8 +50,9 @@ export async function DELETE(req: NextRequest) {
   const token = ownerToken(req);
   if (!token) return json({ok:false,error:"Güvenli yükleme anahtarı geçersiz."},400);
   const user = await currentUser().catch(()=>null);
-  const body = await req.json().catch(()=>({}));
-  const key = typeof body.key === "string" ? body.key : "";
+  const body: unknown = await req.json().catch(()=>({}));
+  const bodyRecord = body && typeof body === "object" ? body as Record<string, unknown> : {};
+  const key = typeof bodyRecord.key === "string" ? bodyRecord.key : "";
   const obj = await owned(key,token,user?.id||null);
   if (!obj) return json({ok:false,error:"Belge bulunamadı veya erişim izniniz yok."},404);
   await bucket().delete(key);
