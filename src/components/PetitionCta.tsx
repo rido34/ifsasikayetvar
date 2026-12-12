@@ -18,13 +18,13 @@ export default function PetitionCta() {
           <span className="relative">Dilekçemi Hazırla <span aria-hidden="true">→</span></span>
         </Link>
       </div>
-      <style jsx global>{'
+      <style jsx global>{`
         @keyframes petition-cta-shine { 0% { transform: translateX(-160%) skewX(-20deg); } 55%, 100% { transform: translateX(460%) skewX(-20deg); } }
         @keyframes petition-cta-glow { 0%, 100% { box-shadow: 0 8px 24px rgba(220,38,38,.25), 0 0 0 0 rgba(220,38,38,.12); } 50% { box-shadow: 0 10px 32px rgba(220,38,38,.42), 0 0 28px 4px rgba(220,38,38,.12); } }
         .petition-cta-button { animation: petition-cta-glow 3s ease-in-out infinite; }
         .petition-cta-shine { animation: petition-cta-shine 3s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .petition-cta-button, .petition-cta-shine, .petition-cta-button > span:first-child { animation: none !important; } }
-      '}</style>
+      `}</style>
     </section>
   );
 }
