@@ -83,8 +83,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <PetitionCta />
       <PulseBoard />
+      <PetitionCta />
       <TvShowcase />
       <HomeFilmCarousel films={filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5)} />
       <GlobalAdRails />
