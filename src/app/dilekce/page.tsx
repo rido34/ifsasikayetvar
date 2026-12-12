@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type FormState = {
   fullName: string; tckn: string; phone: string; email: string; address: string;
@@ -47,7 +48,7 @@ export default function PetitionPage() {
   return (
     <main className="min-h-screen bg-[#080d18] px-4 py-9 text-white sm:py-14">
       <div className="mx-auto max-w-4xl">
-        <a href="/" className="text-sm text-slate-400 hover:text-white">← Ana sayfa</a>
+        <Link href="/" className="text-sm text-slate-400 hover:text-white">← Ana sayfa</Link>
         <header className="mb-8 mt-5">
           <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-300">İFŞA ŞİKAYETVAR · TÜKETİCİ DESTEĞİ</span>
           <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Şikâyet Dilekçesi Üretici</h1>
