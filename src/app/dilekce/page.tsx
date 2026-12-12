@@ -20,6 +20,7 @@ export default function PetitionPage() {
   const [form, setForm] = useState<FormState>(initial);
   const [petition, setPetition] = useState("");
   const [notice, setNotice] = useState("");
+  const [mailed, setMailed] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const update = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
@@ -27,9 +28,49 @@ export default function PetitionPage() {
     event.preventDefault(); setBusy(true); setError(""); setNotice(""); setPetition("");
     try {
       const response = await fetch("/api/petition", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const data = (await response.json()) as { ok?: boolean; error?: string; petition?: string; notice?: string };
+      const data = (await response.json()) as { ok?: boolean; error?: string; petition?: string; notice?: string; mailed?: boolean };
       if (!response.ok || !data.ok || typeof data.petition !== "string") throw new Error(data.error || "Dilekçe hazırlanamadı.");
-      setPetition(data.petition); setNotice(data.notice || "Dilekçe hazırlandı.");
+      setPetition(data.petition); setNotice(data.notice || "Dilekçe hazırlandı."); setMailed(data.mailed === true);
+    } catch (e) { setError(e instanceof Error ? e.message : "Bir hata oluştu."); }
+    finally { setBusy(false); }
+  };
+  const copy = async () => { await navigator.clipboard.writeText(petition); setNotice("Dilekçe panoya kopyalandı."); };
+  const download = () => {
+    sessionStorage.setItem("petitionText", petition);
+    window.location.href = "/dilekce/yazdir";
+  }; client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+type FormState = {
+  fullName: string; tckn: string; phone: string; email: string; address: string;
+  companyName: string; companyAddress: string; city: string; subject: string; story: string;
+  amount: string; purchaseDate: string; referenceNo: string;
+  requestType: "refund" | "replace" | "repair" | "price_reduction" | "other";
+};
+const initial: FormState = {
+  fullName: "", tckn: "", phone: "", email: "", address: "", companyName: "",
+  companyAddress: "", city: "", subject: "", story: "", amount: "", purchaseDate: "",
+  referenceNo: "", requestType: "refund",
+};
+const fields = "w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20";
+
+export default function PetitionPage() {
+  const [form, setForm] = useState<FormState>(initial);
+  const [petition, setPetition] = useState("");
+  const [notice, setNotice] = useState("");
+  const [mailed, setMailed] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const update = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault(); setBusy(true); setError(""); setNotice(""); setPetition("");
+    try {
+      const response = await fetch("/api/petition", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const data = (await response.json()) as { ok?: boolean; error?: string; petition?: string; notice?: string; mailed?: boolean };
+      if (!response.ok || !data.ok || typeof data.petition !== "string") throw new Error(data.error || "Dilekçe hazırlanamadı.");
+      setPetition(data.petition); setNotice(data.notice || "Dilekçe hazırlandı."); setMailed(data.mailed === true);
     } catch (e) { setError(e instanceof Error ? e.message : "Bir hata oluştu."); }
     finally { setBusy(false); }
   };
@@ -92,9 +133,9 @@ export default function PetitionPage() {
           <button disabled={busy} className="mt-7 w-full rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-5 py-4 font-bold text-white shadow-lg shadow-rose-950/30 transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">{busy ? "Dilekçeniz hazırlanıyor..." : "Dilekçemi Hazırla"}</button>
         </form> : <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Dilekçeniz hazır</h2><span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">Taslak oluşturuldu</span></div>
-          {notice && <p className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">{notice}</p>}
+          {notice && <p role="status" className={`mt-4 rounded-xl border p-3 text-sm ${mailed ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-rose-500/30 bg-rose-500/10 text-rose-200"}`}>{notice}</p>}
           <pre className="mt-5 max-h-[65vh] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-700 bg-slate-950 p-4 text-xs leading-6 text-slate-200 sm:p-6 sm:text-sm">{petition}</pre>
-          <div className="mt-5 flex flex-wrap gap-3"><button onClick={copy} className="rounded-xl bg-slate-700 px-5 py-3 text-sm font-bold hover:bg-slate-600">Kopyala</button><button onClick={download} className="rounded-xl bg-slate-700 px-5 py-3 text-sm font-bold hover:bg-slate-600">İndir</button><button onClick={() => { setPetition(""); setNotice(""); }} className="rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800">Yeni dilekçe</button></div>
+          <div className="mt-5 flex flex-wrap gap-3"><button onClick={copy} className="rounded-xl bg-slate-700 px-5 py-3 text-sm font-bold hover:bg-slate-600">Kopyala</button><button onClick={download} className="rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-500">PDF İndir</button><button onClick={() => { setPetition(""); setNotice(""); }} className="rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800">Yeni dilekçe</button></div>
           <p className="mt-5 text-sm text-slate-400">Bu dilekçe bir taslaktır, hukuki danışmanlık niteliği taşımaz.</p>
         </section>}
         <p className="mt-6 text-center text-xs leading-5 text-slate-500">Bu dilekçe bir taslaktır, hukuki danışmanlık niteliği taşımaz. Göndermeden önce bilgilerinizi ve belgelerinizi kontrol edin.</p>
