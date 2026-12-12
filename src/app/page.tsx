@@ -22,6 +22,7 @@ import GundemTeaser from "@/components/GundemTeaser";
 import SocialLinks from "@/components/SocialLinks";
 import HomeFilmCarousel from "@/components/HomeFilmCarousel";
 import { getFilmCatalog } from "@/lib/film-catalog";
+import PetitionCta from "@/components/PetitionCta";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -82,6 +83,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <PetitionCta />
       <PulseBoard />
       <TvShowcase />
       <HomeFilmCarousel films={filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5)} />
