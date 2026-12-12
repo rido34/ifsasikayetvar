@@ -150,6 +150,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
           <span title={formatDate(c.createdAt)}>{timeAgo(c.createdAt)}</span>
         </div>
         <div className="mt-6 whitespace-pre-line leading-relaxed text-slate-800">{c.body}</div>
+        <div className="mt-5"><Link href="/dilekce" className="inline-flex rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-100">Dilekçemi hazırla →</Link></div>
         <Attachments items={c.attachments} />
         {c.piiMasked && <p className="mt-4 text-xs text-slate-400">🔒 Kişisel veriler otomatik olarak gizlenmiştir.</p>}
         {c.resolved && c.rating && (
