@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { appUrl, pageAlternates } from "@/config/site";
+import { pageAlternates } from "@/config/site";
 import { blogArticle, relatedBlogArticles } from "@/lib/rawdb";
 
 export const dynamic = "force-dynamic";
