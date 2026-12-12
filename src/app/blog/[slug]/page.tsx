@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await blogArticle(slug);
   if (!article) return { title: "Yazı bulunamadı" };
   const path = `/blog/${article.slug}`;
-  const pageTitle = article.title.replace(/\\s*\\|\\s*İfşa Şikayetvar(?:\\s*\\|\\s*İfşa Şikayetvar)*$/i, "").trim();
+  const pageTitle = article.title.replace(/\s*\|\s*İfşa Şikayetvar(?:\s*\|\s*İfşa Şikayetvar)*$/i, "").trim();
   return {
     title: pageTitle,
     description: article.description,
