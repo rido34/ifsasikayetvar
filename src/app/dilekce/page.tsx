@@ -128,9 +128,15 @@ export default function PetitionPage() {
     event.preventDefault(); setBusy(true); setError(""); setNotice(""); setPetition(""); setMailError("");
     try {
       const response = await fetch("/api/petition", { method: "POST", headers: { "Content-Type": "application/json", "x-petition-owner": ownerKey }, body: JSON.stringify({ ...form, evidence: evidence.map(f => f.name), evidenceFiles: evidence.map(f => f.key) }) });
-      const data = await response.json();
-      if (!response.ok || !data.ok || typeof data.petition !== "string") throw new Error(data.error || "Dilekçe hazırlanamadı.");
-      setPetition(data.petition); setNotice(data.notice || "Dilekçe hazırlandı."); setMailed(data.mailed === true); setMailError(typeof data.mailError === "string" ? data.mailError : "");
+      const data: unknown = await response.json().catch(() => null);
+      const dataRecord = data && typeof data === "object" ? data as Record<string, unknown> : {};
+      if (!response.ok || dataRecord.ok !== true || typeof dataRecord.petition !== "string") {
+        throw new Error(typeof dataRecord.error === "string" ? dataRecord.error : "Dilekçe hazırlanamadı.");
+      }
+      setPetition(dataRecord.petition);
+      setNotice(typeof dataRecord.notice === "string" ? dataRecord.notice : "Dilekçe hazırlandı.");
+      setMailed(dataRecord.mailed === true);
+      setMailError(typeof dataRecord.mailError === "string" ? dataRecord.mailError : "");
     } catch (e) { setError(e instanceof Error ? e.message : "Bir hata oluştu."); }
     finally { setBusy(false); }
   };
