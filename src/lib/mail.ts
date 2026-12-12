@@ -35,7 +35,7 @@ export function parseMailFrom(value: string): { name: string; email: string } {
   if (match) {
     const name = match[1].trim();
     const email = match[2].trim();
-    if (name && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return { name, email };
+    if (name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { name, email };
   }
   return { name: "İfşa Şikayetvar", email: value };
 }
