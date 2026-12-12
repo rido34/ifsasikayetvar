@@ -40,11 +40,13 @@ export default function FilmCatalogManager({ initialFilms }: { initialFilms: Fil
       setSavedSnapshot(JSON.stringify(filmsToSave));
       setSelected([]);
       setMessageTone("success");
-      setMessage(`${data.count ?? filmsToSave.length} film ayarı kaydedildi.`);
+      setMessage("Kaydedildi");
+      setTimeout(() => setMessage(""), 10_000);
       return true;
     } catch (error) {
       setMessageTone("error");
       setMessage(error instanceof Error ? error.message : "Beklenmeyen hata.");
+      setTimeout(() => setMessage(""), 10_000);
       return false;
     } finally { setBusy(false); }
   }
