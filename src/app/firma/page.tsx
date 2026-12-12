@@ -1,25 +1,25 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { appUrl, pageAlternates, SITE_NAME } from "@/config/site";
+import { appUrl, pageAlternates } from "@/config/site";
 import JsonLd from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: `Firma Rehberi ve Şikâyetleri | ${SITE_NAME}`,
+  title: "Firma Rehberi ve Şikâyetleri",
   description: "Firmaları alfabetik sırayla veya haklarında yayımlanan şikâyet sayısına göre inceleyin. Firma profillerine, müşteri deneyimlerine ve çözüm oranlarına ulaşın.",
   alternates: pageAlternates("/firma"),
 };
 
 export default async function FirmsIndexPage() {
   const rows = await db.company.findMany({
-    where: { slug: { not: "misafir-firma-onay-bekliyor", notIn: [] } },
+    where: { slug: { notIn: ["misafir-firma-onay-bekliyor", "diger", "https-www-mobilbahis9332-com"] } },
     select: {
       id: true, name: true, slug: true, claimed: true,
       _count: { select: { complaints: { where: { status: "APPROVED", isSample: false } } } },
     },
   });
-  const firms = rows.filter((f) => f.slug !== "misafir-firma-onay-bekliyor" && !f.slug.startsWith("ornek-demo-"));
+  const firms = rows.filter((f) => !["misafir-firma-onay-bekliyor", "diger", "https-www-mobilbahis9332-com"].includes(f.slug) && !f.slug.startsWith("ornek-demo-"));
   const alphabetical = [...firms].sort((a, b) => a.name.localeCompare(b.name, "tr"));
   const popular = [...firms].sort((a, b) => b._count.complaints - a._count.complaints || a.name.localeCompare(b.name, "tr"));
   const base = appUrl().replace(/\/$/, "");

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Blog — Tüketici Hakları ve Şikâyet Rehberleri",
   description: "Tüketici hakları, para iadesi, banka, kargo, kira ve hizmet sorunları hakkında güncel rehberler.",
   alternates: pageAlternates("/blog"),
-  openGraph: { type: "website", title: "Blog — İfşa Şikayetvar", description: "Tüketici hakları ve şikâyet rehberleri.", url: "/blog" },
+  openGraph: { type: "website", title: "Blog — Tüketici Hakları ve Şikâyet Rehberleri", description: "Tüketici hakları ve şikâyet rehberleri.", url: "/blog" },
 };
 
 type Props = { searchParams: Promise<{ kategori?: string; sayfa?: string }> };

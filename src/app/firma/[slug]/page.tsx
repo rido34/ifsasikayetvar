@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     db.complaint.count({ where: { companyId: f.id, status: "APPROVED", isSample: false, resolved: true } }),
   ]);
   const rate = total ? Math.round((resolved / total) * 100) : 0;
-  const title = `${f.name} Şikayetleri ve Yorumları | ${SITE_NAME}`;
+  const title = `${f.name} Şikayetleri ve Yorumları`;
   const description = excerpt(`${f.name} hakkında ${total} yayınlanmış şikâyet. Çözüm oranı %${rate}. Firma yanıtlarını, müşteri deneyimlerini ve güncel şikâyetleri inceleyin.`, 155);
   return {
     title, description, alternates: pageAlternates(`/firma/${f.slug}`),

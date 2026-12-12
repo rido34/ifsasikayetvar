@@ -22,7 +22,7 @@ import { canInteractWithComplaint } from "@/lib/sample-content";
 import { adminNotifyEmail, REMOVAL_REASONS, REPORT_REASONS, SITE_NAME } from "@/config/site";
 import type { FormState } from "./auth";
 
-export async function uniqueCompanySlug(name: string) {
+function isBlockedCompanyName(name: string): boolean {\n  const normalized = normalizeTr(name).toLowerCase();\n  const urlLike = /(?:https?:\\/\\/|www\\.|[a-z0-9-]+\\.(?:com|net|org|biz|info|xyz|bet|casino|co|io)(?:\\/|$))/i.test(name) || /[/:]/.test(name);\n  const gambling = /(?:^|[^a-z0-9])(bahis|bahse|bet|casino|kumar|slot|iddaa|poker|rulet|mobilbahis|betting|gambling)(?:[^a-z0-9]|[0-9]|$)/i.test(normalized);\n  return urlLike || gambling;\n}\n\nexport async function uniqueCompanySlug(name: string) {
   const base = slugify(name);
   let slug = base;
   for (let i = 2; await db.company.findUnique({ where: { slug } }); i++) slug = `${base}-${i}`;
@@ -82,7 +82,7 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
     if (!(await db.company.findUnique({ where: { id: companyId } }))) return { error: "Firma bulunamadı." };
   } else {
     const name = d.newCompany || "";
-    if (name.length < 2) return { error: "Bir firma seçin veya yeni firma adını yazın." };
+    if (name.length < 2) return { error: "Bir firma seçin veya yeni firma adını yazın." };\n    if (isBlockedCompanyName(name)) return { error: "Firma adı URL, bahis veya kumar sitesi ifadesi içeremez." };
     const existing = await db.company.findFirst({ where: { nameNorm: normalizeTr(name) } });
     if (!existing && !user) {
       guestCompanyName = name;

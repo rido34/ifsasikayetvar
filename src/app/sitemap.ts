@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...d.categories.map((c) => ({ url: `${base}/kategori/${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.7 })),
     // Yalnızca verisi olan haftalar (boş haftalar noindex)
     ...weeks.map((w) => { const end = weekRange(w).end; return { url: `${base}/haftalik/${w.slug}`, lastModified: end.getTime() > Date.now() ? home : end, changeFrequency: "weekly" as const, priority: 0.6 }; }),
-    ...d.companies.map((c) => ({ url: `${base}/firma/${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.7 })),
+    ...d.companies.filter((c) => c.slug !== "diger" && c.slug !== "https-www-mobilbahis9332-com").map((c) => ({ url: `${base}/firma/${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.7 })),
     ...d.complaints.map((c) => ({ url: `${base}/sikayet/${c.id}`, lastModified: when(c.at), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...blogs.map((a) => ({ url: `${base}/blog/${a.slug}`, lastModified: when(a.publishedAt), changeFrequency: "monthly" as const, priority: 0.65 })),
   ];

@@ -7,7 +7,7 @@ import HomeFilmCarousel from "@/components/HomeFilmCarousel";
 import { getFilmCatalog } from "@/lib/film-catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "İFŞA TV | İfşa Şikayetvar", description: "İFŞA TV yayın merkezi. Gündem, tüketici rehberi ve dosya yayınları." };
+export const metadata = { title: "İFŞA TV", description: "İFŞA TV yayın merkezi. Gündem, tüketici rehberi ve dosya yayınları." };
 
 export default async function TvPage() {
   const [videos, youtubeVideos, filmCatalog] = await Promise.all([
