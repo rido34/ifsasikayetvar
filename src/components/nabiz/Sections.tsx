@@ -155,11 +155,17 @@ export function LiveWall() {
       <header className="relative flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-3">
         <Link href="/" aria-label="Kapat" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-lg hover:bg-white/20">✕</Link>
         <div className="min-w-0">
-          <SiteWordmark variant="onDark" className="text-sm font-extrabold sm:text-base" />
+          <Link href="/" aria-label="İFŞA ana sayfa" className="inline-flex rounded-lg outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-rose-400"><SiteWordmark variant="onDark" className="text-sm font-extrabold sm:text-base" /></Link>
           <h1 className="text-lg font-black tracking-tight sm:text-xl">Nabzı İzle</h1>
         </div>
+        <nav aria-label="Hızlı site bağlantıları" className="order-3 flex w-full flex-wrap items-center gap-2 border-t border-white/10 pt-2 sm:order-none sm:ml-3 sm:w-auto sm:border-0 sm:pt-0">
+          <Link href="/tv/film-izle" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">🎬 Film İzle</Link>
+          <Link href="/tv" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">📺 İFŞA TV</Link>
+          <Link href="/sikayet-yaz" className="rounded-full bg-gradient-to-r from-rose-500 to-orange-400 px-3 py-2 text-[11px] font-extrabold text-white shadow-lg shadow-rose-950/30 transition hover:brightness-110">✍ Şikâyet Yaz</Link>
+          <Link href="/giris" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">👤 Üye Ol / Giriş</Link>
+        </nav>
         <LivePill dark />
-        <div className="ml-auto flex items-center gap-4 text-right">
+        <div className="ml-auto flex items-center gap-2 text-right sm:gap-4">
           <div><div className="text-[11px] text-indigo-200">Mutlu sona ulaşan</div><div className="text-xl font-black text-amber-300 sm:text-3xl"><AnimatedNumber value={t.resolved} /></div></div>
           <div className="hidden sm:block"><div className="text-[11px] text-indigo-200">Bugün çözülen</div><div className="text-xl font-black text-teal-300 sm:text-3xl"><AnimatedNumber value={t.resolvedToday} /></div></div>
           <button onClick={() => setPaused(!paused)} className="rounded-full bg-white/10 px-4 py-2 text-xs font-bold hover:bg-white/20">{paused ? "▶ Devam et" : "⏸ Durdur"}</button>
