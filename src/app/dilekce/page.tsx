@@ -142,11 +142,11 @@ export default function PetitionPage() {
           <Link href="/blog" className="font-semibold text-rose-700 underline decoration-rose-300 underline-offset-4 hover:text-rose-800">Dilekçe nasıl verilir? Rehberi okuyun</Link>
         </footer>
       </div>
-      <style jsx global>{'
+      <style jsx global>{`
         @keyframes petition-submit-glow { 0%,100% { box-shadow: 0 8px 24px rgba(220,38,38,.22); } 50% { box-shadow: 0 10px 32px rgba(220,38,38,.42), 0 0 26px rgba(220,38,38,.14); } }
         .petition-submit { animation: petition-submit-glow 2.8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .petition-submit, .petition-submit > span:first-child { animation: none !important; } }
-      '}</style>
+      `}</style>
     </main>
   );
 }
