@@ -27,13 +27,13 @@ export async function POST(req: Request) {
     const mime = String(body.mime ?? "");
     if (!title || title.length > 120) return jsonError("Başlık 1–120 karakter olmalı.");
     if (description.length > 3000) return jsonError("Açıklama en fazla 3000 karakter olabilir.");
-    if (!Number.isSafeInteger(size) || size <= 0 || size > 5 * 1024 ** 4) return jsonError("Dosya boyutu geçersiz. R2 nesne sınırını aşmamalı.");
+    if (!Number.isSafeInteger(size) || size <= 0) return jsonError("Dosya boyutu geçersiz.");
     const types = { "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm" } as const;
     const ext = types[mime as keyof typeof types];
     if (!ext) return jsonError("Yalnızca MP4, MOV veya WEBM yüklenebilir.", 415);
     const partSize = Math.max(16 * 1024 * 1024, PART_SIZE_MIN);
     const partCount = Math.ceil(size / partSize);
-    if (partCount > MAX_PARTS) return jsonError("Dosya R2 parça sayısı sınırını aşıyor.", 413);
+    if (partCount > MAX_PARTS) return jsonError("Bu yükleme akışının parça sınırı aşılıyor. Dosyayı daha küçük parçalara bölerek veya daha yüksek kapasiteli doğrudan R2 yükleme yöntemiyle yüklemek gerekir.", 413);
     const key = randomName(ext);
     const upload = await bucket().createMultipartUpload(key, { httpMetadata: { contentType: mime } });
     return Response.json({ key, uploadId: upload.uploadId, partSize, partCount }, { headers: { "Cache-Control": "no-store" } });
