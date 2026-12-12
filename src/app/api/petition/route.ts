@@ -79,7 +79,13 @@ export async function POST(request: NextRequest) {
   } catch { sections = null; }
   const petition = buildPetition(input, sections ?? undefined);
   const pdf = await buildPetitionPdf(petition);
-  const attachments = pdf ? [{ name: "sikayet-dilekcesi.pdf", content: btoa(String.fromCharCode(...pdf)) }] : undefined;
+  let pdfBase64: string | undefined;
+  if (pdf) {
+    let binary = "";
+    for (let i = 0; i < pdf.length; i += 0x8000) binary += String.fromCharCode(...pdf.subarray(i, i + 0x8000));
+    pdfBase64 = btoa(binary);
+  }
+  const attachments = pdfBase64 ? [{ name: "sikayet-dilekcesi.pdf", content: pdfBase64 }] : undefined;
   const html = petitionToHtml(petition);
   const subject = "Tüketici Hakem Heyeti dilekçe taslağınız";
   const supportText = [
