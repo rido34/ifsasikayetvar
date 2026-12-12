@@ -37,7 +37,7 @@ export default function PetitionPage() {
   };
   const copy = async () => { await navigator.clipboard.writeText(petition); setNotice("Dilekçe panoya kopyalandı."); };
   const download = () => {
-    const blob = new Blob(["\\uFEFF", petition], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", petition], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a");
     link.href = url; link.download = "tuketici-hakem-heyeti-dilekcesi.txt"; link.click(); URL.revokeObjectURL(url);
   };
