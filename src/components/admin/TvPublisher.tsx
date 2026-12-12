@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 
 type UploadedPart = { partNumber: number; etag: string };
 const ENDPOINT = "/api/admin/tv-yayinla/multipart";
-const MAX_PARTS = 10_000;
 
 export default function TvPublisher() {
   const [title, setTitle] = useState("");
