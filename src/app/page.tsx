@@ -13,7 +13,7 @@ import MeTooButton from "@/components/MeTooButton";
 import ComplaintCard from "@/components/ComplaintCard";
 import { meTooViewer } from "@/lib/metoo-query";
 import JsonLd from "@/components/JsonLd";
-import { SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
+import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import AdSlot from "@/components/AdSlot";
 import GlobalAdRails from "@/components/GlobalAdRails";
