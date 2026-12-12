@@ -27,8 +27,8 @@ export default function PetitionPage() {
     event.preventDefault(); setBusy(true); setError(""); setNotice(""); setPetition("");
     try {
       const response = await fetch("/api/petition", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || "Dilekçe hazırlanamadı.");
+      const data = (await response.json()) as { ok?: boolean; error?: string; petition?: string; notice?: string };
+      if (!response.ok || !data.ok || typeof data.petition !== "string") throw new Error(data.error || "Dilekçe hazırlanamadı.");
       setPetition(data.petition); setNotice(data.notice || "Dilekçe hazırlandı.");
     } catch (e) { setError(e instanceof Error ? e.message : "Bir hata oluştu."); }
     finally { setBusy(false); }
