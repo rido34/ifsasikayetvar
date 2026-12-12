@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div className="lg:pl-[272px]">
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="flex min-h-[76px] items-center justify-between gap-3 px-4 sm:px-7">
-          <div className="flex items-center gap-3"><div className="lg:hidden"><img src="/logo.svg" alt="İFŞA" className="h-10 w-10 rounded-xl bg-slate-50 p-1"/></div><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-indigo-600">İFŞA / OPERASYON</p><h1 className="text-base font-black tracking-tight text-slate-900 sm:text-lg">Yönetim çalışma alanı</h1></div></div>
+          <div className="flex items-center gap-3"><div className="lg:hidden"><Link href="/" aria-label="İFŞA ana sayfa" className="inline-flex rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><img src="/logo.svg" alt="İFŞA ana sayfa" className="h-10 w-10 rounded-xl bg-slate-50 p-1"/></Link></div><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-indigo-600">İFŞA / OPERASYON</p><h1 className="text-base font-black tracking-tight text-slate-900 sm:text-lg">Yönetim çalışma alanı</h1></div></div>
           <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 sm:inline-flex">● Sistem erişimi aktif</span>
         </div>
       </header>
