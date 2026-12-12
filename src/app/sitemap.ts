@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { appUrl } from "@/config/site";
-import { sitemapData } from "@/lib/rawdb";
+import { sitemapData, blogArticlesForSitemap } from "@/lib/rawdb";
 import { LEGAL } from "@/lib/legal";
 import { weeksWithData } from "@/lib/weekly";
 import { weekRange } from "@/lib/isoweek";
@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = appUrl().replace(/\/$/, "");
   const d = await sitemapData().catch(() => ({ complaints: [], companies: [], categories: [], legal: [] }) as Awaited<ReturnType<typeof sitemapData>>);
   const weeks = await weeksWithData().catch(() => []);
+  const blogs = await blogArticlesForSitemap().catch(() => []);
   const newest = [...d.complaints.map((c) => when(c.at)?.getTime() ?? 0)].reduce((a, b) => Math.max(a, b), 0);
   const home = newest ? new Date(newest) : undefined;
   const fixed: [string, MetadataRoute.Sitemap[number]["changeFrequency"], number][] = [
@@ -33,5 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...weeks.map((w) => { const end = weekRange(w).end; return { url: `${base}/haftalik/${w.slug}`, lastModified: end.getTime() > Date.now() ? home : end, changeFrequency: "weekly" as const, priority: 0.6 }; }),
     ...d.companies.map((c) => ({ url: `${base}/firma/${c.slug}`, lastModified: when(c.at), changeFrequency: "daily" as const, priority: 0.7 })),
     ...d.complaints.map((c) => ({ url: `${base}/sikayet/${c.id}`, lastModified: when(c.at), changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...blogs.map((a) => ({ url: `${base}/blog/${a.slug}`, lastModified: when(a.publishedAt), changeFrequency: "monthly" as const, priority: 0.65 })),
   ];
 }
