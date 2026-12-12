@@ -12,12 +12,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await blogArticle(slug);
   if (!article) return { title: "Yazı bulunamadı" };
   const path = `/blog/${article.slug}`;
+  const pageTitle = article.title.replace(/\\s*\\|\\s*İfşa Şikayetvar(?:\\s*\\|\\s*İfşa Şikayetvar)*$/i, "").trim();
   return {
-    title: article.title,
+    title: pageTitle,
     description: article.description,
     alternates: pageAlternates(path),
-    openGraph: { type: "article", title: article.title, description: article.description, url: path, publishedTime: article.publishedAt, siteName: "İfşa Şikayetvar", locale: "tr_TR" },
-    twitter: { card: "summary", title: article.title, description: article.description },
+    openGraph: { type: "article", title: pageTitle, description: article.description, url: path, publishedTime: article.publishedAt, siteName: "İfşa Şikayetvar", locale: "tr_TR" },
+    twitter: { card: "summary", title: pageTitle, description: article.description },
   };
 }
 function safeJson(value: unknown) { return JSON.stringify(value).replace(/</g, "\\u003c"); }

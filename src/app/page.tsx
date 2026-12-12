@@ -13,7 +13,7 @@ import MeTooButton from "@/components/MeTooButton";
 import ComplaintCard from "@/components/ComplaintCard";
 import { meTooViewer } from "@/lib/metoo-query";
 import JsonLd from "@/components/JsonLd";
-import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
+import { SITE_TAGLINE, SOCIAL_LINKS, appUrl } from "@/config/site";
 import { HOME_CATEGORY_LIMIT } from "@/lib/categories";
 import AdSlot from "@/components/AdSlot";
 import GlobalAdRails from "@/components/GlobalAdRails";
@@ -26,7 +26,7 @@ import PetitionCta from "@/components/PetitionCta";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: { absolute: `${SITE_NAME} | Şikayet Sitesi, Firma Şikayetleri ve Tüketici Deneyimleri` },
+  title: "Şikayet Sitesi, Firma Şikayetleri ve Tüketici Deneyimleri",
   description: "İFŞA Şikayetvar’da firma şikayetlerini paylaş, müşteri deneyimlerini incele, firma yanıtlarını ve çözülen şikayetleri takip et. Şikayet sitesi ve tüketici platformu.",
 };
 
