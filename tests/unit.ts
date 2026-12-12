@@ -138,12 +138,25 @@ async function main() {
   process.env.BREVO_API_KEY = "test-brevo-key";
   ok("E-posta: Brevo anahtarı varsa Brevo seçilir", mailProvider() === "brevo");
   const realMailFetch = globalThis.fetch;
-  let brevoRequest = "";\n  let brevoCalls = 0;
+  let brevoRequest = "";
+  let brevoCalls = 0;
   globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
     brevoRequest = String(url) + " " + String(init?.headers && (init.headers as Record<string, string>)["api-key"]) + " " + String(init?.body);
     return new Response(null, { status: 201 });
   }) as typeof fetch;
   ok("E-posta: Brevo API'ye doğru uç nokta ve gövdeyle gönderir", await sendMail("a@b.com", "Konu", "İçerik") && brevoRequest.includes("api.brevo.com/v3/smtp/email") && brevoRequest.includes('"email":"a@b.com"') && brevoRequest.includes('"textContent":"İçerik"'));
+  process.env.MAIL_FROM = "İfşa Şikayetvar Destek <destek@ifsasikayetvar.com>";
+  process.env.MAIL_FROM_FALLBACK = "Yedek Gönderen <yedek@ifsasikayetvar.com>";
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    brevoCalls++;
+    const body = JSON.parse(String(init?.body)) as { sender: { email: string; name: string } };
+    if (brevoCalls === 1) return new Response(JSON.stringify({ message: "sender not verified" }), { status: 400 });
+    brevoRequest = JSON.stringify(body);
+    return new Response(null, { status: 201 });
+  }) as typeof fetch;
+  const fallbackResult = await sendMailDetailed("a@b.com", "Konu", "İçerik");
+  ok("E-posta: Brevo reddinde MAIL_FROM_FALLBACK ile tekrar dener", fallbackResult.ok && brevoCalls === 2 && brevoRequest.includes('"email":"yedek@ifsasikayetvar.com"') && brevoRequest.includes('"name":"Yedek Gönderen"'));
+  delete process.env.MAIL_FROM; delete process.env.MAIL_FROM_FALLBACK;
   globalThis.fetch = realMailFetch;
   delete process.env.BREVO_API_KEY;
   process.env.RESEND_API_KEY = "k";
