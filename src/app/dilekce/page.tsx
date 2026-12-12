@@ -36,46 +36,6 @@ export default function PetitionPage() {
   };
   const copy = async () => { await navigator.clipboard.writeText(petition); setNotice("Dilekçe panoya kopyalandı."); };
   const download = () => {
-    sessionStorage.setItem("petitionText", petition);
-    window.location.href = "/dilekce/yazdir";
-  }; client";
-
-import { useState } from "react";
-import Link from "next/link";
-
-type FormState = {
-  fullName: string; tckn: string; phone: string; email: string; address: string;
-  companyName: string; companyAddress: string; city: string; subject: string; story: string;
-  amount: string; purchaseDate: string; referenceNo: string;
-  requestType: "refund" | "replace" | "repair" | "price_reduction" | "other";
-};
-const initial: FormState = {
-  fullName: "", tckn: "", phone: "", email: "", address: "", companyName: "",
-  companyAddress: "", city: "", subject: "", story: "", amount: "", purchaseDate: "",
-  referenceNo: "", requestType: "refund",
-};
-const fields = "w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20";
-
-export default function PetitionPage() {
-  const [form, setForm] = useState<FormState>(initial);
-  const [petition, setPetition] = useState("");
-  const [notice, setNotice] = useState("");
-  const [mailed, setMailed] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const update = (key: keyof FormState, value: string) => setForm((old) => ({ ...old, [key]: value }));
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault(); setBusy(true); setError(""); setNotice(""); setPetition("");
-    try {
-      const response = await fetch("/api/petition", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const data = (await response.json()) as { ok?: boolean; error?: string; petition?: string; notice?: string; mailed?: boolean };
-      if (!response.ok || !data.ok || typeof data.petition !== "string") throw new Error(data.error || "Dilekçe hazırlanamadı.");
-      setPetition(data.petition); setNotice(data.notice || "Dilekçe hazırlandı."); setMailed(data.mailed === true);
-    } catch (e) { setError(e instanceof Error ? e.message : "Bir hata oluştu."); }
-    finally { setBusy(false); }
-  };
-  const copy = async () => { await navigator.clipboard.writeText(petition); setNotice("Dilekçe panoya kopyalandı."); };
-  const download = () => {
     const blob = new Blob(["\uFEFF", petition], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a");
     link.href = url; link.download = "tuketici-hakem-heyeti-dilekcesi.txt"; link.click(); URL.revokeObjectURL(url);
