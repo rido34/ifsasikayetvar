@@ -620,3 +620,35 @@ export async function paidCompanyIds(): Promise<{ id: string; name: string; slug
   const rs = await d1().prepare(`SELECT co."id" AS id, co."name" AS name, co."slug" AS slug, COALESCE(co."planTier", 'PROFESYONEL') AS tier FROM "Company" co WHERE co."premiumUntil" IS NOT NULL AND datetime(co."premiumUntil") > datetime('now') ORDER BY co."name" ASC LIMIT 1000`).all<Row>();
   return rs.results.map((r) => ({ id: String(r.id), name: String(r.name), slug: String(r.slug), tier: String(r.tier) }));
 }
+
+
+// ---------- Blog (D1 tablosu mevcut; migration oluşturulmaz) ----------
+export type BlogArticleRow = { slug: string; category: string; title: string; description: string; body: string; faq: string | null; publishedAt: string };
+export async function blogArticlesPage(opts: { category?: string; offset?: number; limit?: number } = {}): Promise<{ articles: BlogArticleRow[]; total: number; categories: string[] }> {
+  const db = d1();
+  const category = opts.category?.trim() || "";
+  const offset = Math.max(0, opts.offset ?? 0);
+  const limit = Math.min(50, Math.max(1, opts.limit ?? 12));
+  const [rows, count, cats] = await db.batch<Row>([
+    db.prepare('SELECT "slug","category","title","description","body","faq","publishedAt" FROM "BlogArticle" WHERE (?1 = \'\' OR "category" = ?1) ORDER BY "publishedAt" DESC, "title" ASC LIMIT ?2 OFFSET ?3').bind(category, limit, offset),
+    db.prepare('SELECT COUNT(*) AS n FROM "BlogArticle" WHERE (?1 = \'\' OR "category" = ?1)').bind(category),
+    db.prepare('SELECT DISTINCT "category" AS category FROM "BlogArticle" ORDER BY "category" COLLATE NOCASE'),
+  ]);
+  return {
+    articles: rows.results.map((r) => ({ slug: String(r.slug), category: String(r.category), title: String(r.title), description: String(r.description), body: String(r.body), faq: r.faq == null ? null : String(r.faq), publishedAt: String(r.publishedAt ?? "2026-12-06") })),
+    total: Number(count.results[0]?.n ?? 0),
+    categories: cats.results.map((r) => String(r.category)),
+  };
+}
+export async function blogArticle(slug: string): Promise<BlogArticleRow | null> {
+  const r = await d1().prepare('SELECT "slug","category","title","description","body","faq","publishedAt" FROM "BlogArticle" WHERE "slug" = ?1').bind(slug).first<Row>();
+  return r ? { slug: String(r.slug), category: String(r.category), title: String(r.title), description: String(r.description), body: String(r.body), faq: r.faq == null ? null : String(r.faq), publishedAt: String(r.publishedAt ?? "2026-12-06") } : null;
+}
+export async function relatedBlogArticles(slug: string, category: string, limit = 3): Promise<Pick<BlogArticleRow, "slug" | "title" | "description" | "category" | "publishedAt">[]> {
+  const rs = await d1().prepare('SELECT "slug","title","description","category","publishedAt" FROM "BlogArticle" WHERE "category" = ?1 AND "slug" <> ?2 ORDER BY "publishedAt" DESC LIMIT ?3').bind(category, slug, Math.min(3, Math.max(1, limit))).all<Row>();
+  return rs.results.map((r) => ({ slug: String(r.slug), title: String(r.title), description: String(r.description), category: String(r.category), publishedAt: String(r.publishedAt ?? "2026-12-06") }));
+}
+export async function blogArticlesForSitemap(): Promise<{ slug: string; publishedAt: string }[]> {
+  const rs = await d1().prepare('SELECT "slug","publishedAt" FROM "BlogArticle" ORDER BY "publishedAt" DESC').all<Row>();
+  return rs.results.map((r) => ({ slug: String(r.slug), publishedAt: String(r.publishedAt ?? "2026-12-06") }));
+}
