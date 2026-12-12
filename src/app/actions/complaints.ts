@@ -89,7 +89,8 @@ export async function createComplaint(_: FormState, fd: FormData): Promise<FormS
     if (!(await db.company.findUnique({ where: { id: companyId } }))) return { error: "Firma bulunamadı." };
   } else {
     const name = d.newCompany || "";
-    if (name.length < 2) return { error: "Bir firma seçin veya yeni firma adını yazın." };\n    if (isBlockedCompanyName(name)) return { error: "Firma adı URL, bahis veya kumar sitesi ifadesi içeremez." };
+    if (name.length < 2) return { error: "Bir firma seçin veya yeni firma adını yazın." };
+    if (isBlockedCompanyName(name)) return { error: "Firma adı URL, bahis veya kumar sitesi ifadesi içeremez." };
     const existing = await db.company.findFirst({ where: { nameNorm: normalizeTr(name) } });
     if (!existing && !user) {
       guestCompanyName = name;
