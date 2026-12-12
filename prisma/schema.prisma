@@ -580,3 +580,14 @@ model TvVideo {
 
   @@index([status, publishedAt])
 }
+
+
+model BlogArticle {
+  slug        String   @id
+  category    String
+  title       String
+  description String
+  body        String
+  faq         String?
+  publishedAt String   @default("2026-12-06")
+}
