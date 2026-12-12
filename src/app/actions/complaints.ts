@@ -22,7 +22,14 @@ import { canInteractWithComplaint } from "@/lib/sample-content";
 import { adminNotifyEmail, REMOVAL_REASONS, REPORT_REASONS, SITE_NAME } from "@/config/site";
 import type { FormState } from "./auth";
 
-function isBlockedCompanyName(name: string): boolean {\n  const normalized = normalizeTr(name).toLowerCase();\n  const urlLike = /(?:https?:\\/\\/|www\\.|[a-z0-9-]+\\.(?:com|net|org|biz|info|xyz|bet|casino|co|io)(?:\\/|$))/i.test(name) || /[/:]/.test(name);\n  const gambling = /(?:^|[^a-z0-9])(bahis|bahse|bet|casino|kumar|slot|iddaa|poker|rulet|mobilbahis|betting|gambling)(?:[^a-z0-9]|[0-9]|$)/i.test(normalized);\n  return urlLike || gambling;\n}\n\nexport async function uniqueCompanySlug(name: string) {
+function isBlockedCompanyName(name: string): boolean {
+  const normalized = normalizeTr(name).toLowerCase();
+  const urlLike = /(?:https?:\/\/|www\.|[a-z0-9-]+\.(?:com|net|org|biz|info|xyz|bet|casino|co|io)(?:\/|$))/i.test(name) || /[/:]/.test(name);
+  const gambling = /(?:^|[^a-z0-9])(bahis|bahse|bet|casino|kumar|slot|iddaa|poker|rulet|mobilbahis|betting|gambling)(?:[^a-z0-9]|[0-9]|$)/i.test(normalized);
+  return urlLike || gambling;
+}
+
+export async function uniqueCompanySlug(name: string) {
   const base = slugify(name);
   let slug = base;
   for (let i = 2; await db.company.findUnique({ where: { slug } }); i++) slug = `${base}-${i}`;
