@@ -57,17 +57,31 @@ export default function FilmCatalogManager({ initialFilms }: { initialFilms: Fil
     try {
       const form = new FormData();
       form.set("file", file);
+      form.set("filmId", current.id);
       const response = await fetch("/api/admin/film-poster", { method: "POST", body: form });
-      const data = await response.json() as { url?: string; error?: string };
+      const data = await response.json() as { url?: string; saved?: boolean; error?: string };
       if (!response.ok) throw new Error(data.error || "Afiş yüklenemedi.");
       if (!data.url || !data.url.startsWith("/api/film-poster/") || data.url.startsWith("//") || data.url.startsWith("blob:") || data.url.startsWith("data:")) {
         throw new Error("Sunucu kalıcı afiş adresi döndürmedi.");
       }
-      patch(current.id, { posterUrl: data.url });
+
       const nextFilms = films.map((film) => film.id === current.id ? { ...film, posterUrl: data.url! } : film);
       setFilms(nextFilms);
-      const saved = await save(nextFilms);
-      if (saved) { setMessageTone("success"); setMessage("Afiş yüklendi ve film kataloğu otomatik kaydedildi."); }
+      if (data.saved) {
+        setSavedSnapshot((snapshot) => {
+          try {
+            const baseline = JSON.parse(snapshot) as Film[];
+            return JSON.stringify(baseline.map((film) => film.id === current.id ? { ...film, posterUrl: data.url! } : film));
+          } catch {
+            return JSON.stringify(nextFilms);
+          }
+        });
+        setMessageTone("success");
+        setMessage("Afiş yüklendi ve kaydedildi.");
+      } else {
+        setMessageTone("error");
+        setMessage(`Afiş yüklendi ama kayıt başarısız: ${data.error || "Bilinmeyen kayıt hatası."}`);
+      }
     } catch (error) {
       setMessageTone("error");
       setMessage(error instanceof Error ? error.message : "Afiş yüklenirken beklenmeyen hata.");
