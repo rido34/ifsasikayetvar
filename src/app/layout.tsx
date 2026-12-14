@@ -7,6 +7,7 @@ import CookieBanner from "@/components/CookieBanner";
 import ComplaintQuickLaunchServer from "@/components/ComplaintQuickLaunchServer";
 import SiteChrome from "@/components/SiteChrome";
 import SessionActivityTracker from "@/components/SessionActivityTracker";
+import MetricoolTracker from "@/components/MetricoolTracker";
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = `${SITE_NAME}, tüketici şikayetlerini paylaşabileceğin, firma yanıtlarını ve çözüme kavuşan müşteri deneyimlerini takip edebileceğin çevrim içi şikayet platformudur.`;
@@ -29,6 +30,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="tr"><body className="antialiased min-h-screen flex flex-col">
     <SessionActivityTracker />
+    <MetricoolTracker />
     <SiteChrome area="header" header={<Header />} />
     <main className="flex-1">{children}</main>
     <SiteChrome area="footer" footer={<Footer />} quickLaunch={<ComplaintQuickLaunchServer />} />
