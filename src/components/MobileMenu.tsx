@@ -37,8 +37,8 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const close = () => setOpen(false);
   return (
     <div className="ifsa-header-actions" data-testid="mobile-primary-actions">
-      <Link href="/dikkat" className="ifsa-action ifsa-action-tool" aria-label="Numara ve IBAN sorgulama"><span className="ifsa-tool-art" aria-hidden="true">🔎</span><span>Numara / IBAN</span></Link>
-      <Link href="/dilekce" className="ifsa-action ifsa-action-tool" aria-label="Dilekçe oluştur"><span className="ifsa-tool-art" aria-hidden="true">📄</span><span>Dilekçe Oluştur</span></Link>
+      <Link href="/dikkat" className="ifsa-action ifsa-action-tool" aria-label="Numara ve IBAN sorgulama"><span className="ifsa-tool-art" aria-hidden="true">🔎</span><span><span className="hidden sm:inline">Numara / IBAN Sorgula</span><span className="sm:hidden">Numara/IBAN</span></span></Link>
+      <Link href="/dilekce" className="ifsa-action ifsa-action-tool" aria-label="Dilekçe oluştur"><span className="ifsa-tool-art" aria-hidden="true">📄</span><span><span className="hidden sm:inline">Dilekçe Oluştur</span><span className="sm:hidden">Dilekçe</span></span></Link>
       <Link href="/tv" className="ifsa-action ifsa-action-tv" aria-label="İFŞA TV">
         <svg className="ifsa-tv-art" viewBox="0 0 48 40" aria-hidden="true"><path d="M15 7 8 2M33 7l7-5" /><rect className="ifsa-tv-screen" x="3" y="8" width="42" height="28" rx="7" /><path className="ifsa-tv-play" d="m21 15 12 7-12 7z" /></svg>
         <span>İFŞA TV</span>
