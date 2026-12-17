@@ -672,6 +672,9 @@ body.complaint-focus-mode > main {
 .ifsa-film-art { font-size:25px; filter:drop-shadow(0 2px 2px rgb(83 44 0 / .25)); }
 .ifsa-clapper { position:absolute; top:-2px; left:0; font-size:22px; transform:rotate(-17deg); animation:ifsa-clapper-tap 4s ease-in-out infinite; }
 .ifsa-popcorn { position:absolute; right:0; bottom:-2px; font-size:25px; animation:ifsa-popcorn-pop 4s ease-in-out infinite; }
+.ifsa-action-tool { background:linear-gradient(135deg,#0f766e,#0f4c81 58%,#164e63); border-color:#99f6e4; box-shadow:0 0 9px rgb(20 184 166 / .42),0 0 20px rgb(8 145 178 / .22),inset 0 1px rgb(255 255 255 / .45); }
+.ifsa-action-tool::before { border:1px solid rgb(255 255 255 / .4); }
+.ifsa-tool-art { display:grid; width:38px; height:38px; flex:none; place-items:center; font-size:25px; filter:drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
 .ifsa-action-tv { background:linear-gradient(135deg,#ff263d,#bd082d 56%,#ff4c26); border-color:#ff9ba7; box-shadow:0 0 10px rgb(244 40 70 / .75),0 0 27px rgb(220 38 38 / .42),inset 0 1px rgb(255 255 255 / .42); }
 .ifsa-action-tv::before { border:1px solid rgb(255 255 255 / .45); animation:ifsa-tv-signal 3.2s ease-out infinite; }
 .ifsa-tv-art { width:43px; height:38px; flex:none; overflow:visible; fill:none; stroke:#fff; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgb(255 255 255 / .7)); animation:ifsa-tv-bounce 3.8s ease-in-out infinite; }
