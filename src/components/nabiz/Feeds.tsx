@@ -44,7 +44,7 @@ function Row({ i, kind, isNew, now, dark }: { i: NabizItem; kind: "n" | "r"; isN
               {!i.isSample && i.meTooCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">🙋 {i.meTooCount}</span>}
               {i.isSample ? (
                 <span className="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">Temsili örnek · Yapay zekâ içeriği</span>
-              ) : kind === "r" ? (
+              ) : i.resolved ? (
                 <>
                   <span className="rounded-full bg-teal-100 px-2 py-0.5 font-bold text-teal-800">✓ Çözüldü</span>
                   <span className={dark ? "text-slate-400" : "text-slate-500"}>{i.days === 0 ? "aynı gün içinde" : i.days != null ? `${i.days} günde` : ""}</span>
@@ -78,7 +78,7 @@ export function NewestFeed({ dark }: { dark?: boolean }) {
   const { data, fresh, now } = useNabiz();
   const latest = data.newest.slice(0, 4);
   if (!latest.length)
-    return <Empty dark={dark} icon="🌅" title="Henüz ortalık sessiz" text="Yayına giren ilk şikayet burada belirecek. İlk sesi sen ver." href="/sikayet-yaz" cta="Şikayet yaz" />;
+    return <Empty dark={dark} icon="🌅" title="Henüz canlı akış kaydı yok" text="Onaylanan ilk şikâyet burada görünecek. Bir sorun yaşadıysan paylaşabilirsin." href="/sikayet-yaz" cta="Şikâyet yaz" />;
   return (
     <ul className="relative before:absolute before:bottom-3 before:left-[0.65rem] before:top-3 before:w-px before:bg-slate-300/60" data-testid="feed-new">
       {latest.map((i) => <Row key={i.id} i={i} kind="n" isNew={fresh.has("n:" + i.id)} now={now} dark={dark} />)}
@@ -89,7 +89,7 @@ export function NewestFeed({ dark }: { dark?: boolean }) {
 export function ResolvedFeed({ dark }: { dark?: boolean }) {
   const { data, fresh, now } = useNabiz();
   if (!data.resolved.length)
-    return <Empty dark={dark} icon="🌱" title="İlk mutlu son bekleniyor" text="Bir şikayet çözüldüğünde burada, kaç günde kapandığı ve verilen puanla birlikte görünecek." />;
+    return <Empty dark={dark} icon="🌱" title="Henüz çözüm kaydı yok" text="Çözüldüğü onaylanan şikâyetler, çözüm süresi ve varsa puanıyla burada listelenecek." />;
   return (
     <ul className="relative before:absolute before:bottom-3 before:left-[0.65rem] before:top-3 before:w-px before:bg-slate-300/60" data-testid="feed-resolved">
       {data.resolved.map((i) => <Row key={i.id} i={i} kind="r" isNew={fresh.has("r:" + i.id)} now={now} dark={dark} />)}
