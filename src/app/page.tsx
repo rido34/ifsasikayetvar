@@ -56,7 +56,7 @@ export default async function Home() {
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-white/15">✨ Herkes yazar, firmalar cevaplar</span>
             <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-              Susma, <span className="bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-transparent">anlat.</span><br />Cevabı <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">birlikte</span> bekleyelim.
+              Susma, <span className="bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-transparent">yaz.</span><br />Cevabı <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">birlikte</span> bekleyelim.
             </h1>
             <p className="mt-4 max-w-md text-indigo-100/90 md:text-lg">Yaşadığın sorunu anlat, firmaya ulaşsın, çözülünce herkes görsün.</p>
             <div className="mt-7 max-w-xl">
