@@ -36,7 +36,10 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
             <Link href="/dogrula-bekleniyor" className="mt-4 inline-flex font-semibold text-emerald-700 underline">Doğrulama sayfasına git →</Link>
           </div>
         ) : (
-          <ComplaintForm categories={categories} initialCompany={company} uploadsEnabled={uploadsEnabled()} siteKey={turnstileSiteKey()} defaultAnonymous={guestMode || !!user?.anonymousDefault} maxPhotos={photoLimit(isVerified(user?.verifiedUntil))} guestMode={guestMode} />
+          <>
+            <h1 className="mb-4 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Şikâyetini güvenle yaz</h1>
+            <ComplaintForm categories={categories} initialCompany={company} uploadsEnabled={uploadsEnabled()} siteKey={turnstileSiteKey()} defaultAnonymous={guestMode || !!user?.anonymousDefault} maxPhotos={photoLimit(isVerified(user?.verifiedUntil))} guestMode={guestMode} />
+          </>
         )}
         <p className="mx-auto mt-5 max-w-xl text-center text-xs leading-5 text-slate-400">Güvenliğin ve gizliliğin önemli. Kişisel bilgilerini paylaşma; gönderin önce incelemeden geçer.</p>
       </div>
