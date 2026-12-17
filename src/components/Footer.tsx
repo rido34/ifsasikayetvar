@@ -59,7 +59,6 @@ export default function Footer() {
       <div className="border-t border-slate-100 px-4 py-4">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="text-xs text-slate-400">© {new Date().getFullYear()} {SITE_NAME}</div>
-          <SocialLinks />
         </div>
       </div>
     </footer>
