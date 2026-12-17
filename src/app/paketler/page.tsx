@@ -40,7 +40,7 @@ export default async function Packages({ searchParams }: { searchParams: Promise
               <div className="overflow-x-auto rounded-xl border border-white/10">
                 <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                   <thead><tr className="bg-white/10"><th scope="col" className="px-4 py-3 font-bold text-white">Özellik</th>{toCards(plans).map((plan)=><th key={plan.tier} scope="col" className="px-4 py-3 font-bold text-white">{plan.name}</th>)}</tr></thead>
-                  <tbody>{Array.from(new Map(toCards(plans).flatMap((plan)=>plan.perks.map((perk)=>[perk.text,perk] as const))).values()).map((perk)=>(
+                  <tbody>{Array.from(new Map(toCards(plans).flatMap((plan)=>plan.perks.filter((perk)=>!perk.soon).map((perk)=>[perk.text,perk] as const))).values()).map((perk)=>(
                     <tr key={perk.text} className="border-t border-white/10 odd:bg-white/[0.025]">
                       <th scope="row" className="px-4 py-3 font-medium text-slate-100">{perk.text}</th>
                       {toCards(plans).map((plan)=>{const item=plan.perks.find((entry)=>entry.text===perk.text);return <td key={plan.tier} className="px-4 py-3 text-center text-slate-200">{item ? item.soon ? <span className="text-amber-200">Yakında</span> : <span className="font-bold text-emerald-300" aria-label="Dahil">✓</span> : <span className="text-slate-400" aria-label="Dahil değil">—</span>}</td>;})}
