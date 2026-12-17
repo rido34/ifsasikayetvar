@@ -20,8 +20,6 @@ import GlobalAdRails from "@/components/GlobalAdRails";
 import TvShowcase from "@/components/TvShowcase";
 import GundemTeaser from "@/components/GundemTeaser";
 import SocialLinks from "@/components/SocialLinks";
-import HomeFilmCarousel from "@/components/HomeFilmCarousel";
-import { getFilmCatalog } from "@/lib/film-catalog";
 import PetitionCta from "@/components/PetitionCta";
 
 export const dynamic = "force-dynamic";
@@ -86,7 +84,6 @@ export default async function Home() {
       <PulseBoard />
       <PetitionCta />
       <TvShowcase />
-      <HomeFilmCarousel films={filmCatalog.filter((film) => film.active !== false).sort((a, b) => (b.addedAt ? Date.parse(b.addedAt) : 0) - (a.addedAt ? Date.parse(a.addedAt) : 0)).slice(0, 5)} />
       <GlobalAdRails />
 
       {featured.length > 0 && (
