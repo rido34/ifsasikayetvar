@@ -848,6 +848,8 @@ body.complaint-focus-mode > main {
   .ifsa-header-actions { display: flex !important; width: 100%; justify-content: flex-end; gap: 5px !important; padding: 0 !important; }
   [data-testid="mobile-primary-actions"] { display: flex !important; width: 100%; justify-content: flex-end; gap: 5px !important; padding: 0 !important; }
   [data-testid="mobile-primary-actions"] .ifsa-action { flex: 1 1 0; min-width: 0; min-height: 42px; height: 42px; flex-direction: row; gap: 3px; padding: 4px 3px; border-radius: 9999px; font-size: clamp(8px, 2.25vw, 10px); letter-spacing: -.045em; }
+  [data-testid="mobile-primary-actions"] .ifsa-action-tool { gap: 0; }
+  [data-testid="mobile-primary-actions"] .ifsa-action-tool .ifsa-tool-art { display: none !important; }
   [data-testid="mobile-primary-actions"] .ifsa-action-art,
   [data-testid="mobile-primary-actions"] .ifsa-tv-art { width: 21px; height: 21px; }
   [data-testid="mobile-primary-actions"] .ifsa-clapper { font-size: 13px; }
