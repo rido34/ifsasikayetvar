@@ -89,6 +89,7 @@ export default async function Dikkat({ searchParams }: { searchParams: Promise<{
           </Link>
         ))}
         {!list.length && (
+          <>
           <div className="p-6 text-center text-sm text-slate-500" data-testid="scam-empty">
             <div className="text-3xl">🛡️</div>
             <p className="mt-2 font-semibold text-slate-700">Henüz doğrulanmış bir uyarı kaydı yok</p>
@@ -113,6 +114,7 @@ export default async function Dikkat({ searchParams }: { searchParams: Promise<{
               </article>
             </div>
           </div>
+          </>
         )}
       </section>
       {pages > 1 && <div className="flex justify-center gap-2">{Array.from({ length: pages }, (_, i) => i + 1).map((n) => <Link key={n} href={`/dikkat?${new URLSearchParams({ ...(tur && { tur }), sayfa: String(n) })}`} className={`rounded-lg px-3 py-1.5 text-sm ${n === page ? "bg-slate-900 text-white" : "bg-white ring-1 ring-slate-200"}`}>{n}</Link>)}</div>}
