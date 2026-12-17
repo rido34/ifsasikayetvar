@@ -12,11 +12,10 @@ type Entry = { item: NabizItem; resolved: boolean };
 function mix(newest: NabizItem[], resolved: NabizItem[]): Entry[] {
   const out: Entry[] = [];
   const seen = new Set<string>();
-  const resolvedIds = new Set(resolved.map((r) => r.id));
   const max = Math.max(newest.length, resolved.length);
   for (let k = 0; k < max; k++) {
-    for (const [it, isRes] of [[newest[k], false], [resolved[k], true]] as const) {
-      if (it && !seen.has(it.id)) { seen.add(it.id); out.push({ item: it, resolved: isRes || resolvedIds.has(it.id) }); }
+    for (const it of [newest[k], resolved[k]]) {
+      if (it && !seen.has(it.id)) { seen.add(it.id); out.push({ item: it, resolved: it.resolved }); }
     }
   }
   return out.slice(0, 10);
