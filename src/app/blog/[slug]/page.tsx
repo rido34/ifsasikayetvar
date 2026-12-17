@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pageTitle,
     description: article.description,
     alternates: pageAlternates(path),
-    openGraph: { type: "article", title: pageTitle, description: article.description, url: path, publishedTime: article.publishedAt, siteName: "İfşa Şikayetvar", locale: "tr_TR" },
-    twitter: { card: "summary", title: pageTitle, description: article.description },
+    openGraph: { type: "article", title: pageTitle, description: article.description, url: path, publishedTime: article.publishedAt, siteName: "İfşa Şikayetvar", locale: "tr_TR", images: [{ url: `${base}/og-image.jpg`, width: 1200, height: 630, alt: pageTitle }] },
+    twitter: { card: "summary_large_image", title: pageTitle, description: article.description, images: [`${base}/og-image.jpg`] },
   };
 }
 function safeJson(value: unknown) { return JSON.stringify(value).replace(/</g, "\\u003c"); }
