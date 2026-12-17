@@ -162,7 +162,6 @@ export function LiveWall() {
         <nav aria-label="Hızlı site bağlantıları" className="order-3 flex w-full flex-wrap items-center gap-2 border-t border-white/10 pt-2 sm:order-none sm:ml-3 sm:w-auto sm:border-0 sm:pt-0">
           <Link href="/gundem" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">📰 Gündem</Link>
           <Link href="/haftalik" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">📊 Haftalık Rapor</Link>
-          <Link href="/tv/film-izle" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">🎬 Film İzle</Link>
           <Link href="/tv" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">📺 İFŞA TV</Link>
           <Link href="/sikayet-yaz" className="rounded-full bg-gradient-to-r from-rose-500 to-orange-400 px-3 py-2 text-[11px] font-extrabold text-white shadow-lg shadow-rose-950/30 transition hover:brightness-110">✍ Şikâyet Yaz</Link>
           <Link href="/giris" className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-white/20">👤 Üye Ol / Giriş</Link>

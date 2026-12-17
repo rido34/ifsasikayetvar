@@ -37,10 +37,6 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const close = () => setOpen(false);
   return (
     <div className="ifsa-header-actions" data-testid="mobile-primary-actions">
-      <Link href="/tv/film-izle" className="ifsa-action ifsa-action-film" aria-label="Film İzle">
-        <span className="ifsa-action-art" aria-hidden="true"><span className="ifsa-clapper">🎬</span><span className="ifsa-popcorn">🍿</span></span>
-        <span>Film İzle</span>
-      </Link>
       <Link href="/tv" className="ifsa-action ifsa-action-tv" aria-label="İFŞA TV">
         <svg className="ifsa-tv-art" viewBox="0 0 48 40" aria-hidden="true"><path d="M15 7 8 2M33 7l7-5" /><rect className="ifsa-tv-screen" x="3" y="8" width="42" height="28" rx="7" /><path className="ifsa-tv-play" d="m21 15 12 7-12 7z" /></svg>
         <span>İFŞA TV</span>
@@ -80,7 +76,6 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                   <Link href="/gundem" className="py-2 font-bold">📰 Tüketici gündemi</Link>
                   <Link href="/blog" className="py-2 font-bold">✍️ Blog</Link>
                   <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>
-                  <Link href="/tv/film-izle" className="py-2 font-bold">🍿 Film İzle</Link>
                   <Link href="/sikayetler" className="py-2">Şikayetler</Link>
                   <Link href="/firmalar" className="py-2">Firmalar</Link>
                   <Link href="/karsilastir" className="py-2">⚖️ Firma karşılaştır</Link>
