@@ -196,7 +196,7 @@ export async function homeData() {
 // ---------- Ana sayfa "Nabız" (canlı bölümler) ----------
 // Tek D1 toplu çağrısı (batch) + isolate içinde 15 sn bellek önbelleği: sayfa ve /api/nabiz aynı veriyi paylaşır, böylece kalabalıkta bile
 // saniyede en fazla ~1/15 D1 turu yapılır (ücretsiz plan CPU'su düşük kalır). Yalnızca onaylı (APPROVED) şikayetler sayılır; sahte veri yok.
-export type NabizItem = { id: string; title: string; company: string; companySlug: string; category: string; icon: string; at: string; answered: boolean; rating: number | null; days: number | null; meTooCount: number; isSample: boolean };
+export type NabizItem = { id: string; title: string; company: string; companySlug: string; category: string; icon: string; at: string; answered: boolean; resolved: boolean; rating: number | null; days: number | null; meTooCount: number; isSample: boolean };
 export type NabizCompany = { name: string; slug: string; claimed: boolean; n: number; answered: number; resolved: number; total: number; meToo?: number };
 export type NabizData = {
   now: string;
@@ -208,21 +208,22 @@ export type NabizData = {
 };
 
 const NABIZ_ITEM_SQL =
-  'SELECT c."id" AS id, c."title" AS title, c."approvedAt" AS approvedAt, c."resolvedAt" AS resolvedAt, c."rating" AS rating, c."meTooCount" AS meTooCount, c."isSample" AS isSample, co."name" AS companyName, co."slug" AS companySlug, ca."name" AS categoryName, ca."icon" AS icon, ' +
+  'SELECT c."id" AS id, c."title" AS title, c."approvedAt" AS approvedAt, c."resolvedAt" AS resolvedAt, c."resolved" AS resolved, c."rating" AS rating, c."meTooCount" AS meTooCount, c."isSample" AS isSample, co."name" AS companyName, co."slug" AS companySlug, ca."name" AS categoryName, ca."icon" AS icon, ' +
   'EXISTS(SELECT 1 FROM "Reply" r WHERE r."complaintId" = c."id" AND r."isCompany" = 1) AS answered ' +
   'FROM "Complaint" c JOIN "Company" co ON co."id" = c."companyId" JOIN "Category" ca ON ca."id" = c."categoryId" ';
 
 let nabizCache: { at: number; data: NabizData } | null = null;
 const NABIZ_TTL_MS = 10_000;
 
-function nabizItem(r: Row, kind: "new" | "resolved"): NabizItem {
+function nabizItem(r: Row): NabizItem {
   const approved = r.approvedAt ? toDate(r.approvedAt) : null;
   const resolvedAt = r.resolvedAt ? toDate(r.resolvedAt) : null;
-  const at = kind === "resolved" ? (resolvedAt ?? approved ?? new Date()) : (approved ?? new Date());
-  const days = kind === "resolved" && approved && resolvedAt ? Math.max(0, Math.floor((resolvedAt.getTime() - approved.getTime()) / 86400000)) : null;
+  const resolved = !!Number(r.resolved);
+  const at = resolved ? (resolvedAt ?? approved ?? new Date()) : (approved ?? new Date());
+  const days = resolved && approved && resolvedAt ? Math.max(0, Math.floor((resolvedAt.getTime() - approved.getTime()) / 86400000)) : null;
   return {
     id: String(r.id), title: String(r.title), company: String(r.companyName), companySlug: String(r.companySlug), category: String(r.categoryName), icon: String(r.icon),
-    at: at.toISOString(), answered: !!Number(r.answered), rating: r.rating == null ? null : Number(r.rating), days, meTooCount: Number(r.meTooCount ?? 0), isSample: !!Number(r.isSample),
+    at: at.toISOString(), answered: !!Number(r.answered), resolved, rating: r.rating == null ? null : Number(r.rating), days, meTooCount: Number(r.meTooCount ?? 0), isSample: !!Number(r.isSample),
   };
 }
 
@@ -262,8 +263,8 @@ export async function nabizData(n = 8): Promise<NabizData> {
   const data: NabizData = {
     now: new Date().toISOString(),
     totals: { total: Number(t.total ?? 0), resolved: Number(t.resolved ?? 0), responders: Number(t.responders ?? 0), resolvedToday: Number(t.resolvedToday ?? 0), newToday: Number(t.newToday ?? 0) },
-    newest: newest.results.map((r) => nabizItem(r, "new")),
-    resolved: resolved.results.map((r) => nabizItem(r, "resolved")),
+    newest: newest.results.map((r) => nabizItem(r)),
+    resolved: resolved.results.map((r) => nabizItem(r)),
     trending: trending.results.map((r) => ({ name: String(r.name), slug: String(r.slug), claimed: !!Number(r.claimed), n: Number(r.n), answered: 0, resolved: 0, total: Number(r.n), meToo: Number(r.meToo ?? 0) })),
     responders: responders.results.map((r) => ({ name: String(r.name), slug: String(r.slug), claimed: !!Number(r.claimed), n: Number(r.answered), answered: Number(r.answered ?? 0), resolved: Number(r.resolved ?? 0), total: Number(r.total) })),
   };
