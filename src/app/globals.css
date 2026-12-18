@@ -957,3 +957,94 @@ body.complaint-focus-mode > main {
 @media (prefers-reduced-motion: reduce) {
   .complaint-quick-launch { animation: none !important; transition: none !important; }
 }
+
+
+/* December 2026: mobile navigation, accessible neon actions and safe overlays. */
+html,
+body {
+  overflow-x: clip;
+}
+
+.ifsa-action {
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / .35);
+  overflow: visible;
+  white-space: nowrap;
+}
+.ifsa-action-tool {
+  background: linear-gradient(135deg, #0f766e 0%, #123d73 58%, #164e63 100%);
+  box-shadow: 0 0 10px rgb(20 184 166 / .48), 0 0 23px rgb(8 145 178 / .28), inset 0 1px rgb(255 255 255 / .48);
+}
+.ifsa-action-tool::before { border: 1px solid rgb(255 255 255 / .35); }
+.ifsa-action-tv {
+  background: linear-gradient(135deg, #ff263d, #bd082d 56%, #ff4c26);
+  box-shadow: 0 0 12px rgb(244 40 70 / .78), 0 0 29px rgb(220 38 38 / .44), inset 0 1px rgb(255 255 255 / .45);
+}
+.ifsa-action-complaint {
+  background: linear-gradient(135deg, #bd35ff 0%, #8b20e8 52%, #5312b4 100%);
+  box-shadow: 0 0 13px rgb(192 76 255 / .82), 0 0 31px rgb(124 58 237 / .5), inset 0 1px rgb(255 255 255 / .5);
+  animation: ifsa-complaint-neon-pulse 2.8s ease-in-out infinite;
+}
+.ifsa-action-complaint::before { border: 1px solid rgb(255 255 255 / .45); }
+.ifsa-action:hover,
+.ifsa-action:active { transform: scale(1.03); filter: brightness(1.13); }
+@keyframes ifsa-complaint-neon-pulse {
+  0%, 100% { box-shadow: 0 0 11px rgb(192 76 255 / .7), 0 0 24px rgb(124 58 237 / .4), inset 0 1px rgb(255 255 255 / .5); }
+  50% { box-shadow: 0 0 17px rgb(232 121 249 / .95), 0 0 36px rgb(168 85 247 / .62), inset 0 1px rgb(255 255 255 / .58); }
+}
+.ifsa-mobile-primary-complaint {
+  min-height: 46px;
+  min-width: 148px;
+  flex: 0 0 auto;
+  gap: 9px;
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+.ifsa-mobile-primary-complaint .ifsa-complaint-art { width: 25px; height: 25px; font-size: 20px; border-radius: 8px; }
+
+@media (max-width: 767px) {
+  [data-testid="mobile-primary-actions"] {
+    display: grid !important;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px !important;
+    padding: 2px 0 3px !important;
+  }
+  [data-testid="mobile-primary-actions"] > .ifsa-action-complaint { display: none !important; }
+  [data-testid="mobile-primary-actions"] .ifsa-action {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 42px;
+    height: 42px;
+    flex: initial;
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  [data-testid="mobile-primary-actions"] .ifsa-action-tool .ifsa-tool-art {
+    display: grid !important;
+    width: 19px;
+    height: 19px;
+    font-size: 17px;
+  }
+  [data-testid="mobile-primary-actions"] .ifsa-tv-art { width: 22px; height: 22px; }
+  .ifsa-mobile-primary-complaint { display: inline-flex !important; }
+  .ifsa-header-actions { display: block !important; width: 100%; }
+  .ifsa-member-float { z-index: 90 !important; }
+  .complaint-quick-launch { z-index: 40 !important; }
+}
+@media (max-width: 360px) {
+  [data-testid="mobile-primary-actions"] { gap: 6px !important; }
+  [data-testid="mobile-primary-actions"] .ifsa-action { gap: 3px; padding-inline: 4px; font-size: 11px; }
+  [data-testid="mobile-primary-actions"] .ifsa-action-tool .ifsa-tool-art { width: 17px; height: 17px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ifsa-action-complaint { animation: none !important; }
+}
