@@ -5,7 +5,6 @@ import { excerpt, timeAgo } from "@/lib/util";
 import NabizProvider from "@/components/nabiz/NabizProvider";
 import { PulseBoard, FeedsSection, RankingsSection } from "@/components/nabiz/Sections";
 import Carousel from "@/components/nabiz/Carousel";
-import RotatingWord from "@/components/nabiz/RotatingWord";
 import HeroSparks from "@/components/nabiz/HeroSparks";
 import HeroLive from "@/components/nabiz/HeroLive";
 import SearchBox from "@/components/SearchBox";
@@ -28,7 +27,6 @@ export const metadata = {
   description: "İFŞA Şikayetvar’da firma şikayetlerini paylaş, müşteri deneyimlerini incele, firma yanıtlarını ve çözülen şikayetleri takip et. Şikayet sitesi ve tüketici platformu.",
 };
 
-const HERO_WORDS = ["yaz.", "anlat.", "haykır.", "paylaş."];
 const SEARCH_EXAMPLES = ["Kargom gelmedi", "Param iade edilmedi", "Aboneliğimi iptal edemiyorum", "Telefonum arızalı geldi", "Firma adı yaz"];
 const ACCENTS = ["from-amber-400 to-orange-400", "from-teal-400 to-emerald-400", "from-indigo-400 to-violet-500", "from-rose-400 to-pink-500", "from-sky-400 to-cyan-400"];
 
@@ -58,7 +56,7 @@ export default async function Home() {
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-white/15">✨ Herkes yazar, firmalar cevaplar</span>
             <h1 className="mt-4 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-              Susma, <span className="bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-transparent"><RotatingWord words={HERO_WORDS} /></span><br />Cevabı <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">birlikte</span> bekleyelim.
+              Susma, <span className="bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-transparent">yaz.</span><br />Cevabı <span className="bg-gradient-to-r from-teal-200 to-sky-300 bg-clip-text text-transparent">birlikte</span> bekleyelim.
             </h1>
             <p className="mt-4 max-w-md text-indigo-100/90 md:text-lg">Yaşadığın sorunu anlat, firmaya ulaşsın, çözülünce herkes görsün.</p>
             <div className="mt-7 max-w-xl">

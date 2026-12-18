@@ -89,11 +89,32 @@ export default async function Dikkat({ searchParams }: { searchParams: Promise<{
           </Link>
         ))}
         {!list.length && (
-          <div className="p-8 text-center text-sm text-slate-500" data-testid="scam-empty">
+          <>
+          <div className="p-6 text-center text-sm text-slate-500" data-testid="scam-empty">
             <div className="text-3xl">🛡️</div>
-            <p className="mt-2 font-semibold text-slate-700">Henüz yayınlanmış bir uyarı yok</p>
-            <p className="mt-1">Dolandırıldıysan önce şikayetini yaz, sonra numarayı/IBAN’ı/hesabı bildir.</p>
+            <p className="mt-2 font-semibold text-slate-700">Henüz doğrulanmış bir uyarı kaydı yok</p>
+            <p className="mt-1">Yeni bildirimler incelendikten sonra bu listede yayımlanır. Bir numaranın veya IBAN’ın burada bulunmaması güvenli olduğunu göstermez.</p>
+            <Link href="/dikkat/bildir" className="mt-3 inline-flex rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white">İlk bildirimi gönder</Link>
           </div>
+          <div className="border-t border-slate-100 p-4 sm:p-5" aria-label="Genel güvenlik örnekleri">
+            <h2 className="font-extrabold text-slate-900">Örnek risk işaretleri</h2>
+            <p className="mt-1 text-xs text-slate-500">Aşağıdakiler bilgilendirme amaçlı genel örneklerdir; belirli bir kişi, telefon numarası veya IBAN hakkında kayıt ya da suçlama değildir.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <article className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <p className="text-sm font-bold text-amber-900">⚠️ Alıcı bilgisi uyuşmuyor</p>
+                <p className="mt-1 text-xs leading-5 text-amber-900/80">Ödeme alıcısının adı, anlaştığınız kişi veya işletmeyle eşleşmiyorsa işlemi durdurup bağımsız kanaldan doğrulayın.</p>
+              </article>
+              <article className="rounded-xl border border-rose-200 bg-rose-50 p-3">
+                <p className="text-sm font-bold text-rose-900">⏱️ Acele ödeme baskısı</p>
+                <p className="mt-1 text-xs leading-5 text-rose-900/80">Hemen kapora ya da ön ödeme isteniyorsa sözleşmeyi, işletme bilgilerini ve iade koşullarını kontrol edin.</p>
+              </article>
+              <article className="rounded-xl border border-sky-200 bg-sky-50 p-3">
+                <p className="text-sm font-bold text-sky-900">🔐 Kod veya bağlantı talebi</p>
+                <p className="mt-1 text-xs leading-5 text-sky-900/80">SMS doğrulama kodunu kimseyle paylaşmayın; şüpheli bağlantıları açmak yerine resmî siteye kendiniz gidin.</p>
+              </article>
+            </div>
+          </div>
+          </>
         )}
       </section>
       {pages > 1 && <div className="flex justify-center gap-2">{Array.from({ length: pages }, (_, i) => i + 1).map((n) => <Link key={n} href={`/dikkat?${new URLSearchParams({ ...(tur && { tur }), sayfa: String(n) })}`} className={`rounded-lg px-3 py-1.5 text-sm ${n === page ? "bg-slate-900 text-white" : "bg-white ring-1 ring-slate-200"}`}>{n}</Link>)}</div>}

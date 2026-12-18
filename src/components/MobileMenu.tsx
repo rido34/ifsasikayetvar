@@ -37,6 +37,8 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
   const close = () => setOpen(false);
   return (
     <div className="ifsa-header-actions" data-testid="mobile-primary-actions">
+      <Link href="/dikkat" className="ifsa-action ifsa-action-tool" aria-label="Numara ve IBAN sorgulama"><span className="ifsa-tool-art" aria-hidden="true">🔎</span><span><span className="hidden sm:inline">Numara / IBAN Sorgula</span><span className="sm:hidden">Numara/IBAN</span></span></Link>
+      <Link href="/dilekce" className="ifsa-action ifsa-action-tool" aria-label="Dilekçe oluştur"><span className="ifsa-tool-art" aria-hidden="true">📄</span><span><span className="hidden sm:inline">Dilekçe Oluştur</span><span className="sm:hidden">Dilekçe</span></span></Link>
       <Link href="/tv" className="ifsa-action ifsa-action-tv" aria-label="İFŞA TV">
         <svg className="ifsa-tv-art" viewBox="0 0 48 40" aria-hidden="true"><path d="M15 7 8 2M33 7l7-5" /><rect className="ifsa-tv-screen" x="3" y="8" width="42" height="28" rx="7" /><path className="ifsa-tv-play" d="m21 15 12 7-12 7z" /></svg>
         <span>İFŞA TV</span>
@@ -72,7 +74,6 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                   close();
                 }}>
                   <Link href="/sikayet-yaz" className="btn-primary mb-2">Şikayet Yaz</Link>
-                  <Link href="/canli" className="py-2 font-bold text-rose-600">● Canlı şikâyetler</Link>
                   <Link href="/gundem" className="py-2 font-bold">📰 Tüketici gündemi</Link>
                   <Link href="/blog" className="py-2 font-bold">✍️ Blog</Link>
                   <Link href="/tv" className="py-2 font-bold">📺 İFŞA TV</Link>
@@ -80,7 +81,6 @@ export default function MobileMenu(props: { loggedIn: boolean; isAdmin: boolean;
                   <Link href="/firmalar" className="py-2">Firmalar</Link>
                   <Link href="/karsilastir" className="py-2">⚖️ Firma karşılaştır</Link>
                   <Link href="/asistan" className="py-2">🧭 Tüketici asistanı</Link>
-                  <Link href="/siralamalar" className="py-2">Sıralamalar</Link>
                   <Link href="/kategoriler" className="py-2">Kategoriler</Link>
                   <Link href="/dikkat" className="py-2 font-semibold text-rose-600">⚠️ Dikkat listesi</Link>
                   <Link href="/paketler" className="py-2">Paketler</Link>

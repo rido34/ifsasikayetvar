@@ -40,13 +40,31 @@ function secure(res: NextResponse, host: string, path = "") {
 }
 
 // www.ifsasikayetvar.com → ifsasikayetvar.com (kalıcı yönlendirme; yol ve sorgu korunur).
+const PUBLIC_CACHE_PATHS = new Set(["/", "/firmalar", "/dilekce", "/sikayetler"]);
+const PUBLIC_CACHE_POLICY = "public, s-maxage=60, stale-while-revalidate=300";
+
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase();
+  const path = req.nextUrl.pathname;
+
+  // Film İzle artık herkese açık değil; eski katalog, detay ve oynatıcı adreslerini kalıcı olarak TV ana sayfasına taşı.
+  if (path === "/tv/film-izle" || path.startsWith("/tv/film-izle/")) {
+    return secure(NextResponse.redirect(new URL("/tv", "https://ifsasikayetvar.com"), 301), host, path);
+  }
+
   if (host === "www.ifsasikayetvar.com") {
     const url = new URL(req.nextUrl.pathname + req.nextUrl.search, "https://ifsasikayetvar.com");
-    return secure(NextResponse.redirect(url, 301), host, req.nextUrl.pathname);
+    return secure(NextResponse.redirect(url, 301), host, path);
   }
-  return secure(NextResponse.next(), host, req.nextUrl.pathname);
+
+  const response = NextResponse.next();
+  // Oturum çerezi bulunmayan ziyaretçilere ortak, herkese açık HTML yanıtlarını kısa süreli CDN önbelleğine aç.
+  // Kullanıcı oturumu olan istekler hiçbir zaman ortak önbelleğe alınmaz.
+  if (!req.headers.get("cookie") && !req.nextUrl.search && PUBLIC_CACHE_PATHS.has(path)) {
+    response.headers.set("Cache-Control", PUBLIC_CACHE_POLICY);
+    response.headers.set("Cloudflare-CDN-Cache-Control", PUBLIC_CACHE_POLICY);
+  }
+  return secure(response, host, path);
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

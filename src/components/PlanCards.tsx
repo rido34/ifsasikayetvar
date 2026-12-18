@@ -46,13 +46,10 @@ export default function PlanCards({ cards, initialPeriod = "MONTHLY", currentTie
               ) : has ? (
                 <Link href={href} className={`mt-5 inline-flex items-center justify-center rounded-xl px-4 py-3 text-sm font-extrabold text-white transition hover:brightness-110 ${c.popular ? "bg-gradient-to-r from-rose-500 to-orange-400 shadow-lg shadow-rose-500/30" : "bg-white/15 ring-1 ring-white/25 hover:bg-white/25"}`} data-testid={`plan-cta-${c.tier}`}>Paketi seç</Link>
               ) : (
-                <div className="mt-5 space-y-1.5 text-center">
-                  <button type="button" disabled className="w-full cursor-not-allowed rounded-xl bg-white/10 px-4 py-3 text-sm font-bold text-slate-300" data-testid={`plan-soon-${c.tier}`}>Yakında</button>
-                  <Link href="/iletisim" className="text-xs font-semibold text-rose-300 underline" data-testid={`plan-contact-${c.tier}`}>Bize ulaşın</Link>
-                </div>
+                <Link href="/iletisim" className="mt-5 inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20" data-testid={`plan-contact-${c.tier}`}>Paket için bilgi alın</Link>
               )}
               <ul className="mt-6 space-y-3 text-sm text-slate-100">
-                {c.perks.map((p) => (
+                {c.perks.filter((p) => !p.soon).map((p) => (
                   <li key={p.text} className="flex gap-2.5">
                     <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${p.soon ? "bg-white/10 text-slate-300" : "bg-rose-500/90 text-white"}`}>{p.soon ? "⏳" : "✓"}</span>
                     <span className="min-w-0"><span className="font-semibold">{p.text}</span>{p.soon && <span className="ml-1.5 rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-200" data-testid="perk-soon">yakında</span>}{p.hint && <span className="block text-xs text-slate-300">{p.hint}</span>}</span>

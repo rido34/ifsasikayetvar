@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     alternates: { canonical: "./", languages: { "tr-TR": "./", "x-default": "./" } },
     manifest: "/manifest.webmanifest",
-    icons: { icon: [{ url: "/logo.svg", type: "image/svg+xml" }], shortcut: [{ url: "/logo.svg", type: "image/svg+xml" }], apple: [{ url: "/logo.svg", type: "image/svg+xml" }] },
+    icons: { icon: [{ url: "/favicon.ico", type: "image/x-icon" }, { url: "/logo.svg", type: "image/svg+xml" }], shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }], apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }] },
     openGraph: { type: "website", siteName: SITE_NAME, locale: "tr_TR", title: `${SITE_NAME} | Şikayet Sitesi ve Firma Şikayetleri`, description, url: "./", images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: SITE_NAME }] },
     twitter: { card: "summary_large_image", title: `${SITE_NAME} | Şikayet Sitesi ve Firma Şikayetleri`, description, images: ["/og-image.jpg"] },
   };
