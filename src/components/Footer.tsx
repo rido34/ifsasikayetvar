@@ -15,6 +15,7 @@ export default function Footer() {
           <div className="mt-3 flex flex-col gap-1 text-xs font-semibold text-brand-700">
             <a href="https://www.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Ana web sitemiz ↗</a>
             <a href="https://blog.ifsasikayetvar.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Blog ↗</a>
+            <a href="https://linktr.ee/ifsasikayetvar" target="_blank" rel="noopener noreferrer" className="hover:underline">Linktree ↗</a>
           </div>
         </div>
         <div className="text-sm">
