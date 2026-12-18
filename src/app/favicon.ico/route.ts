@@ -31,7 +31,9 @@ function makeIcon(): Uint8Array {
   // Bottom-up BGRA pixels: deep red tile with a white exclamation mark.
   for (let y = SIZE - 1; y >= 0; y--) {
     for (let x = 0; x < SIZE; x++) {
-      const mark = (x >= 14 && x <= 17 && y >= 7 && y <= 21) || (x >= 14 && x <= 17 && y >= 24 && y <= 27);
+      const mark =
+        (x >= 14 && x <= 17 && y >= 7 && y <= 21) ||
+        (x >= 14 && x <= 17 && y >= 24 && y <= 27);
       bytes[offset++] = mark ? 255 : 25;
       bytes[offset++] = mark ? 255 : 18;
       bytes[offset++] = mark ? 255 : 150;
@@ -44,7 +46,12 @@ function makeIcon(): Uint8Array {
 }
 
 export function GET() {
-  return new Response(makeIcon(), {
+  // Use an owned ArrayBuffer so the Response body matches the DOM BodyInit type.
+  const icon = makeIcon();
+  const body = new ArrayBuffer(icon.byteLength);
+  new Uint8Array(body).set(icon);
+
+  return new Response(body, {
     headers: {
       "Content-Type": "image/x-icon",
       "Cache-Control": "public, max-age=31536000, immutable",
