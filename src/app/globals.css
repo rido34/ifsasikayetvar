@@ -1048,3 +1048,39 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ifsa-action-complaint { animation: none !important; }
 }
+
+
+/* Final mobile header alignment and desktop duplicate CTA fix. */
+@media (min-width: 768px) {
+  .ifsa-mobile-primary-complaint {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .ifsa-header-actions,
+  [data-testid="mobile-primary-actions"] {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 8px !important;
+    justify-content: stretch !important;
+  }
+
+  [data-testid="mobile-primary-actions"] > .ifsa-action-tool,
+  [data-testid="mobile-primary-actions"] > .ifsa-action-tv {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    transform: none !important;
+  }
+
+  [data-testid="mobile-primary-actions"] > .ifsa-action-tv {
+    margin: 0 !important;
+    top: auto !important;
+  }
+}
