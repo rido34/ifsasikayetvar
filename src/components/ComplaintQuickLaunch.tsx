@@ -44,7 +44,7 @@ export default function ComplaintQuickLaunch({
     };
   }, [open]);
 
-  if (pathname === "/sikayet-yaz") return null;
+  if (pathname === "/sikayet-yaz" || pathname === "/") return null;
 
   return (
     <>

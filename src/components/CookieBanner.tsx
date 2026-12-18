@@ -18,7 +18,7 @@ export default function CookieBanner() {
   };
   if (!show) return null;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:flex sm:items-center sm:gap-4">
+    <div className="fixed inset-x-3 bottom-3 z-[300] mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:flex sm:items-center sm:gap-4">
       <p className="text-sm text-slate-600">
         Sitemiz zorunlu çerezlerin yanında, yalnızca izin vermeniz hâlinde ziyaret istatistiklerini ölçmek için Metricool analitik çerezlerini kullanır. Tercihinizi istediğiniz zaman Çerez Politikası üzerinden yönetebilirsiniz.{" "}
         <Link href="/yasal/cerez-politikasi" className="text-brand-700 underline">Çerez Politikası</Link>.
